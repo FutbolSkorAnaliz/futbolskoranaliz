@@ -4562,4 +4562,14 @@ window.addEventListener('error',function(e){window.__fdTeshis.hata=String(e.mess
  setTimeout(cizDefter,1000); setInterval(cizDefter,500);
 })();
 </script>
+<script>
+/* V168: kupon/defter bulut senkron */
+(function(){
+ var KOK='https://espn-araci.turkmenibrahim3474.workers.dev';
+ function yerel(){var o={};Object.keys(localStorage).forEach(function(k){if(k.indexOf('fsaMedKupon_')===0){try{o[k.replace('fsaMedKupon_','')]=JSON.parse(localStorage.getItem(k));}catch(e){}}});return o;}
+ function gonder(){var o=yerel();if(!Object.keys(o).length)return;fetch(KOK+'/kupon',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({kuponlar:o})}).catch(function(){});}
+ function al(){fetch(KOK+'/kuponlar').then(function(r){return r.json();}).then(function(o){Object.keys(o||{}).forEach(function(gun){var k='fsaMedKupon_'+gun;if(!localStorage.getItem(k))localStorage.setItem(k,JSON.stringify(o[gun]));});gonder();}).catch(function(){});}
+ setTimeout(al,6000); setInterval(gonder,15000);
+})();
+</script>
 </body></html>
