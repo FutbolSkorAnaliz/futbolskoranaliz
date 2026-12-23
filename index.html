@@ -4506,33 +4506,33 @@ window.addEventListener('error',function(e){window.__fdTeshis.hata=String(e.mess
   setInterval(function(){window.__defterRobot=defterHesapla();},30000);
 })();
 </script>
-<script>/* LIG LOGOLARI - sadece gorunum */
+<script>/* LIG LOGOLARI v2 - yuklemeden sonra tek tek */
 (function(){
  var harita={};try{LIGLER.forEach(function(L){harita[L[1]]=L[0]})}catch(e){}
  var onbellek={};try{onbellek=JSON.parse(localStorage.getItem('fsa_lig_logo')||'{}')}catch(e){}
- function logoGetir(kod,img){
-  if(onbellek[kod]){img.src=onbellek[kod];return}
-  fetch('https://site.api.espn.com/apis/site/v2/sports/soccer/'+kod+'/scoreboard?limit=1').then(function(r){return r.json()}).then(function(v){
+ var kuyruk=[],calisiyor=false;
+ function siradaki(){
+  if(calisiyor||!kuyruk.length)return;calisiyor=true;
+  var is=kuyruk.shift();
+  fetch('https://site.api.espn.com/apis/site/v2/sports/soccer/'+is.kod+'/scoreboard?limit=1').then(function(r){return r.json()}).then(function(v){
    var l=((v.leagues||[])[0]||{}).logos||[];var u=l[0]&&l[0].href;
-   if(u){onbellek[kod]=u;try{localStorage.setItem('fsa_lig_logo',JSON.stringify(onbellek))}catch(e){}img.src=u}else img.remove();
-  }).catch(function(){img.remove()});
+   if(u){onbellek[is.kod]=u;try{localStorage.setItem('fsa_lig_logo',JSON.stringify(onbellek))}catch(e){}is.img.src=u}else is.img.remove();
+  }).catch(function(){is.img.remove()}).then(function(){calisiyor=false;setTimeout(siradaki,350)});
  }
  function susle(){
   document.querySelectorAll('button').forEach(function(b){
-   if(b.dataset.logoTamam)return;
+   if(b.dataset.logoTamam||!b.offsetParent)return;
    var ad=b.textContent.replace(/[^\p{L}\p{N} .\-]/gu,'').trim();
    var kod=harita[ad];if(!kod)return;
-   b.dataset.logoTamam='1';
-   b.textContent=ad;
-   var img=document.createElement('img');
-   img.alt='';img.style.cssText='width:18px;height:18px;object-fit:contain;vertical-align:-4px;margin-right:6px';
+   b.dataset.logoTamam='1';b.textContent=ad;
+   var img=document.createElement('img');img.alt='';
+   img.style.cssText='width:18px;height:18px;object-fit:contain;vertical-align:-4px;margin-right:6px';
    img.onerror=function(){img.remove()};
    b.insertBefore(img,b.firstChild);
-   logoGetir(kod,img);
+   if(onbellek[kod])img.src=onbellek[kod];else{kuyruk.push({kod:kod,img:img});siradaki()}
   });
  }
- new MutationObserver(function(){susle()}).observe(document.body,{childList:true,subtree:true});
- susle();
+ setTimeout(function(){susle();setInterval(susle,2000)},12000);
 })();
 </script>
 </body></html>
