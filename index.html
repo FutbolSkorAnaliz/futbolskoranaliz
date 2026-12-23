@@ -1602,14 +1602,19 @@ function fsaCsvParse(text){
   return rows;
 }
 async function fsaTumYukle(){
+  if(window.__fsaYukleniyor)return window.__fsaYukleniyor;
+  window.__fsaYukleniyor=(async function(){
   var listeEl=document.getElementById('fsaTumListe');
   var sayiEl=document.getElementById('fsaTumSayi');
   listeEl.innerHTML='Yükleniyor... 60 dosya taranıyor ⏳';
   var files=window.FSA60_FILES||[];
   var hepsi=[];
-  var yuklenen=0;
-  for(var grup=0;grup<files.length;grup+=6){
-  await Promise.all(files.slice(grup,grup+6).map(async function(fname){
+  var yuklenen=0; var basarili={};
+  for(var tur=0;tur<3;tur++){
+  var kalan=files.filter(function(f){return !basarili[f];});
+  if(!kalan.length)break;
+  for(var grup=0;grup<kalan.length;grup+=6){
+  await Promise.all(kalan.slice(grup,grup+6).map(async function(fname){
     try{
       var res=null;
       for(var dene=0;dene<3;dene++){try{res=await fetch(fname+(dene?'?v='+Date.now():''));if(res.ok)break;}catch(e){res=null;}}
@@ -1625,9 +1630,10 @@ async function fsaTumYukle(){
         if(!home||!away) continue;
         hepsi.push({dosya:fname, div:row[iDiv]||'', date:row[iDate]||'', time:row[iTime]||'', home:home, away:away, hg:row[iHG]||'', ag:row[iAG]||''});
       }
-      yuklenen++;
+      yuklenen++; basarili[fname]=1;
     }catch(e){}
   }));
+  }
   }
   window.FSA_TUM_MACLAR=hepsi;
   // V7: Maçlar yüklenince Yükle butonunu gizle
@@ -1638,6 +1644,8 @@ async function fsaTumYukle(){
   fsaTumFiltreDoldur();
   fsaTumCiz();
   try{ if(typeof showLiveToast==='function') showLiveToast(hepsi.length+' maç yüklendi ✅'); }catch(e){}
+  })();
+  try{await window.__fsaYukleniyor;}finally{window.__fsaYukleniyor=null;}
 }
 function fsaTumFiltreDoldur(){
   var sel=document.getElementById('fsaTumLigFiltre'); if(!sel) return;
