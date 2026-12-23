@@ -2193,7 +2193,15 @@ function cizDakika(){
     barGuncelle('posEv','posDep','posEvB','posDepB',ist.pos,100-ist.pos,function(v){return '%'+v});
     barGuncelle('sutEv','sutDep','sutEvB','sutDepB',ist.sut[0],ist.sut[1]);
     barGuncelle('isEv','isDep','isEvB','isDepB',ist.isabet[0],ist.isabet[1]);
-    try{ist.xg=[0,0];sutHavuzuUret(m).forEach(function(sh){if(String(sh.id).indexOf('gercek')===0&&sh.dk<=(m.dakika||90))ist.xg[sh.taraf]+=sh.xg})}catch(e){}
+    try{ist.xg=[0,0];var bx={altipas:.45,penalti:.76,merkez:.18,sol:.11,sag:.11,dis:.04};
+    (oz.commentary||[]).forEach(function(c){var mt=c.text||'';if(!/attempt|header/i.test(mt))return;
+     var m2=mt.match(/\.\s+([^.(]+?)\s*\(([^)]+)\)/);if(!m2)return;
+     var d=mt.toLowerCase(),b='merkez';
+     if(d.indexOf('six yard')>-1)b='altipas';else if(d.indexOf('left side of the box')>-1)b='sol';
+     else if(d.indexOf('right side of the box')>-1)b='sag';else if(d.indexOf('outside the box')>-1)b='dis';
+     else if(d.indexOf('penalty')>-1)b='penalti';
+     var taraf=fsaNorm(m2[2])===fsaNorm(m.dep)?1:0;
+     ist.xg[taraf]+=(bx[b]||.12)*(/header/.test(d)?.55:1)});}catch(e){}
     barGuncelle('xgEvC','xgDepC','xgEvB','xgDepB',ist.xg[0],ist.xg[1],function(v){return v.toFixed(2)});
     barGuncelle('korEv','korDep','korEvB','korDepB',ist.kor[0],ist.kor[1]);
     barGuncelle('sariEv','sariDep','sariEvB','sariDepB',ist.sari[0],ist.sari[1]);
