@@ -237,7 +237,7 @@ function simProgram(){
      (c.statistics||[]).forEach(function(st){if(/red/i.test(st.name||'')){if(c.homeAway==='home')_kEv=+st.displayValue||0;else _kDep=+st.displayValue||0}})});
     if(!_kEv&&!_kDep)(_comp.details||[]).forEach(function(d){if(d.redCard||/red card/i.test((d.type&&d.type.text)||'')){if(d.team&&d.team.id===_evId)_kEv++;else if(d.team&&d.team.id===_depId)_kDep++}});
    }catch(e){}}
-   maclar.push({kod:x.kod,lig:x.lig,ev:t.ev,dep:t.dep,canliEv:durum==='in'?t.evGol:0,canliDep:durum==='in'?t.depGol:0,dakika:_dk,kirmiziEv:_kEv,kirmiziDep:_kDep,saat:saatStr(ev.date),tarih:tarih,stad:stad,ms1:oran.ms1||'',msx:oran.msx||'',ms2:oran.ms2||'',xgEv:_xgEv?+_xgEv.toFixed(2):'',xgDep:_xgDep?+_xgDep.toFixed(2):'',formEv:_formEv,formDep:_formDep,eloEv:_eloEv,eloDep:_eloDep,_canli:durum==='in'?0:1,_zaman:bas.getTime()});});
+   maclar.push({evId:ev.id,kod:x.kod,lig:x.lig,ev:t.ev,dep:t.dep,canliEv:durum==='in'?t.evGol:0,canliDep:durum==='in'?t.depGol:0,dakika:_dk,kirmiziEv:_kEv,kirmiziDep:_kDep,saat:saatStr(ev.date),tarih:tarih,stad:stad,ms1:oran.ms1||'',msx:oran.msx||'',ms2:oran.ms2||'',xgEv:_xgEv?+_xgEv.toFixed(2):'',xgDep:_xgDep?+_xgDep.toFixed(2):'',formEv:_formEv,formDep:_formDep,eloEv:_eloEv,eloDep:_eloDep,_canli:durum==='in'?0:1,_zaman:bas.getTime()});});
   maclar.sort(function(a,b){return a._canli-b._canli||a._zaman-b._zaman});
   return fsaGercekDuzelt(maclar).then(function(m){return {maclar:m}}).catch(function(){return {maclar:maclar}});
  });
@@ -2302,7 +2302,7 @@ function sutHavuzuUret(m){
 }
 
 function cizSut(){
-  var m=MACLAR[secili],tumSutlar=sutHavuzuUret(m),filtre='hepsi',seciliId=tumSutlar[0]?tumSutlar[0].id:null;
+  var m=MACLAR[secili],tumSutlar=sutHavuzuUret(m).filter(function(x){return !(m.dakika>0)||x.dk<=m.dakika}),filtre='hepsi',seciliId=tumSutlar[0]?tumSutlar[0].id:null;
   var evToplamXg=tumSutlar.filter(function(s){return s.taraf===0}).reduce(function(t,s){return t+s.xg},0);
   var depToplamXg=tumSutlar.filter(function(s){return s.taraf===1}).reduce(function(t,s){return t+s.xg},0);
 
