@@ -1521,7 +1521,7 @@ document.addEventListener('DOMContentLoaded', function(){
   <div id="fsa60Liste"></div>
 </div>
 <script id="fsa60Js">
-window.FSA60_FILES = ["E0.csv", "E0-1.csv", "E1.csv", "E1-1.csv", "E2.csv", "E2-1.csv", "E3.csv", "E3-1.csv", "EC.csv", "EC-1.csv", "T1.csv", "T1-1.csv", "SC0.csv", "SC0-1.csv", "SC1.csv", "SC1-1.csv", "SC2.csv", "SC2-1.csv", "SC3.csv", "SC3-1.csv", "SP1.csv", "SP1-1.csv", "SP2.csv", "SP2-1.csv", "I1.csv", "I1-1.csv", "I2.csv", "I2-1.csv", "D1.csv", "D1-1.csv", "D2.csv", "D2-1.csv", "B1.csv", "B1-1.csv", "N1.csv", "N1-1.csv", "F1.csv", "F1-1.csv", "F2.csv", "F2-1.csv", "P1.csv", "P1-1.csv", "G1.csv", "G1-1.csv", "ARG.csv", "AUT.csv", "BRA.csv", "CHN.csv", "DNK.csv", "FIN.csv", "IRL.csv", "JPN.csv", "MEX.csv", "NOR.csv", "POL.csv", "ROU.csv", "RUS.csv", "SWE.csv", "SWZ.csv", "USA.csv"];
+window.FSA60_FILES = ["E0.csv", "E0-1.csv", "E1.csv", "E1-1.csv", "E2.csv", "E2-1.csv", "E3.csv", "E3-1.csv", "EC.csv", "EC-1.csv", "T1.csv", "T1-1.csv", "SC0.csv", "SC0-1.csv", "SC1.csv", "SC1-1.csv", "SC2.csv", "SC2-1.csv", "SC3.csv", "SC3-1.csv", "SP1.csv", "SP1-1.csv", "SP2.csv", "SP2-1.csv", "I1.csv", "I1-1.csv", "I2.csv", "I2-1.csv", "D1.csv", "D1-1.csv", "D2.csv", "D2-1.csv", "B1.csv", "B1-1.csv", "N1.csv", "N1-1.csv", "F1.csv", "F1-1.csv", "F2.csv", "F2-1.csv", "P1.csv", "P1-1.csv", "G1.csv", "G1-1.csv", "ARG.csv", "AUT.csv", "BRA.csv", "CHN.csv", "DNK.csv", "FIN.csv", "IRL.csv", "JPN.csv", "MEX.csv", "NOR.csv", "POL.csv", "ROU.csv", "RUS.csv", "SWE.csv", "SWZ.csv", "USA.csv", "E0-2.csv", "E1-2.csv", "E2-2.csv", "E3-2.csv", "EC-2.csv", "T1-2.csv", "SC0-2.csv", "SC1-2.csv", "SC2-2.csv", "SC3-2.csv", "SP1-2.csv", "SP2-2.csv", "I1-2.csv", "I2-2.csv", "D1-2.csv", "D2-2.csv", "B1-2.csv", "N1-2.csv", "F1-2.csv", "F2-2.csv", "P1-2.csv", "G1-2.csv"];
 window.FSA60_LIG = {"E0": "Premier League", "E1": "Championship", "E2": "League One", "E3": "League Two", "EC": "Conference", "T1": "Süper Lig", "SC0": "İskoçya Premiership", "SC1": "İskoçya Championship", "SC2": "İskoçya League One", "SC3": "İskoçya League Two", "SP1": "La Liga", "SP2": "La Liga 2", "I1": "Serie A", "I2": "Serie B", "D1": "Bundesliga", "D2": "2. Bundesliga", "B1": "Belçika Pro League", "N1": "Eredivisie", "F1": "Ligue 1", "F2": "Ligue 2", "P1": "Portekiz Primeira", "G1": "Yunanistan Super League", "ARG": "Arjantin", "AUT": "Avusturya", "BRA": "Brezilya", "CHN": "Çin", "DNK": "Danimarka", "FIN": "Finlandiya", "IRL": "İrlanda", "JPN": "Japonya", "MEX": "Meksika", "NOR": "Norveç", "POL": "Polonya", "ROU": "Romanya", "RUS": "Rusya", "SWE": "İsveç", "SWZ": "İsviçre", "USA": "MLS"};
 function fsa60DosyaAdi(lig, sezon){
   // sezon 0 = "X.csv", 1 = "X-1.csv"
@@ -1606,7 +1606,17 @@ async function fsaTumYukle(){
   window.__fsaYukleniyor=(async function(){
   var listeEl=document.getElementById('fsaTumListe');
   var sayiEl=document.getElementById('fsaTumSayi');
-  listeEl.innerHTML='Yükleniyor... 60 dosya taranıyor ⏳';
+  try{var _ob=JSON.parse(localStorage.getItem('fsaMacOnbellek')||'null');
+   if(_ob&&_ob.hepsi&&_ob.hepsi.length>17000){
+    window.FSA_TUM_MACLAR=_ob.hepsi;
+    try{var _yb2=document.getElementById('fsaTopYukleBtn');if(_yb2)_yb2.style.display='none';}catch(e){}
+    try{fsaTopCiz();}catch(e){}
+    sayiEl.textContent='— '+_ob.hepsi.length+' maç • '+_ob.yuklenen+' dosya yüklendi';
+    fsaTumFiltreDoldur(); fsaTumCiz();
+    try{if(typeof showLiveToast==='function')showLiveToast(_ob.hepsi.length+' maç yüklendi ✅');}catch(e){}
+    if(_ob.gun===new Date().toDateString())return;
+   }}catch(e){}
+  listeEl.innerHTML='Yükleniyor... dosyalar taranıyor ⏳';
   var files=window.FSA60_FILES||[];
   var hepsi=[];
   var yuklenen=0; var basarili={};
@@ -1636,6 +1646,7 @@ async function fsaTumYukle(){
   }
   }
   window.FSA_TUM_MACLAR=hepsi;
+  try{if(hepsi.length>17000)localStorage.setItem('fsaMacOnbellek',JSON.stringify({gun:new Date().toDateString(),hepsi:hepsi,yuklenen:yuklenen}));}catch(e){}
   // V7: Maçlar yüklenince Yükle butonunu gizle
   try{ var _yb=document.getElementById('fsaTopYukleBtn'); if(_yb) _yb.style.display='none'; }catch(e){}
   try{ fsaTopCiz(); }catch(e){}
