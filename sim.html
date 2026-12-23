@@ -2702,7 +2702,7 @@ function fsaOtomatikYukle(){
     if(sonuc[3]&&sonuc[3].status==='fulfilled'&&sonuc[3].value&&sonuc[3].value.maclar){VERI.detay=sonuc[3].value.maclar;if(VERI.detay.length)bilgi.push(VERI.detay.length+' kadro/olay (macdetay.json)')}
     if(sonuc[2].status==='fulfilled'){
       var otoElo=fsaEloCsvCoz(sonuc[2].value),adet=Object.keys(otoElo).length;
-      if(adet){Object.keys(otoElo).forEach(function(k){if(!VERI.elo[k])VERI.elo[k]=otoElo[k]});if(!elleElo)VERI.eloKaynak='elo.csv';bilgi.push(adet+' Elo (elo.csv)')}
+      if(adet){Object.keys(otoElo).forEach(function(k){VERI.elo[k]=otoElo[k]});if(!elleElo)VERI.eloKaynak='elo.csv';bilgi.push(adet+' Elo (elo.csv)')}
     }
     if(!elleMac){
       var odds=(sonuc[0].status==='fulfilled')?fsaListe(sonuc[0].value).map(function(x){return fsaMacYap(x,1)}).filter(Boolean):[];
