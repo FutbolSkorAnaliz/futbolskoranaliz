@@ -1631,7 +1631,16 @@ async function fsaTumYukle(){
     var fname=files[k];
     try{
       var res=await fetch(fname);
-      if(!res.ok) continue;
+      if(!res.ok){
+        var kok=fname.replace('-1.csv','').replace('.csv','');
+        var uzak;
+        if(['ARG','AUT','BRA','CHN','DNK','FIN','IRL','JPN','MEX','NOR','POL','ROU','RUS','SWE','SWZ','USA'].indexOf(kok)>-1)
+          uzak='https://www.football-data.co.uk/new/'+kok+'.csv';
+        else
+          uzak='https://www.football-data.co.uk/mmz4281/'+(fname.indexOf('-1.csv')>-1?'2425':'2526')+'/'+kok+'.csv';
+        res=await fetch('https://espn-araci.turkmenibrahim3474.workers.dev/?u='+encodeURIComponent(uzak));
+        if(!res.ok) continue;
+      }
       var text=await res.text();
       var rows=fsaCsvParse(text);
       if(rows.length<2) continue;
@@ -4300,7 +4309,7 @@ window.addEventListener('error',function(e){window.__fdTeshis.hata=String(e.mess
   function gunStr(d){return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');}
   function getir(url){
     var c=new AbortController();setTimeout(function(){c.abort();},6000);
-    return fetch(url,{signal:c.signal}).then(function(r){return r.ok?r.json():null;}).catch(function(){return null;});
+    return fetch('https://espn-araci.turkmenibrahim3474.workers.dev/?u='+encodeURIComponent(url),{signal:c.signal}).then(function(r){return r.ok?r.json():null;}).catch(function(){return null;});
   }
   function havuz(isler,sinir){
     return new Promise(function(coz){
@@ -4321,12 +4330,15 @@ window.addEventListener('error',function(e){window.__fdTeshis.hata=String(e.mess
     return {ad:SEVIYELER[i][1],sonraki:son?son[1]:null,kalan:son?son[0]-xp:0};}
 
   /* --- 1) GUNUN KUPONU: bugun/yarin maclarindan model hesabiyla --- */
+  var kuponCalisiyor=0,kuponSonDeneme=0;
   function kuponUret(){
+    if(kuponCalisiyor||Date.now()-kuponSonDeneme<60000)return;
+    kuponCalisiyor=1;kuponSonDeneme=Date.now();
     var simdi=new Date(),gece=simdi.getHours()>=20;
     var hedef=new Date(simdi); if(gece)hedef.setDate(hedef.getDate()+1);
     var anahtar='fsaMedKupon_'+gunStr(hedef);
     var kayitli=null; try{kayitli=JSON.parse(localStorage.getItem(anahtar));}catch(e){}
-    if(kayitli&&kayitli.gercek&&kayitli.maclar&&kayitli.maclar.length>=4){cizKupon(kayitli,gece);return;}
+    if(kayitli&&kayitli.gercek&&kayitli.maclar&&kayitli.maclar.length>=1){kuponCalisiyor=0;cizKupon(kayitli,gece);return;}
     if(kayitli)localStorage.removeItem(anahtar);
     function am(v){if(v==null)return 0;var nn=parseFloat(String(v).replace('+',''));if(!nn)return 0;return nn>0?+(1+nn/100).toFixed(2):+(1+100/Math.abs(nn)).toFixed(2);}
     function oranCikar(od){
@@ -4379,7 +4391,7 @@ window.addEventListener('error',function(e){window.__fdTeshis.hata=String(e.mess
       maclar.forEach(function(m){
         if(!m.gercek)return;
         [['MS 1',m.gercek.ms1],['MS 2',m.gercek.ms2]].forEach(function(sec){
-          if(sec[1]>=1.30&&sec[1]<=2.10)
+          if(sec[1]>=1.20&&sec[1]<=2.50)
             aday.push({ev:m.ev,dep:m.dep,lig:m.lig,tarih:m.tarih,tip:sec[0],oran:sec[1],ihtimal:1/sec[1]});
         });
       });
@@ -4399,7 +4411,7 @@ window.addEventListener('error',function(e){window.__fdTeshis.hata=String(e.mess
       var kupon={gercek:1,maclar:secilen,toplamOran:secilen.reduce(function(t,x){return t*x.oran;},1)};
       localStorage.setItem(anahtar,JSON.stringify(kupon));
       cizKupon(kupon,gece);
-    }).catch(function(){});
+    }).then(function(){kuponCalisiyor=0;}).catch(function(){kuponCalisiyor=0;});
   }
   function cizKupon(kupon,gece){
     var sayfa=document.getElementById('fsaSayfa_kupon'); if(!sayfa)return;
@@ -4434,8 +4446,34 @@ window.addEventListener('error',function(e){window.__fdTeshis.hata=String(e.mess
     if(m){var fark=m[1]==='EV'?s.evGol-s.depGol:s.depGol-s.evGol;return fark+parseFloat(m[2])>0;}
     return null;
   }
-  window.__defterRobot=fetch('results.json?v='+Date.now(),{cache:'no-store'})
-    .then(function(r){return r.json();}).then(function(sonuclar){
+  window.__defterRobot=(function(){
+    var anahtarlar=Object.keys(localStorage).filter(function(k){return k.indexOf('fsaMedKupon_')===0;});
+    if(!anahtarlar.length)return Promise.resolve([]);
+    var gunSet={},ligSet={};
+    anahtarlar.forEach(function(k){
+      var tarih=k.replace('fsaMedKupon_','');gunSet[tarih]=1;
+      var ertesi=new Date(tarih+'T12:00:00');ertesi.setDate(ertesi.getDate()+1);gunSet[gunStr(ertesi)]=1;
+      try{(JSON.parse(localStorage.getItem(k)).maclar||[]).forEach(function(m){if(m.lig)ligSet[m.lig]=1;});}catch(e){}
+    });
+    var gunler=Object.keys(gunSet).map(function(t){return new Date(t+'T12:00:00');});
+    var ligler2=Object.keys(ligSet).length?Object.keys(ligSet):LIGLER.slice(0,9);
+    var sonuclar=[],isler2=[];
+    gunler.forEach(function(gun){ligler2.forEach(function(lig){isler2.push(function(){
+      return getir('https://site.api.espn.com/apis/site/v2/sports/soccer/'+lig+'/scoreboard?dates='+kod(gun)).then(function(v){
+        (v&&v.events||[]).forEach(function(ev){try{
+          var c=ev.competitions[0];
+          if(!(c.status&&c.status.type&&c.status.type.completed))return;
+          var evT=null,depT=null,evG=0,depG=0;
+          (c.competitors||[]).forEach(function(t){
+            if(t.homeAway==='home'){evT=t.team.displayName;evG=parseInt(t.score||0);}
+            else{depT=t.team.displayName;depG=parseInt(t.score||0);}
+          });
+          if(evT&&depT)sonuclar.push({ev:evT,dep:depT,evGol:evG,depGol:depG,tarih:gunStr(gun)});
+        }catch(e){}});
+      });
+    });});});
+    return havuz(isler2,4).then(function(){return sonuclar;});
+  })().then(function(sonuclar){
       var arsiv=[]; try{arsiv=JSON.parse(localStorage.getItem('fsaSonucArsiv')||'[]');}catch(e){}
       (sonuclar||[]).forEach(function(x){
         if(!arsiv.some(function(a){return norm(a.ev)===norm(x.ev)&&norm(a.dep)===norm(x.dep)&&a.tarih===x.tarih;}))arsiv.push(x);
