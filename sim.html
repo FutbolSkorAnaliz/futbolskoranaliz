@@ -2712,6 +2712,21 @@ function fsaEloCsvCoz(csv){
   });
   return map;
 }
+
+function bulutKaydet(){
+  try{
+    var canlilar=MACLAR.filter(function(m){return m.dakika>0});
+    if(!canlilar.length)return;
+    var kayitlar=canlilar.map(function(m){
+      var h=hesap(m);
+      return {zaman:new Date().toISOString(),lig:m.lig,ev:m.ev,dep:m.dep,dakika:m.dakika,skor:(m.canliEv||0)+'-'+(m.canliDep||0),kirmizi:[m.kirmiziEv||0,m.kirmiziDep||0],model:[+(h.p1*100).toFixed(1),+(h.px*100).toFixed(1),+(h.p2*100).toFixed(1)],kg:Math.round(h.kg*100),ust:Math.round(h.ust*100),enOlasi:h.skorlar[0].s,oran:m.oran};
+    });
+    fetch('https://espn-araci.turkmenibrahim3474.workers.dev/kayit',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({kayitlar:kayitlar})})
+      .then(function(r){return r.json()})
+      .then(function(x){if(x&&x.ok)durumYaz('Buluta kaydedildi: '+x.toplam+' kayıt')})
+      .catch(function(){});
+  }catch(e){}
+}
 function fsaOtomatikYukle(){
   var elleMac=false,elleElo=false;
   try{elleMac=!!localStorage.getItem(LS_KEY);elleElo=!!localStorage.getItem(LS_ELO_KEY)}catch(e){}
@@ -2732,7 +2747,7 @@ function fsaOtomatikYukle(){
       }
       if(liste.length){MACLAR=liste;secili=0;seciliLig='TÜMÜ';VERI.macKaynak=(today.length?'today.json':'')+(today.length&&odds.length?' + ':'')+(odds.length?'odds.json':'');bilgi.push(liste.length+' maç ('+VERI.macKaynak+')')}
     }
-    if(bilgi.length){eloEslestir();halkaCiz();durumYaz('Otomatik yüklendi: '+bilgi.join(' · '))} fsaFetch('kalibrasyon.json',1).then(function(kal){if(kal&&kal.agirlik&&kal.n>=50){try{localStorage.setItem(LS_ENS_KEY,JSON.stringify(kal.agirlik))}catch(e){} halkaCiz();durumYaz('Kalibrasyon bitti: '+kal.n+' maç, ağırlık '+kal.agirlik.join('/'))}else{durumYaz('Kalibrasyon için yeterli maç yok ('+((kal&&kal.n)||0)+')')}}).catch(function(){});
+    if(bilgi.length){eloEslestir();halkaCiz();durumYaz('Otomatik yüklendi: '+bilgi.join(' · '));bulutKaydet()} fsaFetch('kalibrasyon.json',1).then(function(kal){if(kal&&kal.agirlik&&kal.n>=50){try{localStorage.setItem(LS_ENS_KEY,JSON.stringify(kal.agirlik))}catch(e){} halkaCiz();durumYaz('Kalibrasyon bitti: '+kal.n+' maç, ağırlık '+kal.agirlik.join('/'))}else{durumYaz('Kalibrasyon için yeterli maç yok ('+((kal&&kal.n)||0)+')')}}).catch(function(){});
   }).catch(function(){});
 }
 
