@@ -4527,7 +4527,7 @@ window.addEventListener('error',function(e){window.__fdTeshis.hata=String(e.mess
 (function(){
  function cizDefter(){
   var sayfa=document.getElementById('fsaSayfa_defter'); if(!sayfa)return;
-  var kutu=sayfa.querySelector('.fsaIcerikKutu'); if(!kutu)return;
+  var kutu=sayfa.querySelector('.fsaEkKutu')||sayfa.querySelector('.fsaIcerikKutu'); if(!kutu)return;
   if(kutu.textContent.indexOf('Robot veri bulamadı')<0&&kutu.textContent.indexOf('Medyum Defteri')>-1&&kutu.textContent.indexOf('bekliyor')>-1)return;
   var anahtarlar=Object.keys(localStorage).filter(function(k){return k.indexOf('fsaMedKupon_')===0;}).sort().reverse();
   var kuponlar=[];
