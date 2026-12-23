@@ -2109,11 +2109,14 @@ function cizDakika(){
   var olaylar=olayUret(m,h),sira=0,hiz=1,skor=[m.canliEv||0,m.canliDep||0];while(sira<olaylar.length&&m.dakika>0&&olaylar[sira].dk<=m.dakika)sira++;var sonX=200,sonY=120,aktifFiltre='hepsi',gecmis=[];
   var ist={sut:[0,0],isabet:[0,0],kor:[0,0],sari:[0,0],xg:[0,0],pos:Math.round(50+(h.lEv-h.lDep)*8)};
   ist.pos=Math.max(36,Math.min(64,ist.pos));
-  if(m.dakika>0){var _dn=0,_iv=setInterval(function(){_dn++;try{var _xg=[0,0];
-    sutHavuzuUret(m).forEach(function(sh){if(String(sh.id).indexOf('gercek')===0)_xg[sh.taraf]+=sh.xg});
-    if(_xg[0]+_xg[1]>0){ist.xg=[_xg[0]*0.52,_xg[1]*0.52];
-     barGuncelle('xgEvC','xgDepC','xgEvB','xgDepB',ist.xg[0],ist.xg[1],function(v){return v.toFixed(2)});clearInterval(_iv)}
-    if(_dn>20)clearInterval(_iv)}catch(e){if(_dn>20)clearInterval(_iv)}},1000);}
+  if(m.dakika>0){var _dn=0,_yaz=function(){_dn++;var d=detayBul(m);
+    if(d&&d.sutlar&&d.sutlar.length){var bx={altipas:.45,penalti:.76,merkez:.18,sol:.11,sag:.11,dis:.04},xg=[0,0];
+     d.sutlar.forEach(function(sh){var t=fsaNorm(sh.takim)===fsaNorm(d.dep)?1:0;xg[t]+=(bx[sh.bolge]||.12)*(sh.kafa?.55:1)*0.52});
+     var e1=document.getElementById('xgEvC'),e2=document.getElementById('xgDepC');
+     if(e1)e1.textContent=xg[0].toFixed(2);if(e2)e2.textContent=xg[1].toFixed(2);
+     var b1=document.getElementById('xgEvB'),b2=document.getElementById('xgDepB'),top=(xg[0]+xg[1])||1,p=Math.round(xg[0]/top*100);
+     if(b1)b1.style.width=p+'%';if(b2)b2.style.width=(100-p)+'%';return true}return false};
+    if(!_yaz()){var _iv=setInterval(function(){if(_yaz()||_dn>60)clearInterval(_iv)},1000)}}
   if(m.dakika>0){(function(){
     var _get=function(u){return fetch(u).then(function(r){return r.json()})};
     var kod=m.kod||(/yunan/i.test(m.lig)?'gre.1':(/süper/i.test(m.lig)?'tur.1':''));
