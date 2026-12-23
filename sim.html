@@ -1102,6 +1102,7 @@ function hesap(m){
     lEv=Math.max(0.01,lEv);lDep=Math.max(0.01,lDep);
   }
   var p1=0,px=0,p2=0,kg=0,ust=0,toplamP=0,skorlar=[],matris=[];
+  for(var _r=0;_r<6;_r++)matris[_r]=[0,0,0,0,0,0];
   for(var i=0;i<=8;i++){
     if(i<6&&!matris[i])matris[i]=[];
     for(var j=0;j<=8;j++){
