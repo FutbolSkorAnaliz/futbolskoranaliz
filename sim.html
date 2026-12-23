@@ -300,15 +300,17 @@ function csvKuyrukCalistir(){
 
 function eloGet(){
  return puan().then(function(ligler){
-  var cikti=['Club,Elo'],gorulen={};
-  (ligler||[]).forEach(function(l){
-   (l.takimlar||[]).forEach(function(t){
-    if(!t.takim||gorulen[t.takim]||!t.o)return;gorulen[t.takim]=1;
-    var ppg=t.p/t.o, gdpg=t.av/t.o;
+  var cikti=['Club,Elo'],gorulen={},enIyi={};
+  (ligler||[]).forEach(function(l){(l.takimlar||[]).forEach(function(t){
+   if(!t.takim||!t.o)return;
+   if(!enIyi[t.takim]||t.o>enIyi[t.takim].o)enIyi[t.takim]=t;
+  })});
+  Object.keys(enIyi).forEach(function(ad){var t=enIyi[ad];
+    var puan=t.p>0?t.p:(t.g*3+t.b);
+    var ppg=puan/t.o, gdpg=t.av/t.o;
     var elo=Math.round(1500+(ppg-1.35)*260+gdpg*90);
     if(elo<1200)elo=1200;if(elo>2100)elo=2100;
     cikti.push(t.takim+','+elo);
-   });
   });
   return cikti.length>1?cikti.join('\n'):'';
  }).catch(function(){return ''});
