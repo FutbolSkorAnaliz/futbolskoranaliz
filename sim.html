@@ -300,17 +300,15 @@ function csvKuyrukCalistir(){
 
 function eloGet(){
  return puan().then(function(ligler){
-  var cikti=['Club,Elo'],gorulen={},enIyi={};
-  (ligler||[]).forEach(function(l){(l.takimlar||[]).forEach(function(t){
-   if(!t.takim||!t.o)return;
-   if(!enIyi[t.takim]||t.o>enIyi[t.takim].o)enIyi[t.takim]=t;
-  })});
-  Object.keys(enIyi).forEach(function(ad){var t=enIyi[ad];
-    var puan=t.p>0?t.p:(t.g*3+t.b);
-    var ppg=puan/t.o, gdpg=t.av/t.o;
+  var cikti=['Club,Elo'],gorulen={};
+  (ligler||[]).forEach(function(l){
+   (l.takimlar||[]).forEach(function(t){
+    if(!t.takim||gorulen[t.takim]||!t.o)return;gorulen[t.takim]=1;
+    var ppg=t.p/t.o, gdpg=t.av/t.o;
     var elo=Math.round(1500+(ppg-1.35)*260+gdpg*90);
     if(elo<1200)elo=1200;if(elo>2100)elo=2100;
     cikti.push(t.takim+','+elo);
+   });
   });
   return cikti.length>1?cikti.join('\n'):'';
  }).catch(function(){return ''});
@@ -1085,7 +1083,13 @@ function hesap(m){
   for(var i=0;i<=8;i++){
     if(i<6)matris[i]=[];
     for(var j=0;j<=8;j++){
-      var p=poisson(lEv,i)*poisson(lDep,j);toplamP+=p;
+      var p=poisson(lEv,i)*poisson(lDep,j);
+      var _rho=-0.08,_tau=1;
+      if(i===0&&j===0)_tau=1-lEv*lDep*_rho;
+      else if(i===0&&j===1)_tau=1+lEv*_rho;
+      else if(i===1&&j===0)_tau=1+lDep*_rho;
+      else if(i===1&&j===1)_tau=1-_rho;
+      p*=Math.max(0.5,_tau);toplamP+=p;
       if(i>j)p1+=p;else if(i===j)px+=p;else p2+=p;
       if(i>0&&j>0)kg+=p;if(i+j>2)ust+=p;
       skorlar.push({s:i+"–"+j,p:p,i:i,j:j});
@@ -1106,8 +1110,19 @@ function monteCarlo(lEv,lDep,adet){
   var w=0,d=0,l=0,kg=0,ust=0,sayac={};
   var matris=[];
   for(var a=0;a<6;a++){matris[a]=[];for(var b=0;b<6;b++)matris[a][b]=0}
+  var _kumul=[],_top=0;
+  for(var _a=0;_a<=8;_a++)for(var _b=0;_b<=8;_b++){
+    var _p=poisson(lEv,_a)*poisson(lDep,_b),_rho=-0.08,_tau=1;
+    if(_a===0&&_b===0)_tau=1-lEv*lDep*_rho;
+    else if(_a===0&&_b===1)_tau=1+lEv*_rho;
+    else if(_a===1&&_b===0)_tau=1+lDep*_rho;
+    else if(_a===1&&_b===1)_tau=1-_rho;
+    _top+=_p*Math.max(0.5,_tau);_kumul.push({t:_top,i:_a,j:_b});
+  }
   for(var i=0;i<adet;i++){
-    var g1=poissonOrnek(lEv),g2=poissonOrnek(lDep);
+    var _r=Math.random()*_top,_sec=_kumul[_kumul.length-1];
+    for(var _k=0;_k<_kumul.length;_k++){if(_r<=_kumul[_k].t){_sec=_kumul[_k];break}}
+    var g1=_sec.i,g2=_sec.j;
     if(g1>g2)w++;else if(g1===g2)d++;else l++;
     if(g1>0&&g2>0)kg++;if(g1+g2>2)ust++;
     var k=g1+"–"+g2;sayac[k]=(sayac[k]||0)+1;
