@@ -1610,14 +1610,14 @@ async function fsaTumYukle(){
   var files=window.FSA60_FILES||[];
   var hepsi=[];
   var yuklenen=0; var basarili={};
-  for(var tur=0;tur<3;tur++){
+  for(var tur=0;tur<2;tur++){
   var kalan=files.filter(function(f){return !basarili[f];});
   if(!kalan.length)break;
-  for(var grup=0;grup<kalan.length;grup+=6){
-  await Promise.all(kalan.slice(grup,grup+6).map(async function(fname){
+  for(var grup=0;grup<kalan.length;grup+=24){
+  await Promise.all(kalan.slice(grup,grup+24).map(async function(fname){
     try{
       var res=null;
-      for(var dene=0;dene<3;dene++){try{res=await fetch(fname+(dene?'?v='+Date.now():''));if(res.ok)break;}catch(e){res=null;}}
+      for(var dene=0;dene<2;dene++){try{var ctl=new AbortController();var zm=setTimeout(function(){ctl.abort();},10000);res=await fetch(fname+'?v=20261223',{cache:'no-store',signal:ctl.signal});clearTimeout(zm);if(res.ok)break;}catch(e){res=null;}}
       if(!res||!res.ok) return;
       var text=await res.text();
       var rows=fsaCsvParse(text);
