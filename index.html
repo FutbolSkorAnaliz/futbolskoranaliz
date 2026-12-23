@@ -123,11 +123,12 @@ function macDetay(){
 
 var CSV_ONBELLEK={};
 function csvUrl(ad){
- var lig=ad.replace(/-1\.csv$/,'').replace(/\.csv$/,'');
+ var lig=ad.replace(/-[12]\.csv$/,'').replace(/\.csv$/,'');
  var onceki=/-1\.csv$/.test(ad);
+ var onceki2=/-2\.csv$/.test(ad);
  var ekstra=['ARG','AUT','BRA','CHN','DNK','FIN','IRL','JPN','MEX','NOR','POL','ROU','RUS','SWE','SWZ','USA'];
  return ekstra.indexOf(lig)>-1?'https://www.football-data.co.uk/new/'+lig+'.csv'
-  :'https://www.football-data.co.uk/mmz4281/'+(onceki?'2526':'2627')+'/'+lig+'.csv';
+  :'https://www.football-data.co.uk/mmz4281/'+(onceki2?'2425':onceki?'2526':'2627')+'/'+lig+'.csv';
 }
 var ESPN_LIG={E0:'eng.1',E1:'eng.2',E2:'eng.3',E3:'eng.4',EC:'eng.5',T1:'tur.1',SC0:'sco.1',SC1:'sco.2',SC2:'sco.3',SC3:'sco.4',SP1:'esp.1',SP2:'esp.2',I1:'ita.1',I2:'ita.2',D1:'ger.1',D2:'ger.2',B1:'bel.1',N1:'ned.1',F1:'fra.1',F2:'fra.2',P1:'por.1',G1:'gre.1',ARG:'arg.1',AUT:'aut.1',BRA:'bra.1',CHN:'chn.1',DNK:'den.1',FIN:'fin.1',IRL:'irl.1',JPN:'jpn.1',MEX:'mex.1',NOR:'nor.1',POL:'pol.1',ROU:'rou.1',RUS:'rus.1',SWE:'swe.1',SWZ:'sui.1',USA:'usa.1'};
 function csvGetGercek(ad){
@@ -136,7 +137,8 @@ function csvGetGercek(ad){
   var yollar=[
    'https://api.allorigins.win/raw?url='+encodeURIComponent(url),
    'https://espn-araci.turkmenibrahim3474.workers.dev/?u='+encodeURIComponent(url),
-   'https://corsproxy.io/?url='+encodeURIComponent(url)
+   'https://corsproxy.io/?url='+encodeURIComponent(url),
+   'https://api.codetabs.com/v1/proxy?quest='+encodeURIComponent(url)
   ];
   CSV_ONBELLEK[ad]=new Promise(function(coz){
    var kalan=yollar.length,bitti=false;
@@ -230,7 +232,7 @@ window.fetch=function(u,o){
        var onceki=/-1\.csv$/.test(ad);
        var ekstra=['ARG','AUT','BRA','CHN','DNK','FIN','IRL','JPN','MEX','NOR','POL','ROU','RUS','SWE','SWZ','USA'];
        var url=ekstra.indexOf(lig)>-1?'https://www.football-data.co.uk/new/'+lig+'.csv'
-        :'https://www.football-data.co.uk/mmz4281/'+(onceki?'2526':'2627')+'/'+lig+'.csv';
+        :'https://www.football-data.co.uk/mmz4281/'+(onceki2?'2425':onceki?'2526':'2627')+'/'+lig+'.csv';
        return eskiFetch(url,o);
       }
       return new Response(ad==='elo.csv'?'':'[]',{headers:{'Content-Type':'application/json'}});
@@ -1519,7 +1521,7 @@ document.addEventListener('DOMContentLoaded', function(){
   <div id="fsa60Liste"></div>
 </div>
 <script id="fsa60Js">
-window.FSA60_FILES = ["E0.csv", "E0-1.csv", "E1.csv", "E1-1.csv", "E2.csv", "E2-1.csv", "E3.csv", "E3-1.csv", "EC.csv", "EC-1.csv", "T1.csv", "T1-1.csv", "SC0.csv", "SC0-1.csv", "SC1.csv", "SC1-1.csv", "SC2.csv", "SC2-1.csv", "SC3.csv", "SC3-1.csv", "SP1.csv", "SP1-1.csv", "SP2.csv", "SP2-1.csv", "I1.csv", "I1-1.csv", "I2.csv", "I2-1.csv", "D1.csv", "D1-1.csv", "D2.csv", "D2-1.csv", "B1.csv", "B1-1.csv", "N1.csv", "N1-1.csv", "F1.csv", "F1-1.csv", "F2.csv", "F2-1.csv", "P1.csv", "P1-1.csv", "G1.csv", "G1-1.csv", "ARG.csv", "AUT.csv", "BRA.csv", "CHN.csv", "DNK.csv", "FIN.csv", "IRL.csv", "JPN.csv", "MEX.csv", "NOR.csv", "POL.csv", "ROU.csv", "RUS.csv", "SWE.csv", "SWZ.csv", "USA.csv"];
+window.FSA60_FILES = ["E0.csv", "E0-1.csv", "E1.csv", "E1-1.csv", "E2.csv", "E2-1.csv", "E3.csv", "E3-1.csv", "EC.csv", "EC-1.csv", "T1.csv", "T1-1.csv", "SC0.csv", "SC0-1.csv", "SC1.csv", "SC1-1.csv", "SC2.csv", "SC2-1.csv", "SC3.csv", "SC3-1.csv", "SP1.csv", "SP1-1.csv", "SP2.csv", "SP2-1.csv", "I1.csv", "I1-1.csv", "I2.csv", "I2-1.csv", "D1.csv", "D1-1.csv", "D2.csv", "D2-1.csv", "B1.csv", "B1-1.csv", "N1.csv", "N1-1.csv", "F1.csv", "F1-1.csv", "F2.csv", "F2-1.csv", "P1.csv", "P1-1.csv", "G1.csv", "G1-1.csv", "ARG.csv", "AUT.csv", "BRA.csv", "CHN.csv", "DNK.csv", "FIN.csv", "IRL.csv", "JPN.csv", "MEX.csv", "NOR.csv", "POL.csv", "ROU.csv", "RUS.csv", "SWE.csv", "SWZ.csv", "USA.csv", "E0-2.csv", "E1-2.csv", "E2-2.csv", "E3-2.csv", "EC-2.csv", "T1-2.csv", "SC0-2.csv", "SC1-2.csv", "SC2-2.csv", "SC3-2.csv", "SP1-2.csv", "SP2-2.csv", "I1-2.csv", "I2-2.csv", "D1-2.csv", "D2-2.csv", "B1-2.csv", "N1-2.csv", "F1-2.csv", "F2-2.csv", "P1-2.csv", "G1-2.csv"];
 window.FSA60_LIG = {"E0": "Premier League", "E1": "Championship", "E2": "League One", "E3": "League Two", "EC": "Conference", "T1": "Süper Lig", "SC0": "İskoçya Premiership", "SC1": "İskoçya Championship", "SC2": "İskoçya League One", "SC3": "İskoçya League Two", "SP1": "La Liga", "SP2": "La Liga 2", "I1": "Serie A", "I2": "Serie B", "D1": "Bundesliga", "D2": "2. Bundesliga", "B1": "Belçika Pro League", "N1": "Eredivisie", "F1": "Ligue 1", "F2": "Ligue 2", "P1": "Portekiz Primeira", "G1": "Yunanistan Super League", "ARG": "Arjantin", "AUT": "Avusturya", "BRA": "Brezilya", "CHN": "Çin", "DNK": "Danimarka", "FIN": "Finlandiya", "IRL": "İrlanda", "JPN": "Japonya", "MEX": "Meksika", "NOR": "Norveç", "POL": "Polonya", "ROU": "Romanya", "RUS": "Rusya", "SWE": "İsveç", "SWZ": "İsviçre", "USA": "MLS"};
 function fsa60DosyaAdi(lig, sezon){
   // sezon 0 = "X.csv", 1 = "X-1.csv"
