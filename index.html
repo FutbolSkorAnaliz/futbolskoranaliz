@@ -64,18 +64,26 @@ function sonuclar(){
 }
 var PUAN_ONBELLEK=null,PUAN_ZAMAN=0;
 function eloGet(){
- return puan().then(function(ligler){
-  var cikti=['Club,Elo'],gorulen={};
-  (ligler||[]).forEach(function(l){
-   (l.takimlar||[]).forEach(function(t){
+ var gun=new Date().toISOString().slice(0,10);
+ var adres='https://espn-araci.turkmenibrahim3474.workers.dev/?u='+encodeURIComponent('http://api.clubelo.com/'+gun);
+ return eskiFetch(adres).then(function(r){if(!r.ok)throw 0;return r.text();}).then(function(t){
+  var satirlar=t.trim().split(/\r?\n/); if(satirlar.length<50)throw 0;
+  var bas=satirlar[0].split(','), iAd=bas.indexOf('Club'), iElo=bas.indexOf('Elo');
+  if(iAd<0||iElo<0)throw 0;
+  var cikti=['Club,Elo'];
+  satirlar.slice(1).forEach(function(x){var p=x.split(',');if(p[iAd]&&p[iElo])cikti.push(p[iAd]+','+Math.round(parseFloat(p[iElo])));});
+  return cikti.join('\n');
+ }).catch(function(){
+  return puan().then(function(ligler){
+   var cikti=['Club,Elo'],gorulen={};
+   (ligler||[]).forEach(function(l){(l.takimlar||[]).forEach(function(t){
     if(!t.takim||gorulen[t.takim]||!t.o)return;gorulen[t.takim]=1;
     var elo=Math.round(1500+((t.p/t.o)-1.35)*260+(t.av/t.o)*90);
-    if(elo<1200)elo=1200;if(elo>2100)elo=2100;
-    cikti.push(t.takim+','+elo);
-   });
-  });
-  return cikti.length>1?cikti.join('\n'):'';
- }).catch(function(){return ''});
+    cikti.push(t.takim+','+Math.max(1200,Math.min(2100,elo)));
+   });});
+   return cikti.length>1?cikti.join('\n'):'';
+  }).catch(function(){return ''});
+ });
 }
 function puan(){
  if(PUAN_ONBELLEK&&Date.now()-PUAN_ZAMAN<300000)return PUAN_ONBELLEK;
@@ -235,8 +243,7 @@ window.fetch=function(u,o){
    if(ad==='sim.json')return sezonSim().then(cevap);
    if(ad==='baloncuk-odds.json'||ad==='odds.json')return oddsListe().then(cevap);
    if(ad==='macdetay.json')return macDetay().then(cevap);
-   if(ad==='elo.csv')return eloGet().then(function(t){return new Response(t,{headers:{'Content-Type':'text/csv'}})});
-    if(!/^https?:\/\//.test(u)&&/\.csv$/.test(ad)&&ad!=='elo.csv'){
+   if(!/^https?:\/\//.test(u)&&/\.csv$/.test(ad)&&ad!=='elo.csv'){
     return csvGet(ad).then(function(t){return new Response(t,{headers:{'Content-Type':'text/csv'}})});
    }
    if(!/^https?:\/\//.test(u)&&/\.(json|csv)$/.test(ad)){
@@ -2003,9 +2010,9 @@ html,body{overflow-anchor:none!important}
       if(liste){ new MutationObserver(isle).observe(liste,{childList:true}); }
       isle();
     }
-    fetch('elo.csv',{cache:'no-store'}).then(function(r){if(!r.ok)throw 0;return r.text();}).then(basla)
+    fetch('https://espn-araci.turkmenibrahim3474.workers.dev/elo.csv',{cache:'no-store'}).then(function(r){if(!r.ok)throw 0;return r.text();}).then(basla)
     .catch(function(){
-      fetch('elo.csv',{cache:'no-store'})
+      fetch('https://espn-araci.turkmenibrahim3474.workers.dev/elo.csv',{cache:'no-store'})
       .then(function(r){return r.text();}).then(basla).catch(function(){});
     });
   }catch(e){}
