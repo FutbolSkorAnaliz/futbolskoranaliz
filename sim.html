@@ -2193,7 +2193,7 @@ function cizDakika(){
     barGuncelle('posEv','posDep','posEvB','posDepB',ist.pos,100-ist.pos,function(v){return '%'+v});
     barGuncelle('sutEv','sutDep','sutEvB','sutDepB',ist.sut[0],ist.sut[1]);
     barGuncelle('isEv','isDep','isEvB','isDepB',ist.isabet[0],ist.isabet[1]);
-    try{sutHavuzuUret(m).forEach(function(sh){if(String(sh.id).indexOf('gercek')===0&&sh.dk<=(m.dakika||90))ist.xg[sh.taraf]+=sh.xg})}catch(e){}
+    try{ist.xg=[0,0];sutHavuzuUret(m).forEach(function(sh){if(String(sh.id).indexOf('gercek')===0&&sh.dk<=(m.dakika||90))ist.xg[sh.taraf]+=sh.xg})}catch(e){}
     barGuncelle('xgEvC','xgDepC','xgEvB','xgDepB',ist.xg[0],ist.xg[1],function(v){return v.toFixed(2)});
     barGuncelle('korEv','korDep','korEvB','korDepB',ist.kor[0],ist.kor[1]);
     barGuncelle('sariEv','sariDep','sariEvB','sariDepB',ist.sari[0],ist.sari[1]);
