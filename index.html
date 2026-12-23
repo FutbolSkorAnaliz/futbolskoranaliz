@@ -1996,14 +1996,14 @@ html,body{overflow-anchor:none!important}
       }catch(e){}
     }
     function basla(csv){
-      var satirlar=csv.split(/\r?\n/);
-      var hfaVar=/hfa/.test(satirlar[0]||'');
+      var satirlar=(csv||'').split(/\r?\n/);
       satirlar.slice(1).forEach(function(satir){
         var p=satir.split(','); if(p.length<2) return;
-        var hfa=hfaVar?parseInt(p[p.length-1],10):NaN;
-        var kaynak=hfaVar?(p[p.length-2]||''):(p[p.length-1]||'');
-        var elo=parseInt(p[hfaVar?p.length-3:p.length-2],10); if(isNaN(elo)) return;
-        var ad=p.slice(0,hfaVar?p.length-3:p.length-2).join(',');
+        var elo=NaN, ad='', kaynak='ELO', hfa=50;
+        if(p.length===2){ ad=p[0]; elo=parseInt(p[1],10); }
+        else if(p.length>=4 && !isNaN(parseInt(p[p.length-1],10)) && isNaN(parseInt(p[p.length-2],10))){ hfa=parseInt(p[p.length-1],10); kaynak=p[p.length-2]||'ELO'; elo=parseInt(p[p.length-3],10); ad=p.slice(0,p.length-3).join(','); }
+        else { elo=parseInt(p[p.length-1],10); ad=p.slice(0,p.length-1).join(','); }
+        if(isNaN(elo)||!ad) return;
         var k=norm(ad); if(k&&!MAP[k]) MAP[k]={elo:elo,kaynak:kaynak,hfa:isNaN(hfa)?50:hfa};
       });
       var liste=document.getElementById('liste');
