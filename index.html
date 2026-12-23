@@ -4500,11 +4500,11 @@ window.addEventListener('error',function(e){window.__fdTeshis.hata=String(e.mess
   var simdi=new Date(),hedef=new Date(simdi); if(simdi.getHours()>=20)hedef.setDate(hedef.getDate()+1);
   var anahtar='fsaMedKupon_'+gunStr(hedef);
   var kayitli=null; try{kayitli=JSON.parse(localStorage.getItem(anahtar));}catch(e){}
-  if(kayitli&&kayitli.maclar&&kayitli.maclar.length&&kayitli.maclar[0].ev){ciz(kayitli);return;}
+  if(kayitli&&kayitli.maclar&&kayitli.maclar.length&&kayitli.maclar[0].ev&&kayitli.maclar.every(function(m){return gunStr(new Date(m.tarih))===gunStr(hedef);})){ciz(kayitli);return;}
   if(calisiyor)return; calisiyor=1;
   fetch('odds.json?v='+Date.now()).then(function(r){return r.json();}).then(function(odds){
    var aday=[];
-   (odds||[]).forEach(function(m){
+   (odds||[]).filter(function(m){return gunStr(new Date(m.tarih))===gunStr(hedef);}).forEach(function(m){
     [['MS 1',m.ms1],['MS 2',m.ms2],['2.5 ÜST',m.ust],['2.5 ALT',m.alt]].forEach(function(sec){
      if(sec[1]>=1.40&&sec[1]<=1.95)aday.push({ev:m.ev,dep:m.dep,tarih:m.tarih,tip:sec[0],oran:+sec[1]});
     });
@@ -4520,6 +4520,28 @@ window.addEventListener('error',function(e){window.__fdTeshis.hata=String(e.mess
   }).catch(function(){calisiyor=0;});
  }
  setTimeout(uret,4000); setInterval(uret,5000);
+})();
+</script>
+<script>
+/* V167: defter kupon kayitlarindan */
+(function(){
+ function cizDefter(){
+  var sayfa=document.getElementById('fsaSayfa_defter'); if(!sayfa)return;
+  var kutu=sayfa.querySelector('.fsaIcerikKutu'); if(!kutu)return;
+  if(kutu.textContent.indexOf('Robot veri bulamadı')<0&&kutu.textContent.indexOf('Medyum Defteri')>-1&&kutu.textContent.indexOf('bekliyor')>-1)return;
+  var anahtarlar=Object.keys(localStorage).filter(function(k){return k.indexOf('fsaMedKupon_')===0;}).sort().reverse();
+  var kuponlar=[];
+  anahtarlar.forEach(function(k){try{var v=JSON.parse(localStorage.getItem(k));if(v&&v.maclar&&v.maclar.length&&v.maclar[0].ev)kuponlar.push({gun:k.replace('fsaMedKupon_',''),kupon:v});}catch(e){}});
+  if(!kuponlar.length)return;
+  var html='<b>📓 Medyum Defteri</b><br>✅ Bilinen maç: <b>0</b> • ❌ Bilemeyen maç: <b>0</b><br>🎟️ Tutan kupon: <b>0</b> • 💔 Yatan kupon: <b>0</b><br><span style="font-size:11px;color:#94A3B8">Maçlar bitince sonuçlar buraya işlenecek</span>';
+  kuponlar.slice(0,5).forEach(function(x){
+   html+='<div style="margin-top:12px;text-align:left"><b>'+x.gun+'</b> • Toplam ~'+x.kupon.toplamOran.toFixed(2)+' • ⏳ bekliyor<br>';
+   x.kupon.maclar.forEach(function(m){html+='<span style="font-size:13px">⏳ '+m.ev+' - '+m.dep+'<br>'+m.tip+' ~'+(+m.oran).toFixed(2)+'</span><br>';});
+   html+='</div>';
+  });
+  kutu.innerHTML=html;
+ }
+ setTimeout(cizDefter,5000); setInterval(cizDefter,4000);
 })();
 </script>
 </body></html>
