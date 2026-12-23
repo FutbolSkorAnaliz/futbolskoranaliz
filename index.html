@@ -4300,7 +4300,7 @@ window.addEventListener('error',function(e){window.__fdTeshis.hata=String(e.mess
     var hedef=new Date(simdi); if(gece)hedef.setDate(hedef.getDate()+1);
     var anahtar='fsaMedKupon_'+gunStr(hedef);
     var kayitli=null; try{kayitli=JSON.parse(localStorage.getItem(anahtar));}catch(e){}
-    if(kayitli&&kayitli.gercek&&kayitli.maclar&&kayitli.maclar.length>=1){kuponCalisiyor=0;cizKupon(kayitli,gece);return;}
+    if(kayitli&&kayitli.gercek&&kayitli.maclar&&kayitli.maclar.length>=1&&kayitli.maclar[0].ev&&kayitli.maclar[0].dep){kuponCalisiyor=0;cizKupon(kayitli,gece);return;}
     if(kayitli)localStorage.removeItem(anahtar);
     function am(v){if(v==null)return 0;var nn=parseFloat(String(v).replace('+',''));if(!nn)return 0;return nn>0?+(1+nn/100).toFixed(2):+(1+100/Math.abs(nn)).toFixed(2);}
     function oranCikar(od){
@@ -4312,9 +4312,9 @@ window.addEventListener('error',function(e){window.__fdTeshis.hata=String(e.mess
       return (ms1>1&&msx>1&&ms2>1)?{ms1:ms1,msx:msx,ms2:ms2}:null;
     }
     var maclar=[];
-    var gunler=[hedef,new Date(hedef.getTime()+86400000)];
+    var gunler=[hedef];
     var isler=[];
-    gunler.forEach(function(gun){LIGLER.forEach(function(lig){isler.push({lig:lig,gun:gun});});});
+    gunler.forEach(function(gun){LIGLER.slice(0,25).forEach(function(lig){isler.push({lig:lig,gun:gun});});});
     havuz(isler.map(function(is){
       var lig=is.lig;
       return function(){
