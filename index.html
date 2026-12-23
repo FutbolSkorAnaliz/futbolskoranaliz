@@ -3130,15 +3130,15 @@ window.fsaAI=function(prompt,hedefId){
   function dene(i){
     if(i>=modeller.length){hedef.textContent='Cevap alınamadı. Anahtarı ve interneti kontrol edip tekrar dene.';return;}
     var kontrol=new AbortController();
-    var zaman=setTimeout(function(){kontrol.abort();},60000);
+    var zaman=setTimeout(function(){kontrol.abort();},20000);
     fetch('https://generativelanguage.googleapis.com/v1beta/models/'+modeller[i]+':generateContent?key='+encodeURIComponent(anahtar),{
       method:'POST',headers:{'Content-Type':'application/json'},signal:kontrol.signal,
-      body:JSON.stringify({system_instruction:{parts:[{text:sistem}]},contents:[{parts:[{text:prompt}]}],generationConfig:{maxOutputTokens:600}})
+      body:JSON.stringify({system_instruction:{parts:[{text:sistem}]},contents:[{parts:[{text:prompt}]}],generationConfig:{maxOutputTokens:4000}})
     }).then(function(r){clearTimeout(zaman);return r.json();}).then(function(j){
       if(j.error){if(i+1<modeller.length){dene(i+1);}else{hedef.textContent='Hata ('+modeller[i]+'): '+(j.error.message||j.error.status||'bilinmiyor');}return;}
       var metin=j.candidates&&j.candidates[0]&&j.candidates[0].content&&j.candidates[0].content.parts.map(function(p){return p.text||'';}).join('');
       if(metin)hedef.textContent=metin; else dene(i+1);
-    }).catch(function(e){clearTimeout(zaman);if(i+1<modeller.length){dene(i+1);}else{hedef.textContent='Bağlantı hatası: '+e.message+' (tekrar dene kanka)';}});
+    }).catch(function(e){clearTimeout(zaman);hedef.textContent='Bağlantı hatası: '+e.message;});
   }
   dene(0);
 };
@@ -4635,5 +4635,18 @@ setInterval(function(){
   }
  });
 },1000);
+</script>
+<script>/* YUKLENIYOR BEKCISI */
+(function(){var bas=Date.now();
+ setInterval(function(){
+  if(Date.now()-bas<30000)return;
+  document.querySelectorAll('div').forEach(function(d){
+   if(d.children.length===0&&/^Yükleniyor/.test(d.textContent.trim())){
+    var n=(window.FSA_TUM_MACLAR||[]).length;
+    d.textContent=n?n+' maç hazır ✅':'Maçlar yüklenemedi, sayfayı yenile kanka';
+   }
+  });
+ },3000);
+})();
 </script>
 </body></html>
