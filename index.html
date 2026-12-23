@@ -4515,7 +4515,7 @@ window.addEventListener('error',function(e){window.__fdTeshis.hata=String(e.mess
    calisiyor=0;
   }).catch(function(){calisiyor=0;});
  }
- setTimeout(uret,4000); setInterval(uret,5000);
+ /* V168 tek kupon kaynagi */
 })();
 </script>
 <script>
@@ -4524,7 +4524,7 @@ window.addEventListener('error',function(e){window.__fdTeshis.hata=String(e.mess
  function cizDefter(){
   var sayfa=document.getElementById('fsaSayfa_defter'); if(!sayfa)return;
   var kutu=sayfa.querySelector('.fsaEkKutu')||sayfa.querySelector('.fsaIcerikKutu'); if(!kutu)return;
-  if(kutu.textContent.indexOf('Robot veri bulamadı')<0&&kutu.textContent.indexOf('Medyum Defteri')>-1&&kutu.textContent.indexOf('bekliyor')>-1)return;
+  
   var anahtarlar=Object.keys(localStorage).filter(function(k){return k.indexOf('fsaMedKupon_')===0;}).sort().reverse();
   var kuponlar=[];
   anahtarlar.forEach(function(k){try{var v=JSON.parse(localStorage.getItem(k));if(v&&v.maclar&&v.maclar.length&&v.maclar[0].ev)kuponlar.push({gun:k.replace('fsaMedKupon_',''),kupon:v});}catch(e){}});
