@@ -251,6 +251,10 @@ function csvKuyrukCalistir(){
 }
 
 function eloGet(){
+ return fetch('https://espn-araci.turkmenibrahim3474.workers.dev/elo.csv',{cache:'no-store'}).then(function(r){return r.text()}).then(function(t){
+  if(t&&t.split('\n').length>100)return t;
+  throw 0;
+ }).catch(function(){
  return puan().then(function(ligler){
   var cikti=['Club,Elo'],gorulen={};
   (ligler||[]).forEach(function(l){
@@ -264,6 +268,7 @@ function eloGet(){
   });
   return cikti.length>1?cikti.join('\n'):'';
  }).catch(function(){return ''});
+ });
 }
 
 function kalibrasyon(){
