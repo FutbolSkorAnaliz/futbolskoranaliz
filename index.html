@@ -4,7 +4,7 @@
 <script>/* DIREKT ESPN: robot yok, tarayici ceker (GitHub surumu) */
 (function(){
 var LIGLER=[['tur.1','Süper Lig'],['eng.1','Premier League'],['esp.1','La Liga'],['ita.1','Serie A'],['ger.1','Bundesliga'],['fra.1','Ligue 1'],['uefa.champions','UEFA Şampiyonlar Ligi'],['uefa.europa','UEFA Avrupa Ligi'],['uefa.europa.conf','UEFA Konferans Ligi'],['eng.2','Championship'],['eng.3','League One'],['eng.4','League Two'],['eng.5','National League'],['sco.1','İskoçya Premiership'],['sco.2','İskoçya Championship'],['sco.3','İskoçya League One'],['sco.4','İskoçya League Two'],['esp.2','La Liga 2'],['ita.2','Serie B'],['ger.2','2. Bundesliga'],['bel.1','Belçika Pro League'],['ned.1','Eredivisie'],['fra.2','Ligue 2'],['por.1','Portekiz Primeira Liga'],['gre.1','Yunanistan Süper Lig'],['arg.1','Arjantin Primera'],['aut.1','Avusturya Bundesliga'],['bra.1','Brezilya Serie A'],['chn.1','Çin Süper Lig'],['den.1','Danimarka Süper Lig'],['fin.1','Finlandiya Veikkausliiga'],['irl.1','İrlanda Premier'],['jpn.1','Japonya J1'],['mex.1','Meksika Liga MX'],['nor.1','Norveç Eliteserien'],['pol.1','Polonya Ekstraklasa'],['rou.1','Romanya Liga 1'],['rus.1','Rusya Premier Lig'],['swe.1','İsveç Allsvenskan'],['sui.1','İsviçre Süper Lig'],['usa.1','ABD MLS'],['tur.cup','Türkiye Kupası'],['eng.fa','FA Cup'],['eng.league_cup','İngiltere Lig Kupası'],['esp.copa_del_rey','İspanya Kral Kupası'],['ita.coppa_italia','İtalya Kupası'],['ger.dfb_pokal','Almanya Kupası'],['fra.coupe_de_france','Fransa Kupası']];
-var __hamFetch=window.fetch.bind(window);function eskiFetch(u,o){if(typeof u==='string'&&/site\.api\.espn\.com|sports\.core\.api\.espn\.com|football-data\.co\.uk/.test(u)){return __hamFetch('https://espn-araci.turkmenibrahim3474.workers.dev/?u='+encodeURIComponent(u),o)}return __hamFetch(u,o)}
+var __hamFetch=window.fetch.bind(window);function eskiFetch(u,o){if(typeof u==='string'&&/site\.api\.espn\.com|sports\.core\.api\.espn\.com|football-data\.co\.uk/.test(u)){return __hamFetch('https://espn-araci.turkmenibrahim3474.workers.dev/?u='+encodeURIComponent(u),o)}return __hamFetch(u,o)})}return __hamFetch(u,o)}
 function tarihStr(d){return d.getFullYear()+String(d.getMonth()+1).padStart(2,'0')+String(d.getDate()).padStart(2,'0')}
 var ESPN_KUYRUK=[],ESPN_AKTIF=0;
 function espnCalistir(){
@@ -136,6 +136,7 @@ function csvGetGercek(ad){
   var onceki=/-1\.csv$/.test(ad);
   var kod=ESPN_LIG[lig];
   if(!kod){CSV_ONBELLEK[ad]=Promise.resolve('');return CSV_ONBELLEK[ad];}
+  var __ck='fsaCsv_'+ad+'_'+Math.floor(Date.now()/10800000);try{for(var __i=localStorage.length-1;__i>=0;__i--){var __k=localStorage.key(__i);if(__k&&__k.indexOf('fsaCsv_'+ad+'_')===0&&__k!==__ck)localStorage.removeItem(__k);}}catch(e){}try{var __cv=localStorage.getItem(__ck);if(__cv&&__cv.length>200){CSV_ONBELLEK[ad]=Promise.resolve(__cv);return CSV_ONBELLEK[ad];}}catch(e){}
   var yillar=onceki?[2025,2026]:[2026,2027];
   var baslangic=onceki?new Date(2025,7,1):new Date(2026,7,1);
   var bitis=onceki?new Date(2026,7,1):new Date(2027,7,1);
@@ -168,7 +169,7 @@ function csvGetGercek(ad){
     var saat=String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0');
     satirlar.push([lig,tarih,saat,'"'+evT.replace(/"/g,'')+'"','"'+depT.replace(/"/g,'')+'"',evG,depG].join(','));
    });
-   return satirlar.length>1?satirlar.join(String.fromCharCode(10)):'';
+   var __sonuc=satirlar.length>1?satirlar.join(String.fromCharCode(10)):'';try{if(__sonuc.length>200)localStorage.setItem(__ck,__sonuc);}catch(e){}return __sonuc;
   }).catch(function(){return ''});
  }
  return CSV_ONBELLEK[ad];
@@ -184,7 +185,7 @@ function csvGet(ad){
  });
 }
 function csvKuyrukCalistir(){
- while(CSV_AKTIF<5&&CSV_KUYRUK.length){CSV_KUYRUK.shift()()}
+ while(CSV_AKTIF<8&&CSV_KUYRUK.length){CSV_KUYRUK.shift()()}
 }
 
 function sezonSim(){
