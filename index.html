@@ -1926,11 +1926,17 @@ html,body{overflow-anchor:none!important}
     var ALIAS={'hajduksplit':'hajduk','cskasofya':'cskasofia','sportingcp':'sporting','sportinglisbon':'sporting','atleticocp':'atleticocp','iberia1999':'iberia1999','manchestercity':'mancity','parissaintgermain':'parissg','psg':'parissg','inter':'internazionale','atleticomadrid':'atletico','bayernmunich':'bayernmunchen','borussiadortmund':'dortmund','rbLeipzig':'rbleipzig'};
     function norm(s){return (s||'').toLowerCase().replace(/ı/g,'i').replace(/ş/g,'s').replace(/ğ/g,'g').replace(/ü/g,'u').replace(/ö/g,'o').replace(/ç/g,'c').replace(/ł/g,'l').replace(/đ/g,'d').replace(/ø/g,'o').replace(/æ/g,'ae').replace(/ß/g,'ss').replace(/þ/g,'th').replace(/ð/g,'d').normalize('NFKD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-z0-9]/g,'');}
     var MAP={};
+    function katla(x){return x.replace(/ph/g,'f').replace(/c/g,'k').replace(/y/g,'i').replace(/z/g,'s').replace(/(fc|sc|cf|athens|piraeus|istanbul|city|united|athletic|real|deportivo)$/,'');}
     function bul(ad){var k=norm(ad); if(ALIAS[k])k=ALIAS[k]; if(MAP[k])return MAP[k];
-      if(k.length>=5){var enIyi=null; Object.keys(MAP).forEach(function(anahtar){
-        if(anahtar.indexOf(k)>-1||k.indexOf(anahtar)>-1){
-          if(!enIyi||anahtar.length<enIyi.length) enIyi=anahtar;
-        }}); if(enIyi) return MAP[enIyi];}
+      var kk=katla(k), enIyi=null, enPuan=0;
+      Object.keys(MAP).forEach(function(anahtar){
+        var a=katla(anahtar), puan=0;
+        if(a===kk)puan=100;
+        else if(a.indexOf(kk)>-1||kk.indexOf(a)>-1)puan=80-Math.abs(a.length-kk.length);
+        else{var ortak=0;for(var i=0;i<Math.min(a.length,kk.length);i++){if(a[i]===kk[i])ortak++;else break;} if(ortak>=6)puan=50+ortak;}
+        if(puan>enPuan){enPuan=puan;enIyi=anahtar;}
+      });
+      if(enIyi&&enPuan>=55)return MAP[enIyi];
       return null;}
     function isle(){
       try{
