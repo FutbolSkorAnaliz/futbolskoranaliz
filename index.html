@@ -142,7 +142,7 @@ function csvGetGercek(ad){
   CSV_ONBELLEK[ad]=Promise.all(yillar.map(function(y){
    var url='https://site.api.espn.com/apis/site/v2/sports/soccer/'+kod+'/scoreboard?dates='+y+'&limit=1000';
    return Promise.race([
-    eskiFetch(url).then(function(r){if(!r.ok)throw 0;return r.json()}),
+    eskiFetch('https://espn-araci.turkmenibrahim3474.workers.dev/?u='+encodeURIComponent(url)).then(function(r){if(!r.ok)throw 0;return r.json()}),
     new Promise(function(_,red){setTimeout(function(){red(0)},30000)})
    ]).catch(function(){return {events:[]}});
   })).then(function(parcalar){
