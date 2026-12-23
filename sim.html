@@ -181,7 +181,9 @@ function fsaGercekDuzelt(maclar){
     var faktor=Math.sqrt(Math.max(0.92,Math.min(1.08,(hTop/h2h.length)/(ligOrt*2))));
     if(m.xgEv>0)m.xgEv=+(m.xgEv*faktor).toFixed(2);
     if(m.xgDep>0)m.xgDep=+(m.xgDep*faktor).toFixed(2);}
-  });return maclar;
+  });
+  if(/testcanli/.test(location.search))maclar.unshift({lig:'TEST CANLI',ev:'Olympiacos',dep:'AEK Athens',saat:'',tarih:'CANLI',stad:'Test Stadyumu',ms1:1.91,msx:3.55,ms2:3.90,xgEv:1.45,xgDep:0.95,formEv:11,formDep:11,eloEv:1940,eloDep:1929,canliEv:1,canliDep:0,dakika:70,kirmiziEv:0,kirmiziDep:1});
+  return maclar;
  });
 }
 function simProgram(){
