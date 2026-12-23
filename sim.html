@@ -178,7 +178,7 @@ function simProgram(){
     if(!_kEv&&!_kDep)(_comp.details||[]).forEach(function(d){if(d.redCard||/red card/i.test((d.type&&d.type.text)||'')){if(d.team&&d.team.id===_evId)_kEv++;else if(d.team&&d.team.id===_depId)_kDep++}});
    }catch(e){}}
    maclar.push({lig:x.lig,kod:x.kod,ev:t.ev,dep:t.dep,canliEv:durum==='in'?t.evGol:0,canliDep:durum==='in'?t.depGol:0,dakika:_dk,kirmiziEv:_kEv,kirmiziDep:_kDep,sutEv:_sEv,sutDep:_sDep,isabetEv:_iEv,isabetDep:_iDep,kapasite:_kap,sehir:_sehir,siraEv:_siraEv,siraDep:_siraDep,ligBoy:_ligBoy,oynanan:_oynanan,tempo:_tempo,acilis:[oran.acilis1||0,oran.acilisX||0,oran.acilis2||0],saat:saatStr(ev.date),tarih:tarih,stad:stad,ms1:oran.ms1||'',msx:oran.msx||'',ms2:oran.ms2||'',xgEv:_xgEv?+_xgEv.toFixed(2):'',xgDep:_xgDep?+_xgDep.toFixed(2):'',formEv:_formEv,formDep:_formDep,_canli:durum==='in'?0:1,_zaman:bas.getTime()});});
-  if(/testcanli/.test(location.search))maclar.unshift({lig:'TEST CANLI',kod:'gre.1',ev:'Olympiacos',dep:'AEK Athens',canliEv:1,canliDep:0,dakika:70,kirmiziEv:0,kirmiziDep:1,sutEv:12,sutDep:5,isabetEv:5,isabetDep:1,kapasite:32115,sehir:'Piraeus',siraEv:1,siraDep:2,ligBoy:14,oynanan:20,tempo:1,acilis:[2.05,3.40,3.60],saat:'',tarih:'CANLI',stad:'Test Stadyumu',ms1:1.91,msx:3.55,ms2:3.90,xgEv:1.55,xgDep:1.05,formEv:10,formDep:10,_canli:0,_zaman:0});
+  if(/testcanli/.test(location.search))maclar.unshift({lig:'TEST CANLI',kod:'gre.1',ev:'Olympiacos',dep:'AEK Athens',canliEv:1,canliDep:0,dakika:70,kirmiziEv:0,kirmiziDep:1,sutEv:12,sutDep:5,isabetEv:5,isabetDep:1,kapasite:32115,sehir:'Piraeus',siraEv:1,siraDep:2,ligBoy:14,oynanan:20,tempo:1,acilis:[2.05,3.40,3.60],saat:'',tarih:'CANLI',stad:'Test Stadyumu v2',ms1:1.91,msx:3.55,ms2:3.90,xgEv:1.45,xgDep:0.95,formEv:10,formDep:10,_canli:0,_zaman:0});
   maclar.sort(function(a,b){return a._canli-b._canli||a._zaman-b._zaman});
   return {maclar:maclar};
  });
@@ -1123,7 +1123,19 @@ function hesap(m){
   var ham=m.oran.map(function(o){return o>1?1/o:0});
   var t=ham[0]+ham[1]+ham[2]||1;
   return{lEv:lEv,lDep:lDep,p1:p1,px:px,p2:p2,kg:kg,ust:ust,skorlar:skorlar,matris:matris,piyasa:ham.map(function(x){return x/t}),hamPiyasa:ham,marj:t-1};
-}
+}function mac(x){return Object.assign({ev:'Olympiacos',dep:'AEK Athens',eloEv:1940,eloDep:1929,xgEv:1.55,xgDep:1.05,formEv:10,formDep:10,oran:[1.91,3.55,3.90],tempo:1,acilis:[0,0,0]},x||{})}
+function goster(ad,h){console.log(ad,'1:%'+(h.p1*100).toFixed(1),'X:%'+(h.px*100).toFixed(1),'2:%'+(h.p2*100).toFixed(1),'en:',h.skorlar[0].s,'KG:%'+Math.round(h.kg*100),'UST:%'+Math.round(h.ust*100))}
+goster('normal',hesap(mac()));
+goster('canli70 1-0 kirmiziDep',hesap(mac({dakika:70,canliEv:1,canliDep:0,kirmiziDep:1,sutEv:12,sutDep:5,isabetEv:5,isabetDep:1})));
+goster('canli70 0-1',hesap(mac({dakika:70,canliEv:0,canliDep:1})));
+goster('oran hareketi ev',hesap(mac({acilis:[2.30,3.30,3.10]})));
+goster('rakim',hesap(mac({sehir:'Mexico City'})));
+DET={kadro:{ev:[{ilk11:1,gol:12,asist:5},{ilk11:1,gol:8,asist:4}],dep:[{ilk11:1,gol:2,asist:1}]},istatistik:{ev:{wonCorners:8,saves:4},dep:{wonCorners:1,saves:0}},sutlar:[{dakika:"68'",takim:'Olympiacos',durum:'kurtaris'},{dakika:"66'",takim:'Olympiacos',durum:'disari'},{dakika:"64'",takim:'Olympiacos',durum:'blok'}],olaylar:[{tip:'Substitution',takim:'Olympiacos',metin:'Substitution, Olympiacos. Forward replaces Midfielder.'}]};
+goster('detayli canli',hesap(mac({dakika:70,canliEv:1,canliDep:0,sutEv:12,sutDep:4,isabetEv:5,isabetDep:1})));
+var h=hesap(mac({dakika:70,canliEv:1,canliDep:0,kirmiziDep:1}));
+console.assert(h.p1>0.8&&h.skorlar[0].s==='1–0','canli assert');
+console.assert(Math.abs(h.p1+h.px+h.p2-1)<1e-9,'toplam');
+console.log('ASSERT OK');
 function monteCarlo(lEv,lDep,adet){
   var w=0,d=0,l=0,kg=0,ust=0,sayac={};
   var matris=[];
