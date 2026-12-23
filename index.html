@@ -2966,7 +2966,7 @@ html,body{overflow-x:hidden!important}
 </style>
 <script>
 (function(){
-  var MODEL='gemini-2.5-flash';
+  var MODEL='gemini-3.8-flash';
   function anahtar(){return localStorage.getItem('fsaGeminiKey')||'';}
   function kartVerisi(){
     var bugun=new Date(); bugun.setHours(0,0,0,0);
@@ -3126,7 +3126,7 @@ window.fsaAI=function(prompt,hedefId){
   if(!anahtar){hedef.textContent='Önce anahtarı girmen gerekiyor.';return;}
   hedef.textContent='🔮 Küre düşünüyor...';
   var sistem='Sen profesyonel bir kâhinsin ve futbol analiz asistanısın. Samimi hitap kullanma, profesyonel ve gizemli bir dil kullan. Sana verilen veri varsa önce onu kullan. Oran, skor, kadro, sakatlık, tarih uydurma. Sorulan maç veride yoksa bunu bir cümleyle söyle ama kaçamak cevap verme; takımların genel gücü ve futbol bilginle yorum yap, favoriyi ve maçın nasıl geçebileceğini anlat. Bilmediğin güncel bilgiyi biliyormuş gibi yazma. Kısa ve net yaz, en fazla 6-7 cümle.';
-  var modeller=['gemini-2.5-flash','gemini-2.5-flash-lite','gemini-2.0-flash'];
+  var modeller=['gemini-3.8-flash','gemini-3.5-flash','gemini-3.5-flash-lite'];
   function dene(i){
     if(i>=modeller.length){hedef.textContent='Cevap alınamadı. Anahtarı ve interneti kontrol edip tekrar dene.';return;}
     var kontrol=new AbortController();
