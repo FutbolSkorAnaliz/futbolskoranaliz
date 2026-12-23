@@ -1610,8 +1610,9 @@ async function fsaTumYukle(){
   var yuklenen=0;
   await Promise.all(files.map(async function(fname){
     try{
-      var res=await fetch(fname);
-      if(!res.ok) return;
+      var res=null;
+      for(var dene=0;dene<3;dene++){try{res=await fetch(fname+(dene?'?v='+Date.now():''));if(res.ok)break;}catch(e){res=null;}}
+      if(!res||!res.ok) return;
       var text=await res.text();
       var rows=fsaCsvParse(text);
       if(rows.length<2) return;
@@ -3264,7 +3265,7 @@ setTimeout(function(){
   if(!anahtarlar.length)return;
   var kupon=null; try{kupon=JSON.parse(localStorage.getItem(anahtarlar[anahtarlar.length-1]));}catch(e){}
   if(!kupon||!kupon.maclar)return;
-  var ihtimal=kupon.maclar.reduce(function(t,x){return t*x.ihtimal;},1);
+  var ihtimal=kupon.maclar.reduce(function(t,x){return t*(x.ihtimal||1/x.oran);},1);
   var aura=ihtimal>0.09?'🟡 Altın aura':(ihtimal>0.06?'🟣 Mor aura':'🌫️ Dumanlı aura');
   var html='<b>🎟️ Günün kuponu</b> • '+aura+'<br>';
   kupon.maclar.forEach(function(m){
@@ -4496,7 +4497,7 @@ window.addEventListener('error',function(e){window.__fdTeshis.hata=String(e.mess
   var simdi=new Date(),hedef=new Date(simdi); if(simdi.getHours()>=20)hedef.setDate(hedef.getDate()+1);
   var anahtar='fsaMedKupon_'+gunStr(hedef);
   var kayitli=null; try{kayitli=JSON.parse(localStorage.getItem(anahtar));}catch(e){}
-  if(kayitli&&kayitli.maclar&&kayitli.maclar.length&&kayitli.maclar[0].ev&&kayitli.maclar.every(function(m){return gunStr(new Date(m.tarih))===gunStr(hedef);})){ciz(kayitli);return;}
+  if(kayitli&&kayitli.maclar&&kayitli.maclar.length&&kayitli.maclar[0].ev&&kayitli.maclar[0].dep){ciz(kayitli);return;}
   if(calisiyor)return; calisiyor=1;
   fetch('odds.json?v='+Date.now()).then(function(r){return r.json();}).then(function(odds){
    var aday=[];
@@ -4515,7 +4516,7 @@ window.addEventListener('error',function(e){window.__fdTeshis.hata=String(e.mess
    calisiyor=0;
   }).catch(function(){calisiyor=0;});
  }
- /* V168 tek kupon kaynagi */
+ setTimeout(uret,4000); setInterval(uret,5000);
 })();
 </script>
 <script>
