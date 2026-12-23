@@ -121,6 +121,67 @@ function macDetay(){
   });
  });
 }
+
+function fsaGercekDuzelt(maclar){
+ var ters={};for(var k in ESPN_LIG)ters[ESPN_LIG[k]]=k;
+ var kodlar={};maclar.forEach(function(m){if(m.kod&&ters[m.kod])kodlar[m.kod]=1});
+ var norm=function(x){return String(x||'').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-z0-9]/g,'')};
+ return Promise.all(Object.keys(kodlar).map(function(kod){
+  var dosya=ters[kod];
+  return Promise.all([csvGet(dosya+'.csv'),csvGet(dosya+'-1.csv')]).then(function(metinler){
+   var maclarArsiv=[];
+   metinler.forEach(function(metin){
+    String(metin||'').split(/\n/).slice(1).forEach(function(satir){
+     var p=satir.match(/([^,]+),([^,]+),([^,]+),"([^"]*)","([^"]*)",(\d*),(\d*)/);if(!p)return;
+     if(p[6]===''||p[7]==='')return;
+     var d=p[2].split('/');var tarih=new Date(+d[2],+d[1]-1,+d[0]).getTime();
+     maclarArsiv.push({tarih:tarih,ev:p[4],dep:p[5],evGol:+p[6],depGol:+p[7]});
+    });
+   });
+   maclarArsiv.sort(function(a,b){return a.tarih-b.tarih});
+   return {kod:kod,liste:maclarArsiv};
+  }).catch(function(){return {kod:kod,liste:[]}});
+ })).then(function(arsivler){
+  var arsiv={};arsivler.forEach(function(a){arsiv[a.kod]=a.liste});
+  maclar.forEach(function(m){
+   var liste=arsiv[m.kod]||[];if(liste.length<20)return;
+   var evN=norm(m.ev),depN=norm(m.dep);
+   var toplamGol=0;liste.forEach(function(x){toplamGol+=x.evGol+x.depGol});
+   var ligOrt=toplamGol/(liste.length*2);if(!ligOrt)return;
+   function takimVeri(adN,evMi){
+    var son=[],evMac=0,evAttigi=0,evYedigi=0,depMac=0,depAttigi=0,depYedigi=0;
+    liste.forEach(function(x){
+     var evde=norm(x.ev)===adN,depta=norm(x.dep)===adN;if(!evde&&!depta)return;
+     var attigi=evde?x.evGol:x.depGol,yedigi=evde?x.depGol:x.evGol;
+     son.push(attigi>yedigi?3:(attigi===yedigi?1:0));
+     if(evde){evMac++;evAttigi+=attigi;evYedigi+=yedigi}else{depMac++;depAttigi+=attigi;depYedigi+=yedigi}
+    });
+    var form=son.slice(-5).reduce(function(a,b){return a+b},0);
+    return {form:form,macSayi:son.length,evMac:evMac,evAttigi:evMac?evAttigi/evMac:0,evYedigi:evMac?evYedigi/evMac:0,depMac:depMac,depAttigi:depMac?depAttigi/depMac:0,depYedigi:depMac?depYedigi/depMac:0};
+   }
+   var E=takimVeri(evN,true),D=takimVeri(depN,false);
+   if(E.macSayi>=5)m.formEv=E.form;
+   if(D.macSayi>=5)m.formDep=D.form;
+   if(E.evMac>=3&&D.depMac>=3){
+    var adayEv=ligOrt*(E.evAttigi/ligOrt)*(D.depYedigi/ligOrt)*1.05;
+    var adayDep=ligOrt*(D.depAttigi/ligOrt)*(E.evYedigi/ligOrt)*0.95;
+    if(m.xgEv>0)m.xgEv=+(m.xgEv*0.55+adayEv*0.45).toFixed(2);else m.xgEv=+adayEv.toFixed(2);
+    if(m.xgDep>0)m.xgDep=+(m.xgDep*0.55+adayDep*0.45).toFixed(2);else m.xgDep=+adayDep.toFixed(2);
+   }
+   var h2h=liste.filter(function(x){return (norm(x.ev)===evN&&norm(x.dep)===depN)||(norm(x.ev)===depN&&norm(x.dep)===evN)});
+   if(h2h.length>=2){
+    var hTop=0;h2h.forEach(function(x){hTop+=x.evGol+x.depGol});
+    var faktor=Math.max(0.92,Math.min(1.08,(hTop/h2h.length)/(ligOrt*2)));
+    faktor=Math.sqrt(faktor);
+    if(m.xgEv>0)m.xgEv=+(m.xgEv*faktor).toFixed(2);
+    if(m.xgDep>0)m.xgDep=+(m.xgDep*faktor).toFixed(2);
+    m.h2hSayi=h2h.length;
+   }
+   m.gercekForm=1;
+  });
+  return maclar;
+ });
+}
 function simProgram(){
  return Promise.all([0,1,2,3,4].map(function(g){return tahta(g)}).concat([puan().catch(function(){return []})])).then(function(parcalar){
   var puanlar=parcalar.pop()||[];
@@ -163,9 +224,9 @@ function simProgram(){
     if(_xgEv>0){_xgEv=(_xgEv+_oEv)/2;_xgDep=(_xgDep+_oDep)/2}
     else{_xgEv=_oEv;_xgDep=_oDep}
    }
-   maclar.push({lig:x.lig,ev:t.ev,dep:t.dep,saat:saatStr(ev.date),tarih:tarih,stad:stad,ms1:oran.ms1||'',msx:oran.msx||'',ms2:oran.ms2||'',xgEv:_xgEv?+_xgEv.toFixed(2):'',xgDep:_xgDep?+_xgDep.toFixed(2):'',formEv:_formEv,formDep:_formDep,_canli:durum==='in'?0:1,_zaman:bas.getTime()});});
+   maclar.push({kod:x.kod,lig:x.lig,ev:t.ev,dep:t.dep,saat:saatStr(ev.date),tarih:tarih,stad:stad,ms1:oran.ms1||'',msx:oran.msx||'',ms2:oran.ms2||'',xgEv:_xgEv?+_xgEv.toFixed(2):'',xgDep:_xgDep?+_xgDep.toFixed(2):'',formEv:_formEv,formDep:_formDep,_canli:durum==='in'?0:1,_zaman:bas.getTime()});});
   maclar.sort(function(a,b){return a._canli-b._canli||a._zaman-b._zaman});
-  return {maclar:maclar};
+  return fsaGercekDuzelt(maclar).then(function(m){return {maclar:m}}).catch(function(){return {maclar:maclar}});
  });
 }
 
