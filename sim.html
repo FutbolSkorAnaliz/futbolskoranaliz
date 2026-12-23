@@ -208,7 +208,7 @@ function simProgram(){
     oran.ms2=am((ml.away&&((ml.away.close||{}).odds||(ml.away.open||{}).odds))||(od.awayTeamOdds&&od.awayTeamOdds.moneyLine));
     oran.msx=am((ml.draw&&((ml.draw.close||{}).odds||(ml.draw.open||{}).odds))||(od.drawOdds&&od.drawOdds.moneyLine));
    }catch(e){}
-   var _lv=ligVeri[x.lig],_xgEv=0,_xgDep=0,_formEv=10,_formDep=10;
+   var _lv=ligVeri[x.lig],_xgEv=0,_xgDep=0,_formEv=10,_formDep=10,_eloEv=0,_eloDep=0;
    if(_lv){
     var _te=_lv.harita[norm(t.ev)],_td=_lv.harita[norm(t.dep)],_ort=_lv.ort||1.35;
     if(_te&&_td&&_te.o>=3&&_td.o>=3){
@@ -216,6 +216,8 @@ function simProgram(){
      _xgDep=_ort*((_td.a/_td.o)/_ort)*((_te.y/_te.o)/_ort)*0.92;
      _formEv=Math.max(0,Math.min(15,Math.round((_te.p/_te.o)*5)));
      _formDep=Math.max(0,Math.min(15,Math.round((_td.p/_td.o)*5)));
+     _eloEv=Math.max(1200,Math.min(2100,Math.round(1500+((_te.p/_te.o)-1.35)*260+(_te.av/_te.o)*90)));
+     _eloDep=Math.max(1200,Math.min(2100,Math.round(1500+((_td.p/_td.o)-1.35)*260+(_td.av/_td.o)*90)));
     }
    }
    if(oran.ms1>1&&oran.msx>1&&oran.ms2>1){
@@ -226,7 +228,7 @@ function simProgram(){
     if(_xgEv>0){_xgEv=(_xgEv+_oEv)/2;_xgDep=(_xgDep+_oDep)/2}
     else{_xgEv=_oEv;_xgDep=_oDep}
    }
-   maclar.push({kod:x.kod,lig:x.lig,ev:t.ev,dep:t.dep,saat:saatStr(ev.date),tarih:tarih,stad:stad,ms1:oran.ms1||'',msx:oran.msx||'',ms2:oran.ms2||'',xgEv:_xgEv?+_xgEv.toFixed(2):'',xgDep:_xgDep?+_xgDep.toFixed(2):'',formEv:_formEv,formDep:_formDep,_canli:durum==='in'?0:1,_zaman:bas.getTime()});});
+   maclar.push({kod:x.kod,lig:x.lig,ev:t.ev,dep:t.dep,saat:saatStr(ev.date),tarih:tarih,stad:stad,ms1:oran.ms1||'',msx:oran.msx||'',ms2:oran.ms2||'',xgEv:_xgEv?+_xgEv.toFixed(2):'',xgDep:_xgDep?+_xgDep.toFixed(2):'',formEv:_formEv,formDep:_formDep,eloEv:_eloEv,eloDep:_eloDep,_canli:durum==='in'?0:1,_zaman:bas.getTime()});});
   maclar.sort(function(a,b){return a._canli-b._canli||a._zaman-b._zaman});
   return fsaGercekDuzelt(maclar).then(function(m){return {maclar:m}}).catch(function(){return {maclar:maclar}});
  });
@@ -2439,6 +2441,7 @@ function eloIsle(metin){
 }
 function eloEslestir(){
   MACLAR.forEach(function(m){
+    if(m._eloGercek)return;
     var e1=eloBul(m.ev),e2=eloBul(m.dep);
     if(e1)m.eloEv=e1;
     if(e2)m.eloDep=e2;
@@ -2679,7 +2682,7 @@ function fsaLigAd(l){
 function fsaMacYap(x,oranli){
   var ev=x.ev||x.home||x.homeTeam,dep=x.dep||x.away||x.awayTeam;if(!ev||!dep)return null;
   var o1=parseFloat(x.ms1||x.o1||x.odds1||(x.oran&&x.oran[0])),oX=parseFloat(x.msx||x.ox||x.oddsX||(x.oran&&x.oran[1])),o2=parseFloat(x.ms2||x.o2||x.odds2||(x.oran&&x.oran[2]));
-  var _xgEv=1.45,_xgDep=1.15;if(o1>1&&oX>1&&o2>1){var _i1=1/o1,_iX=1/oX,_i2=1/o2,_it=_i1+_iX+_i2;var _p1=_i1/_it,_pX=_iX/_it,_p2=_i2/_it;var _toplam=2.35+Math.max(0,(0.30-_pX))*1.6;var _ustun=(_p1-_p2)*2.25;_xgEv=Math.max(.30,Math.min(3.40,(_toplam+_ustun)/2));_xgDep=Math.max(.20,Math.min(3.20,(_toplam-_ustun)/2));} return {ev:String(ev.name||ev),dep:String(dep.name||dep),lig:fsaLigCevir(x.lig||x.league||'LİG'),tarih:(x.tarih||x.date||'')+(x.saat?' '+x.saat:''),stad:x.stad||x.stadium||'',eloEv:1700,eloDep:1700,xgEv:(parseFloat(x.xgEv)>0?parseFloat(x.xgEv):_xgEv),xgDep:(parseFloat(x.xgDep)>0?parseFloat(x.xgDep):_xgDep),formEv:(x.formEv!=null?Number(x.formEv):10),formDep:(x.formDep!=null?Number(x.formDep):10),oran:[o1>1?o1:2.40,oX>1?oX:3.30,o2>1?o2:3.00],_oranli:!!(oranli&&o1>1)};
+  var _xgEv=1.45,_xgDep=1.15;if(o1>1&&oX>1&&o2>1){var _i1=1/o1,_iX=1/oX,_i2=1/o2,_it=_i1+_iX+_i2;var _p1=_i1/_it,_pX=_iX/_it,_p2=_i2/_it;var _toplam=2.35+Math.max(0,(0.30-_pX))*1.6;var _ustun=(_p1-_p2)*2.25;_xgEv=Math.max(.30,Math.min(3.40,(_toplam+_ustun)/2));_xgDep=Math.max(.20,Math.min(3.20,(_toplam-_ustun)/2));} return {ev:String(ev.name||ev),dep:String(dep.name||dep),lig:fsaLigCevir(x.lig||x.league||'LİG'),tarih:(x.tarih||x.date||'')+(x.saat?' '+x.saat:''),stad:x.stad||x.stadium||'',eloEv:(Number(x.eloEv)>0?Number(x.eloEv):1700),eloDep:(Number(x.eloDep)>0?Number(x.eloDep):1700),_eloGercek:(Number(x.eloEv)>0&&Number(x.eloDep)>0)?1:0,xgEv:(parseFloat(x.xgEv)>0?parseFloat(x.xgEv):_xgEv),xgDep:(parseFloat(x.xgDep)>0?parseFloat(x.xgDep):_xgDep),formEv:(x.formEv!=null?Number(x.formEv):10),formDep:(x.formDep!=null?Number(x.formDep):10),oran:[o1>1?o1:2.40,oX>1?oX:3.30,o2>1?o2:3.00],_oranli:!!(oranli&&o1>1)};
 }
 function fsaEloCsvCoz(csv){
   var map={},satirlar=String(csv||'').split(/\r?\n/);
@@ -2702,7 +2705,7 @@ function fsaOtomatikYukle(){
     if(sonuc[3]&&sonuc[3].status==='fulfilled'&&sonuc[3].value&&sonuc[3].value.maclar){VERI.detay=sonuc[3].value.maclar;if(VERI.detay.length)bilgi.push(VERI.detay.length+' kadro/olay (macdetay.json)')}
     if(sonuc[2].status==='fulfilled'){
       var otoElo=fsaEloCsvCoz(sonuc[2].value),adet=Object.keys(otoElo).length;
-      if(adet){Object.keys(otoElo).forEach(function(k){VERI.elo[k]=otoElo[k]});if(!elleElo)VERI.eloKaynak='elo.csv';bilgi.push(adet+' Elo (elo.csv)')}
+      if(adet){Object.keys(otoElo).forEach(function(k){if(!VERI.elo[k])VERI.elo[k]=otoElo[k]});if(!elleElo)VERI.eloKaynak='elo.csv';bilgi.push(adet+' Elo (elo.csv)')}
     }
     if(!elleMac){
       var odds=(sonuc[0].status==='fulfilled')?fsaListe(sonuc[0].value).map(function(x){return fsaMacYap(x,1)}).filter(Boolean):[];
