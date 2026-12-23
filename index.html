@@ -139,13 +139,13 @@ function csvGetGercek(ad){
   var yillar=onceki?[2025,2026]:[2026,2027];
   var baslangic=onceki?new Date(2025,7,1):new Date(2026,7,1);
   var bitis=onceki?new Date(2026,7,1):new Date(2027,7,1);
-  CSV_ONBELLEK[ad]=Promise.all(yillar.map(function(y){
-   var url='https://site.api.espn.com/apis/site/v2/sports/soccer/'+kod+'/scoreboard?dates='+y+'&limit=1000';
-   return Promise.race([
-    eskiFetch('https://espn-araci.turkmenibrahim3474.workers.dev/?u='+encodeURIComponent(url)).then(function(r){if(!r.ok)throw 0;return r.json()}),
+  var aralik=onceki?'20250801-20260531':'20260801-20270531';
+  var url='https://site.api.espn.com/apis/site/v2/sports/soccer/'+kod+'/scoreboard?dates='+aralik+'&limit=1000';
+  CSV_ONBELLEK[ad]=Promise.all([Promise.race([
+    eskiFetch('https://espn-araci.turkmenibrahim3474.workers.dev/?u='+encodeURIComponent(url)).then(function(r){if(!r.ok)throw 0;return r.json()})
+     .catch(function(){return eskiFetch(url).then(function(r){if(!r.ok)throw 0;return r.json()})}),
     new Promise(function(_,red){setTimeout(function(){red(0)},30000)})
-   ]).catch(function(){return {events:[]}});
-  })).then(function(parcalar){
+   ]).catch(function(){return {events:[]}})]).then(function(parcalar){
    var v={events:[]},gorulen={};
    parcalar.forEach(function(p){(p.events||[]).forEach(function(ev){
     if(gorulen[ev.id])return;gorulen[ev.id]=1;
@@ -3948,8 +3948,8 @@ window.fsaKartPaylas=function(ev,dep){
       '🎟️ Tutan kupon: <b>'+d.kuponTutan+'</b> • 💔 Yatan kupon: <b>'+d.kuponYatan+'</b>'+
       '<br><span style="font-size:11px;color:#94A3B8">Son 14 gün, robot her güne gerçek oranlarla 4 maçlık kupon kurdu</span>';
     d.kuponlar.slice(0,5).forEach(function(k){
-      html+='<br><br><b>'+k.tarih+'</b> • Toplam ~'+k.toplamOran.toFixed(2)+' '+(k.tuttu?'🎉 KUPON TUTTU':'KUPON YATTI')+'<br>'+
-        k.maclar.map(function(x){return '<span style="font-size:13px">'+(x.tuttu?'✅':'❌')+' '+x.ev+' - '+x.dep+' ('+x.evGol+'-'+x.depGol+')<br>'+x.tip+' ~'+x.oran.toFixed(2)+'</span>';}).join('<br>');
+      html+='<br><br><b>'+k.tarih+'</b> • Toplam ~'+k.toplamOran.toFixed(2)+' '+(k.tuttu===null||k.tuttu===undefined?'⏳ BEKLİYOR':(k.tuttu?'🎉 KUPON TUTTU':'KUPON YATTI'))+'<br>'+
+        k.maclar.map(function(x){return '<span style="font-size:13px">'+(x.tuttu===null||x.tuttu===undefined?'⏳':(x.tuttu?'✅':'❌'))+' '+x.ev+' - '+x.dep++(x.evGol===null||x.evGol===undefined?'':' ('+x.evGol+'-'+x.depGol+')')+'<br>'+x.tip+' ~'+x.oran.toFixed(2)+'</span>';}).join('<br>');
     });
     return html;
   }
@@ -3962,7 +3962,7 @@ window.fsaKartPaylas=function(ev,dep){
         if(kutu.textContent.indexOf('Medyum Defteri')<0)return;
         if(kutu.getAttribute('data-robot')==='1')return;
         kutu.innerHTML=defterHTML(d);
-        kutu.setAttribute('data-robot','1');
+        if(d&&d.kuponlar&&d.kuponlar.length)kutu.setAttribute('data-robot','1');
       });
     });
     // Defter Kocu robot verisini kullansin
@@ -4111,8 +4111,8 @@ window.addEventListener('error',function(e){window.__fdTeshis.hata=String(e.mess
       '🎟️ Tutan kupon: <b>'+d.kuponTutan+'</b> • 💔 Yatan kupon: <b>'+d.kuponYatan+'</b>'+
       '<br><span style="font-size:11px;color:#94A3B8">Son 30 gün, robot her güne gerçek kapanış oranlarıyla 4 maçlık kupon kurdu</span>';
     d.kuponlar.slice(0,5).forEach(function(k){
-      html+='<br><br><b>'+k.tarih+'</b> • Toplam ~'+k.toplamOran.toFixed(2)+' '+(k.tuttu?'🎉 KUPON TUTTU':'KUPON YATTI')+'<br>'+
-        k.maclar.map(function(x){return '<span style="font-size:13px">'+(x.tuttu?'✅':'❌')+' '+x.ev+' - '+x.dep+' ('+x.evGol+'-'+x.depGol+')<br>'+x.tip+' ~'+x.oran.toFixed(2)+'</span>';}).join('<br>');
+      html+='<br><br><b>'+k.tarih+'</b> • Toplam ~'+k.toplamOran.toFixed(2)+' '+(k.tuttu===null||k.tuttu===undefined?'⏳ BEKLİYOR':(k.tuttu?'🎉 KUPON TUTTU':'KUPON YATTI'))+'<br>'+
+        k.maclar.map(function(x){return '<span style="font-size:13px">'+(x.tuttu===null||x.tuttu===undefined?'⏳':(x.tuttu?'✅':'❌'))+' '+x.ev+' - '+x.dep++(x.evGol===null||x.evGol===undefined?'':' ('+x.evGol+'-'+x.depGol+')')+'<br>'+x.tip+' ~'+x.oran.toFixed(2)+'</span>';}).join('<br>');
     });
     return html;
   }
@@ -4125,7 +4125,7 @@ window.addEventListener('error',function(e){window.__fdTeshis.hata=String(e.mess
         if(kutu.textContent.indexOf('Medyum Defteri')<0)return;
         if(kutu.getAttribute('data-robot2')==='1')return;
         kutu.innerHTML=defterHTML(d);
-        kutu.setAttribute('data-robot2','1');
+        if(d&&d.kuponlar&&d.kuponlar.length)kutu.setAttribute('data-robot2','1');
       });
     });
     var sayfa=document.getElementById('fsaSayfa_koc');
