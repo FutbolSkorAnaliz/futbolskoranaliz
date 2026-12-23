@@ -237,7 +237,7 @@ function simProgram(){
      (c.statistics||[]).forEach(function(st){if(/red/i.test(st.name||'')){if(c.homeAway==='home')_kEv=+st.displayValue||0;else _kDep=+st.displayValue||0}})});
     if(!_kEv&&!_kDep)(_comp.details||[]).forEach(function(d){if(d.redCard||/red card/i.test((d.type&&d.type.text)||'')){if(d.team&&d.team.id===_evId)_kEv++;else if(d.team&&d.team.id===_depId)_kDep++}});
    }catch(e){}}
-   maclar.push({kod:x.kod,lig:x.lig,ev:t.ev,dep:t.dep,canliEv:durum==='in'?t.evGol:0,canliDep:durum==='in'?t.depGol:0,dakika:_dk,kirmiziEv:_kEv,kirmiziDep:_kDep,saat:saatStr(ev.date),tarih:tarih,stad:stad,ms1:oran.ms1||'',msx:oran.msx||'',ms2:oran.ms2||'',xgEv:_xgEv?+_xgEv.toFixed(2):'',xgDep:_xgDep?+_xgDep.toFixed(2):'',formEv:_formEv,formDep:_formDep,eloEv:_eloEv,eloDep:_eloDep,_canli:durum==='in'?0:1,_zaman:bas.getTime()});});
+   maclar.push({evId:ev.id,kod:x.kod,lig:x.lig,ev:t.ev,dep:t.dep,canliEv:durum==='in'?t.evGol:0,canliDep:durum==='in'?t.depGol:0,dakika:_dk,kirmiziEv:_kEv,kirmiziDep:_kDep,saat:saatStr(ev.date),tarih:tarih,stad:stad,ms1:oran.ms1||'',msx:oran.msx||'',ms2:oran.ms2||'',xgEv:_xgEv?+_xgEv.toFixed(2):'',xgDep:_xgDep?+_xgDep.toFixed(2):'',formEv:_formEv,formDep:_formDep,eloEv:_eloEv,eloDep:_eloDep,_canli:durum==='in'?0:1,_zaman:bas.getTime()});});
   maclar.sort(function(a,b){return a._canli-b._canli||a._zaman-b._zaman});
   return fsaGercekDuzelt(maclar).then(function(m){return {maclar:m}}).catch(function(){return {maclar:maclar}});
  });
@@ -2075,8 +2075,8 @@ function cizDakika(){
       '<div class="yayin-skor">'+
         '<div class="yayin-takim"><div class="yayin-arm">'+k1+'</div><span>'+m.ev+'</span></div>'+
         '<div class="yayin-orta">'+
-          '<div class="yayin-skor-num" id="skor">'+(m.canliEv||0)+' – '+(m.canliDep||0)+'</div>'+
-          '<div class="yayin-meta"><span class="yayin-dk"><i></i><span id="dk">'+(m.dakika||0)+'\'</span></span><span class="yayin-devre" id="devre">'+(m.dakika>45?'2. YARI':(m.dakika>0?'1. YARI':'BAŞLANGIÇ'))+'</span></div>'+
+          '<div class="yayin-skor-num" id="skor">0 – 0</div>'+
+          '<div class="yayin-meta"><span class="yayin-dk"><i></i><span id="dk">0\'</span></span><span class="yayin-devre" id="devre">BAŞLANGIÇ</span></div>'+
         '</div>'+
         '<div class="yayin-takim dep"><span>'+m.dep+'</span><div class="yayin-arm dep">'+k2+'</div></div>'+
       '</div>'+
@@ -2108,9 +2108,25 @@ function cizDakika(){
       '<div class="yorum" id="yorum"></div>'+
     '</div>';
 
-  var olaylar=olayUret(m,h),sira=0,hiz=1,skor=[m.canliEv||0,m.canliDep||0];while(sira<olaylar.length&&m.dakika>0&&olaylar[sira].dk<=m.dakika)sira++;var sonX=200,sonY=120,aktifFiltre='hepsi',gecmis=[];
+  var olaylar=olayUret(m,h),sira=0,hiz=1,skor=[0,0],sonX=200,sonY=120,aktifFiltre='hepsi',gecmis=[];
   var ist={sut:[0,0],isabet:[0,0],kor:[0,0],sari:[0,0],xg:[0,0],pos:Math.round(50+(h.lEv-h.lDep)*8)};
   ist.pos=Math.max(36,Math.min(64,ist.pos));
+  if(m.evId&&m.dakika>0){espn('https://site.api.espn.com/apis/site/v2/sports/soccer/'+m.kod+'/summary?event='+m.evId).then(function(oz){
+    var takimlar=((oz.boxscore||{}).teams)||[];
+    takimlar.forEach(function(tm){var taraf=tm.homeAway==='home'?0:1;
+      (tm.statistics||[]).forEach(function(st){var v=parseFloat(st.displayValue)||0;
+        if(st.name==='possessionPct'&&taraf===0)ist.pos=Math.round(v);
+        if(st.name==='totalShots')ist.sut[taraf]=v;
+        if(st.name==='shotsOnTarget')ist.isabet[taraf]=v;
+        if(st.name==='wonCorners')ist.kor[taraf]=v;
+        if(st.name==='yellowCards')ist.sari[taraf]=v;
+      });});
+    barGuncelle('posEv','posDep','posEvB','posDepB',ist.pos,100-ist.pos,function(v){return '%'+v});
+    barGuncelle('sutEv','sutDep','sutEvB','sutDepB',ist.sut[0],ist.sut[1]);
+    barGuncelle('isEv','isDep','isEvB','isDepB',ist.isabet[0],ist.isabet[1]);
+    barGuncelle('korEv','korDep','korEvB','korDepB',ist.kor[0],ist.kor[1]);
+    barGuncelle('sariEv','sariDep','sariEvB','sariDepB',ist.sari[0],ist.sari[1]);
+  }).catch(function(){});}
 
   function barGuncelle(idE,idD,idEB,idDB,v1,v2,fmt){
     var e1=document.getElementById(idE),e2=document.getElementById(idD);
