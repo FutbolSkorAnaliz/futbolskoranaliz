@@ -1631,16 +1631,7 @@ async function fsaTumYukle(){
     var fname=files[k];
     try{
       var res=await fetch(fname);
-      if(!res.ok){
-        var kok=fname.replace('-1.csv','').replace('.csv','');
-        var uzak;
-        if(['ARG','AUT','BRA','CHN','DNK','FIN','IRL','JPN','MEX','NOR','POL','ROU','RUS','SWE','SWZ','USA'].indexOf(kok)>-1)
-          uzak='https://www.football-data.co.uk/new/'+kok+'.csv';
-        else
-          uzak='https://www.football-data.co.uk/mmz4281/'+(fname.indexOf('-1.csv')>-1?'2425':'2526')+'/'+kok+'.csv';
-        res=await fetch('https://espn-araci.turkmenibrahim3474.workers.dev/?u='+encodeURIComponent(uzak));
-        if(!res.ok) continue;
-      }
+      if(!res.ok) continue;
       var text=await res.text();
       var rows=fsaCsvParse(text);
       if(rows.length<2) continue;
@@ -4446,7 +4437,7 @@ window.addEventListener('error',function(e){window.__fdTeshis.hata=String(e.mess
     if(m){var fark=m[1]==='EV'?s.evGol-s.depGol:s.depGol-s.evGol;return fark+parseFloat(m[2])>0;}
     return null;
   }
-  window.__defterRobot=(function(){
+  function defterHesapla(){ return (function(){
     var anahtarlar=Object.keys(localStorage).filter(function(k){return k.indexOf('fsaMedKupon_')===0;});
     if(!anahtarlar.length)return Promise.resolve([]);
     var gunSet={},ligSet={};
@@ -4510,6 +4501,9 @@ window.addEventListener('error',function(e){window.__fdTeshis.hata=String(e.mess
       return {kuponlar:kuponlar,macTutan:macTutan,macYatan:macYatan,
         kuponTutan:kuponTutan,kuponYatan:kuponYatan,seviye:seviye(macTutan+kuponTutan*5)};
     }).catch(function(){return null;});
+  }
+  window.__defterRobot=defterHesapla();
+  setInterval(function(){window.__defterRobot=defterHesapla();},30000);
 })();
 </script>
 </body></html>
