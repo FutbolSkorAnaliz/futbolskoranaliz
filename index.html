@@ -134,22 +134,22 @@ function csvGetGercek(ad){
  if(!CSV_ONBELLEK[ad]){
   var url=csvUrl(ad);
   var yollar=[
-   'https://espn-araci.turkmenibrahim3474.workers.dev/?u='+encodeURIComponent(url),
    'https://api.allorigins.win/raw?url='+encodeURIComponent(url),
-   'https://corsproxy.io/?url='+encodeURIComponent(url),
-   url
+   'https://espn-araci.turkmenibrahim3474.workers.dev/?u='+encodeURIComponent(url),
+   'https://corsproxy.io/?url='+encodeURIComponent(url)
   ];
-  var dene=function(i){
-   if(i>=yollar.length)return Promise.resolve('');
-   return Promise.race([
-    __hamFetch(yollar[i]).then(function(r){if(!r.ok)throw 0;return r.text()}),
-    new Promise(function(_,red){setTimeout(function(){red(0)},20000)})
-   ]).then(function(t){
-    if(t&&t.indexOf('HomeTeam')>-1)return t;
-    return dene(i+1);
-   }).catch(function(){return dene(i+1)});
-  };
-  CSV_ONBELLEK[ad]=dene(0);
+  CSV_ONBELLEK[ad]=new Promise(function(coz){
+   var kalan=yollar.length,bitti=false;
+   yollar.forEach(function(y){
+    Promise.race([
+     __hamFetch(y).then(function(r){if(!r.ok)throw 0;return r.text()}),
+     new Promise(function(_,red){setTimeout(function(){red(0)},15000)})
+    ]).then(function(t){
+     if(!bitti&&t&&t.indexOf('HomeTeam')>-1){bitti=true;coz(t)}
+     else if(--kalan===0&&!bitti)coz('');
+    }).catch(function(){if(--kalan===0&&!bitti)coz('')});
+   });
+  });
  }
  return CSV_ONBELLEK[ad];
 }
@@ -163,7 +163,7 @@ function csvGet(ad){
  });
 }
 function csvKuyrukCalistir(){
- while(CSV_AKTIF<5&&CSV_KUYRUK.length){CSV_KUYRUK.shift()()}
+ while(CSV_AKTIF<60&&CSV_KUYRUK.length){CSV_KUYRUK.shift()()}
 }
 
 function sezonSim(){
@@ -1606,14 +1606,13 @@ async function fsaTumYukle(){
   var files=window.FSA60_FILES||[];
   var hepsi=[];
   var yuklenen=0;
-  for(var k=0;k<files.length;k++){
-    var fname=files[k];
+  await Promise.all(files.map(async function(fname){
     try{
       var res=await fetch(fname);
-      if(!res.ok) continue;
+      if(!res.ok) return;
       var text=await res.text();
       var rows=fsaCsvParse(text);
-      if(rows.length<2) continue;
+      if(rows.length<2) return;
       var head=rows[0].map(function(h){return (h||'').trim();});
       var iDiv=head.indexOf('Div'), iDate=head.indexOf('Date'), iTime=head.indexOf('Time'), iHome=head.indexOf('HomeTeam'), iAway=head.indexOf('AwayTeam'), iHG=head.indexOf('FTHG'), iAG=head.indexOf('FTAG');
       for(var r=1;r<rows.length;r++){
@@ -1624,7 +1623,7 @@ async function fsaTumYukle(){
       }
       yuklenen++;
     }catch(e){}
-  }
+  }));
   window.FSA_TUM_MACLAR=hepsi;
   // V7: Maçlar yüklenince Yükle butonunu gizle
   try{ var _yb=document.getElementById('fsaTopYukleBtn'); if(_yb) _yb.style.display='none'; }catch(e){}
