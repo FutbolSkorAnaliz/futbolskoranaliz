@@ -82,21 +82,18 @@ function puan(){
 
 function havaGetir(sehir,tarih){
  if(!sehir)return Promise.resolve({faktor:1,metin:''});
- var g='https://geocoding-api.open-meteo.com/v1/search?count=1&name='+encodeURIComponent(sehir);
- return __hamFetch(g).then(function(r){return r.json()}).then(function(j){
+ return __hamFetch('https://geocoding-api.open-meteo.com/v1/search?count=1&name='+encodeURIComponent(sehir)).then(function(r){return r.json()}).then(function(j){
   var yer=j&&j.results&&j.results[0];if(!yer)throw 0;
-  var u='https://api.open-meteo.com/v1/forecast?latitude='+yer.latitude+'&longitude='+yer.longitude+'&hourly=temperature_2m,precipitation,wind_speed_10m&forecast_days=3&timezone=auto';
-  return __hamFetch(u).then(function(r){return r.json()});
+  return __hamFetch('https://api.open-meteo.com/v1/forecast?latitude='+yer.latitude+'&longitude='+yer.longitude+'&hourly=temperature_2m,precipitation,wind_speed_10m&forecast_days=3&timezone=auto').then(function(r){return r.json()});
  }).then(function(j){
   var saatler=(j.hourly&&j.hourly.time)||[];if(!saatler.length)throw 0;
   var hedef=new Date(tarih).getTime(),enIyi=0,enFark=1e18;
   saatler.forEach(function(t,i){var f=Math.abs(new Date(t).getTime()-hedef);if(f<enFark){enFark=f;enIyi=i}});
-  var sic=j.hourly.temperature_2m[enIyi],yag=j.hourly.precipitation[enIyi]||0,ruz=j.hourly.wind_speed_10m[enIyi]||0;
-  var faktor=1;
+  var sic=j.hourly.temperature_2m[enIyi],yag=j.hourly.precipitation[enIyi]||0,ruz=j.hourly.wind_speed_10m[enIyi]||0,faktor=1;
   if(yag>=2)faktor*=0.96;else if(yag>=0.5)faktor*=0.98;
   if(ruz>=35)faktor*=0.96;else if(ruz>=25)faktor*=0.98;
   if(sic<=0||sic>=32)faktor*=0.98;
-  return {faktor:+faktor.toFixed(3),metin:Math.round(sic)+'°C'+(yag>=0.5?' yağmur':'')+(ruz>=25?' rüzgar':'')};
+  return {faktor:+faktor.toFixed(3),metin:Math.round(sic)+'C'};
  }).catch(function(){return {faktor:1,metin:''}});
 }
 function macDetay(){
@@ -135,9 +132,7 @@ function macDetay(){
      (tt.statistics||[]).forEach(function(s){ist[taraf][s.name]=s.displayValue});});
     var hakem='';try{var _off=((oz.gameInfo||{}).officials||[]);var _bas=_off.filter(function(o){return /referee/i.test((o.position||{}).name||'')})[0]||_off[0];hakem=(_bas&&_bas.displayName)||''}catch(e){}
     var sehir='';try{sehir=oz.gameInfo.venue.address.city||''}catch(e){}
-    return havaGetir(sehir,ev.date).then(function(hava){
-     return {id:ev.id,lig:x.lig,ev:t.ev,dep:t.dep,durum:durum,saat:saatStr(ev.date),kadro:kadro,olaylar:olaylar,sutlar:sutlar,anlatim:anlatim.slice(-60),istatistik:ist,hakem:hakem,havaFaktor:hava.faktor,havaMetin:hava.metin};
-    });
+    return havaGetir(sehir,ev.date).then(function(hv){return {id:ev.id,lig:x.lig,ev:t.ev,dep:t.dep,durum:durum,saat:saatStr(ev.date),kadro:kadro,olaylar:olaylar,sutlar:sutlar,anlatim:anlatim.slice(-60),istatistik:ist,hakem:hakem,havaFaktor:hv.faktor,havaMetin:hv.metin}});
    }).catch(function(){return null});
   })).then(function(maclar){
    var s=new Date();
@@ -154,53 +149,39 @@ function fsaGercekDuzelt(maclar){
   var dosya=ters[kod];
   return Promise.all([csvGet(dosya+'.csv'),csvGet(dosya+'-1.csv')]).then(function(metinler){
    var arsiv=[];
-   metinler.forEach(function(metin){
-    String(metin||'').split(/\n/).slice(1).forEach(function(satir){
-     var p=satir.match(/([^,]+),([^,]+),([^,]+),"([^"]*)","([^"]*)",(\d*),(\d*)/);if(!p)return;
-     if(p[6]===''||p[7]==='')return;
-     var d=p[2].split('/');var tarih=new Date(+d[2],+d[1]-1,+d[0]).getTime();
-     arsiv.push({tarih:tarih,ev:p[4],dep:p[5],evGol:+p[6],depGol:+p[7]});
-    });
-   });
-   arsiv.sort(function(a,b){return a.tarih-b.tarih});
-   return {kod:kod,liste:arsiv};
+   metinler.forEach(function(metin){String(metin||'').split(/\n/).slice(1).forEach(function(satir){
+     var p=satir.match(/([^,]+),([^,]+),([^,]+),"([^"]*)","([^"]*)",(\d*),(\d*)/);if(!p||p[6]===''||p[7]==='')return;
+     var d=p[2].split('/');arsiv.push({tarih:new Date(+d[2],+d[1]-1,+d[0]).getTime(),ev:p[4],dep:p[5],evGol:+p[6],depGol:+p[7]});
+   })});
+   arsiv.sort(function(a,b){return a.tarih-b.tarih});return {kod:kod,liste:arsiv};
   }).catch(function(){return {kod:kod,liste:[]}});
  })).then(function(arsivler){
   var arsiv={};arsivler.forEach(function(a){arsiv[a.kod]=a.liste});
   maclar.forEach(function(m){
    var liste=arsiv[m.kod]||[];if(liste.length<20)return;
-   var evN=norm(m.ev),depN=norm(m.dep);
-   var toplamGol=0;liste.forEach(function(x){toplamGol+=x.evGol+x.depGol});
+   var evN=norm(m.ev),depN=norm(m.dep),toplamGol=0;
+   liste.forEach(function(x){toplamGol+=x.evGol+x.depGol});
    var ligOrt=toplamGol/(liste.length*2);if(!ligOrt)return;
-   function takimVeri(adN){
-    var son=[],evMac=0,evAttigi=0,evYedigi=0,depMac=0,depAttigi=0,depYedigi=0;
-    liste.forEach(function(x){
-     var evde=norm(x.ev)===adN,depta=norm(x.dep)===adN;if(!evde&&!depta)return;
-     var attigi=evde?x.evGol:x.depGol,yedigi=evde?x.depGol:x.evGol;
-     son.push(attigi>yedigi?3:(attigi===yedigi?1:0));
-     if(evde){evMac++;evAttigi+=attigi;evYedigi+=yedigi}else{depMac++;depAttigi+=attigi;depYedigi+=yedigi}
-    });
-    return {form:son.slice(-5).reduce(function(a,b){return a+b},0),macSayi:son.length,evMac:evMac,evAttigi:evMac?evAttigi/evMac:0,evYedigi:evMac?evYedigi/evMac:0,depMac:depMac,depAttigi:depMac?depAttigi/depMac:0,depYedigi:depMac?depYedigi/depMac:0};
-   }
+   function takimVeri(adN){var son=[],evMac=0,evA=0,evY=0,depMac=0,depA=0,depY=0;
+    liste.forEach(function(x){var evde=norm(x.ev)===adN,depta=norm(x.dep)===adN;if(!evde&&!depta)return;
+     var a=evde?x.evGol:x.depGol,y=evde?x.depGol:x.evGol;son.push(a>y?3:(a===y?1:0));
+     if(evde){evMac++;evA+=a;evY+=y}else{depMac++;depA+=a;depY+=y}});
+    return {form:son.slice(-5).reduce(function(a,b){return a+b},0),macSayi:son.length,evMac:evMac,evA:evMac?evA/evMac:0,evY:evMac?evY/evMac:0,depMac:depMac,depA:depMac?depA/depMac:0,depY:depMac?depY/depMac:0};}
    var E=takimVeri(evN),D=takimVeri(depN);
    if(E.macSayi>=5)m.formEv=E.form;
    if(D.macSayi>=5)m.formDep=D.form;
-   if(E.evMac>=3&&D.depMac>=3&&E.evAttigi>0&&D.depYedigi>0){
-    var adayEv=ligOrt*(E.evAttigi/ligOrt)*(D.depYedigi/ligOrt)*1.05;
-    var adayDep=ligOrt*(D.depAttigi/ligOrt)*(E.evYedigi/ligOrt)*0.95;
+   if(E.evMac>=3&&D.depMac>=3&&E.evA>0&&D.depY>0){
+    var adayEv=ligOrt*(E.evA/ligOrt)*(D.depY/ligOrt)*1.05;
+    var adayDep=ligOrt*(D.depA/ligOrt)*(E.evY/ligOrt)*0.95;
     m.xgEv=+(m.xgEv>0?m.xgEv*0.55+adayEv*0.45:adayEv).toFixed(2);
     m.xgDep=+(m.xgDep>0?m.xgDep*0.55+adayDep*0.45:adayDep).toFixed(2);
    }
    var h2h=liste.filter(function(x){return (norm(x.ev)===evN&&norm(x.dep)===depN)||(norm(x.ev)===depN&&norm(x.dep)===evN)});
-   if(h2h.length>=2){
-    var hTop=0;h2h.forEach(function(x){hTop+=x.evGol+x.depGol});
+   if(h2h.length>=2){var hTop=0;h2h.forEach(function(x){hTop+=x.evGol+x.depGol});
     var faktor=Math.sqrt(Math.max(0.92,Math.min(1.08,(hTop/h2h.length)/(ligOrt*2))));
     if(m.xgEv>0)m.xgEv=+(m.xgEv*faktor).toFixed(2);
-    if(m.xgDep>0)m.xgDep=+(m.xgDep*faktor).toFixed(2);
-    m.h2hSayi=h2h.length;
-   }
-  });
-  return maclar;
+    if(m.xgDep>0)m.xgDep=+(m.xgDep*faktor).toFixed(2);}
+  });return maclar;
  });
 }
 function simProgram(){
@@ -2414,12 +2395,19 @@ function cizVeri(){
     '</div>';
 }
 
-function normAd(ad){return String(ad||'').toLocaleLowerCase('tr').replace(/[^a-zçğıöşü0-9]/g,'')}
+function normAd(ad){return String(ad||'').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/ı/g,'i').replace(/[^a-z0-9]/g,'')}
 function eloBul(ad){
   var anahtar=normAd(ad);if(!anahtar)return null;
   if(VERI.elo[anahtar])return VERI.elo[anahtar];
-  for(var k in VERI.elo){if(k.indexOf(anahtar)>-1||anahtar.indexOf(k)>-1)return VERI.elo[k]}
-  return null;
+  var enIyi=null,enFark=1e9;
+  for(var k in VERI.elo){
+    if(k.length<3)continue;
+    if(k.indexOf(anahtar)===0||anahtar.indexOf(k)===0){
+      var fark=Math.abs(k.length-anahtar.length);
+      if(fark<enFark){enFark=fark;enIyi=k}
+    }
+  }
+  return enIyi?VERI.elo[enIyi]:null;
 }
 function eloIsle(metin){
   var map={};
