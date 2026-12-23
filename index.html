@@ -1608,7 +1608,8 @@ async function fsaTumYukle(){
   var files=window.FSA60_FILES||[];
   var hepsi=[];
   var yuklenen=0;
-  await Promise.all(files.map(async function(fname){
+  for(var grup=0;grup<files.length;grup+=6){
+  await Promise.all(files.slice(grup,grup+6).map(async function(fname){
     try{
       var res=null;
       for(var dene=0;dene<3;dene++){try{res=await fetch(fname+(dene?'?v='+Date.now():''));if(res.ok)break;}catch(e){res=null;}}
@@ -1627,6 +1628,7 @@ async function fsaTumYukle(){
       yuklenen++;
     }catch(e){}
   }));
+  }
   window.FSA_TUM_MACLAR=hepsi;
   // V7: Maçlar yüklenince Yükle butonunu gizle
   try{ var _yb=document.getElementById('fsaTopYukleBtn'); if(_yb) _yb.style.display='none'; }catch(e){}
