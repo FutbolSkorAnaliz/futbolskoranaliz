@@ -79,6 +79,26 @@ function puan(){
  })).then(function(x){return x.filter(Boolean)});
  return PUAN_ONBELLEK;
 }
+
+function havaGetir(sehir,tarih){
+ if(!sehir)return Promise.resolve({faktor:1,metin:''});
+ var g='https://geocoding-api.open-meteo.com/v1/search?count=1&name='+encodeURIComponent(sehir);
+ return __hamFetch(g).then(function(r){return r.json()}).then(function(j){
+  var yer=j&&j.results&&j.results[0];if(!yer)throw 0;
+  var u='https://api.open-meteo.com/v1/forecast?latitude='+yer.latitude+'&longitude='+yer.longitude+'&hourly=temperature_2m,precipitation,wind_speed_10m&forecast_days=3&timezone=auto';
+  return __hamFetch(u).then(function(r){return r.json()});
+ }).then(function(j){
+  var saatler=(j.hourly&&j.hourly.time)||[];if(!saatler.length)throw 0;
+  var hedef=new Date(tarih).getTime(),enIyi=0,enFark=1e18;
+  saatler.forEach(function(t,i){var f=Math.abs(new Date(t).getTime()-hedef);if(f<enFark){enFark=f;enIyi=i}});
+  var sic=j.hourly.temperature_2m[enIyi],yag=j.hourly.precipitation[enIyi]||0,ruz=j.hourly.wind_speed_10m[enIyi]||0;
+  var faktor=1;
+  if(yag>=2)faktor*=0.96;else if(yag>=0.5)faktor*=0.98;
+  if(ruz>=35)faktor*=0.96;else if(ruz>=25)faktor*=0.98;
+  if(sic<=0||sic>=32)faktor*=0.98;
+  return {faktor:+faktor.toFixed(3),metin:Math.round(sic)+'°C'+(yag>=0.5?' yağmur':'')+(ruz>=25?' rüzgar':'')};
+ }).catch(function(){return {faktor:1,metin:''}});
+}
 function macDetay(){
  return tahta(0).then(function(liste){
   var simdi=new Date();
@@ -113,7 +133,11 @@ function macDetay(){
     var ist={};
     ((oz.boxscore||{}).teams||[]).forEach(function(tt){var taraf=tt.homeAway==='home'?'ev':'dep';ist[taraf]={};
      (tt.statistics||[]).forEach(function(s){ist[taraf][s.name]=s.displayValue});});
-    return {id:ev.id,lig:x.lig,ev:t.ev,dep:t.dep,durum:durum,saat:saatStr(ev.date),kadro:kadro,olaylar:olaylar,sutlar:sutlar,anlatim:anlatim.slice(-60),istatistik:ist};
+    var hakem='';try{var _off=((oz.gameInfo||{}).officials||[]);var _bas=_off.filter(function(o){return /referee/i.test((o.position||{}).name||'')})[0]||_off[0];hakem=(_bas&&_bas.displayName)||''}catch(e){}
+    var sehir='';try{sehir=oz.gameInfo.venue.address.city||''}catch(e){}
+    return havaGetir(sehir,ev.date).then(function(hava){
+     return {id:ev.id,lig:x.lig,ev:t.ev,dep:t.dep,durum:durum,saat:saatStr(ev.date),kadro:kadro,olaylar:olaylar,sutlar:sutlar,anlatim:anlatim.slice(-60),istatistik:ist,hakem:hakem,havaFaktor:hava.faktor,havaMetin:hava.metin};
+    });
    }).catch(function(){return null});
   })).then(function(maclar){
    var s=new Date();
@@ -1072,6 +1096,7 @@ function hesap(m){
      lEv*=Math.max(.92,Math.min(1.08,1+(_ke.f-2)*.03+_ke.am*.01-(_ke.d-4)*.02+(4-_kd.d)*.015));
      lDep*=Math.max(.92,Math.min(1.08,1+(_kd.f-2)*.03+_kd.am*.01-(_kd.d-4)*.02+(4-_ke.d)*.015));
     }
+    if(_det.havaFaktor&&_det.havaFaktor!==1){lEv*=_det.havaFaktor;lDep*=_det.havaFaktor}
    }}catch(e){}
   var p1=0,px=0,p2=0,kg=0,ust=0,toplamP=0,skorlar=[],matris=[];
   for(var i=0;i<=8;i++){
