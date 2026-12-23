@@ -4,7 +4,7 @@
 <script>/* DIREKT ESPN: robot yok, tarayici ceker (GitHub surumu) */
 (function(){
 var LIGLER=[['tur.1','Süper Lig'],['eng.1','Premier League'],['esp.1','La Liga'],['ita.1','Serie A'],['ger.1','Bundesliga'],['fra.1','Ligue 1'],['uefa.champions','UEFA Şampiyonlar Ligi'],['uefa.europa','UEFA Avrupa Ligi'],['uefa.europa.conf','UEFA Konferans Ligi'],['eng.2','Championship'],['eng.3','League One'],['eng.4','League Two'],['eng.5','National League'],['sco.1','İskoçya Premiership'],['sco.2','İskoçya Championship'],['sco.3','İskoçya League One'],['sco.4','İskoçya League Two'],['esp.2','La Liga 2'],['ita.2','Serie B'],['ger.2','2. Bundesliga'],['bel.1','Belçika Pro League'],['ned.1','Eredivisie'],['fra.2','Ligue 2'],['por.1','Portekiz Primeira Liga'],['gre.1','Yunanistan Süper Lig'],['arg.1','Arjantin Primera'],['aut.1','Avusturya Bundesliga'],['bra.1','Brezilya Serie A'],['chn.1','Çin Süper Lig'],['den.1','Danimarka Süper Lig'],['fin.1','Finlandiya Veikkausliiga'],['irl.1','İrlanda Premier'],['jpn.1','Japonya J1'],['mex.1','Meksika Liga MX'],['nor.1','Norveç Eliteserien'],['pol.1','Polonya Ekstraklasa'],['rou.1','Romanya Liga 1'],['rus.1','Rusya Premier Lig'],['swe.1','İsveç Allsvenskan'],['sui.1','İsviçre Süper Lig'],['usa.1','ABD MLS'],['tur.cup','Türkiye Kupası'],['eng.fa','FA Cup'],['eng.league_cup','İngiltere Lig Kupası'],['esp.copa_del_rey','İspanya Kral Kupası'],['ita.coppa_italia','İtalya Kupası'],['ger.dfb_pokal','Almanya Kupası'],['fra.coupe_de_france','Fransa Kupası']];
-var __hamFetch=window.fetch.bind(window);function eskiFetch(u,o){if(typeof u==='string'&&/site\.api\.espn\.com|sports\.core\.api\.espn\.com|football-data\.co\.uk/.test(u)){return __hamFetch('https://espn-araci.turkmenibrahim3474.workers.dev/?u='+encodeURIComponent(u),o)}return __hamFetch(u,o)})}return __hamFetch(u,o)}
+var __hamFetch=window.fetch.bind(window);function eskiFetch(u,o){if(typeof u==='string'&&/site\.api\.espn\.com|sports\.core\.api\.espn\.com|football-data\.co\.uk/.test(u)&&u.indexOf('espn-araci')<0){return __hamFetch('https://espn-araci.turkmenibrahim3474.workers.dev/?u='+encodeURIComponent(u),o)}return __hamFetch(u,o)}
 function tarihStr(d){return d.getFullYear()+String(d.getMonth()+1).padStart(2,'0')+String(d.getDate()).padStart(2,'0')}
 var ESPN_KUYRUK=[],ESPN_AKTIF=0;
 function espnCalistir(){
@@ -142,8 +142,7 @@ function csvGetGercek(ad){
   var aralik=onceki?'20250801-20260531':'20260801-20270531';
   var url='https://site.api.espn.com/apis/site/v2/sports/soccer/'+kod+'/scoreboard?dates='+aralik+'&limit=1000';
   CSV_ONBELLEK[ad]=Promise.all([Promise.race([
-    eskiFetch('https://espn-araci.turkmenibrahim3474.workers.dev/?u='+encodeURIComponent(url)).then(function(r){if(!r.ok)throw 0;return r.json()})
-     .catch(function(){return eskiFetch(url).then(function(r){if(!r.ok)throw 0;return r.json()})}),
+    eskiFetch(url).then(function(r){if(!r.ok)throw 0;return r.json()}),
     new Promise(function(_,red){setTimeout(function(){red(0)},30000)})
    ]).catch(function(){return {events:[]}})]).then(function(parcalar){
    var v={events:[]},gorulen={};
@@ -3949,7 +3948,7 @@ window.fsaKartPaylas=function(ev,dep){
       '<br><span style="font-size:11px;color:#94A3B8">Son 14 gün, robot her güne gerçek oranlarla 4 maçlık kupon kurdu</span>';
     d.kuponlar.slice(0,5).forEach(function(k){
       html+='<br><br><b>'+k.tarih+'</b> • Toplam ~'+k.toplamOran.toFixed(2)+' '+(k.tuttu===null||k.tuttu===undefined?'⏳ BEKLİYOR':(k.tuttu?'🎉 KUPON TUTTU':'KUPON YATTI'))+'<br>'+
-        k.maclar.map(function(x){return '<span style="font-size:13px">'+(x.tuttu===null||x.tuttu===undefined?'⏳':(x.tuttu?'✅':'❌'))+' '+x.ev+' - '+x.dep++(x.evGol===null||x.evGol===undefined?'':' ('+x.evGol+'-'+x.depGol+')')+'<br>'+x.tip+' ~'+x.oran.toFixed(2)+'</span>';}).join('<br>');
+        k.maclar.map(function(x){return '<span style="font-size:13px">'+(x.tuttu===null||x.tuttu===undefined?'⏳':(x.tuttu?'✅':'❌'))+' '+x.ev+' - '+x.dep+(x.evGol===null||x.evGol===undefined?'':' ('+x.evGol+'-'+x.depGol+')')+'<br>'+x.tip+' ~'+x.oran.toFixed(2)+'</span>';}).join('<br>');
     });
     return html;
   }
@@ -4112,7 +4111,7 @@ window.addEventListener('error',function(e){window.__fdTeshis.hata=String(e.mess
       '<br><span style="font-size:11px;color:#94A3B8">Son 30 gün, robot her güne gerçek kapanış oranlarıyla 4 maçlık kupon kurdu</span>';
     d.kuponlar.slice(0,5).forEach(function(k){
       html+='<br><br><b>'+k.tarih+'</b> • Toplam ~'+k.toplamOran.toFixed(2)+' '+(k.tuttu===null||k.tuttu===undefined?'⏳ BEKLİYOR':(k.tuttu?'🎉 KUPON TUTTU':'KUPON YATTI'))+'<br>'+
-        k.maclar.map(function(x){return '<span style="font-size:13px">'+(x.tuttu===null||x.tuttu===undefined?'⏳':(x.tuttu?'✅':'❌'))+' '+x.ev+' - '+x.dep++(x.evGol===null||x.evGol===undefined?'':' ('+x.evGol+'-'+x.depGol+')')+'<br>'+x.tip+' ~'+x.oran.toFixed(2)+'</span>';}).join('<br>');
+        k.maclar.map(function(x){return '<span style="font-size:13px">'+(x.tuttu===null||x.tuttu===undefined?'⏳':(x.tuttu?'✅':'❌'))+' '+x.ev+' - '+x.dep+(x.evGol===null||x.evGol===undefined?'':' ('+x.evGol+'-'+x.depGol+')')+'<br>'+x.tip+' ~'+x.oran.toFixed(2)+'</span>';}).join('<br>');
     });
     return html;
   }
