@@ -4479,4 +4479,47 @@ window.addEventListener('error',function(e){window.__fdTeshis.hata=String(e.mess
   setInterval(function(){window.__defterRobot=defterHesapla();},30000);
 })();
 </script>
+<script>
+/* V166: kupon isimleri zorla */
+(function(){
+ function gunStr(d){return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');}
+ function ciz(kupon){
+  var sayfa=document.getElementById('fsaSayfa_kupon'); if(!sayfa)return;
+  var kutu=sayfa.querySelector('.fsaIcerikKutu'); if(!kutu)return;
+  var iht=kupon.maclar.reduce(function(t,x){return t*(1/x.oran);},1);
+  var html='<b>🎟️ Günün kuponu</b> • '+(iht>0.09?'🟡 Altın aura':'🟣 Mor aura')+'<br>';
+  kupon.maclar.forEach(function(m){
+   var saat=new Date(m.tarih).toLocaleDateString('tr-TR',{day:'2-digit',month:'2-digit'})+' '+new Date(m.tarih).toLocaleTimeString('tr-TR',{hour:'2-digit',minute:'2-digit'});
+   html+='<div style="margin-top:10px"><b style="color:#fff">'+m.ev+' - '+m.dep+'</b> <span style="color:#A78BFA">'+saat+'</span><br>'+m.tip+' <b>~'+(+m.oran).toFixed(2)+'</b><br><span style="color:#94A3B8;font-size:11px">Gerçek Pinnacle oranı</span></div>';
+  });
+  html+='<div style="margin-top:10px"><b>Toplam oran: ~'+kupon.toplamOran.toFixed(2)+'</b><br><span style="color:#C4B5FD">🎯 Gerçek tutma ihtimali yaklaşık %'+(iht*100).toFixed(1)+'</span><br>Eğlenceliktir, maçlar ve tek tek oranlar gerçek Pinnacle verisidir.<br>Bu kupon deftere işlendi.</div>';
+  kutu.innerHTML=html;
+ }
+ var calisiyor=0;
+ function uret(){
+  var simdi=new Date(),hedef=new Date(simdi); if(simdi.getHours()>=20)hedef.setDate(hedef.getDate()+1);
+  var anahtar='fsaMedKupon_'+gunStr(hedef);
+  var kayitli=null; try{kayitli=JSON.parse(localStorage.getItem(anahtar));}catch(e){}
+  if(kayitli&&kayitli.maclar&&kayitli.maclar.length&&kayitli.maclar[0].ev){ciz(kayitli);return;}
+  if(calisiyor)return; calisiyor=1;
+  fetch('odds.json?v='+Date.now()).then(function(r){return r.json();}).then(function(odds){
+   var aday=[];
+   (odds||[]).forEach(function(m){
+    [['MS 1',m.ms1],['MS 2',m.ms2],['2.5 ÜST',m.ust],['2.5 ALT',m.alt]].forEach(function(sec){
+     if(sec[1]>=1.40&&sec[1]<=1.95)aday.push({ev:m.ev,dep:m.dep,tarih:m.tarih,tip:sec[0],oran:+sec[1]});
+    });
+   });
+   aday.sort(function(a,b){return Math.abs(a.oran-1.70)-Math.abs(b.oran-1.70);});
+   var secilen=[],set={};
+   for(var i=0;i<aday.length&&secilen.length<3;i++){var x=aday[i],k=x.ev+x.dep;if(set[k])continue;set[k]=1;secilen.push(x);}
+   if(secilen.length){
+    var kupon={gercek:1,maclar:secilen,toplamOran:secilen.reduce(function(t,x){return t*x.oran;},1)};
+    localStorage.setItem(anahtar,JSON.stringify(kupon));ciz(kupon);
+   }
+   calisiyor=0;
+  }).catch(function(){calisiyor=0;});
+ }
+ setTimeout(uret,4000); setInterval(uret,5000);
+})();
+</script>
 </body></html>
