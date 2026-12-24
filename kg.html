@@ -96,6 +96,11 @@ body{background:radial-gradient(ellipse at 100% 0,#6d28d955 0,transparent 45%),r
 #result{background:var(--kartbg,linear-gradient(160deg,#1c2442,#0d1226))}
 #result .kutu{background:linear-gradient(160deg,#00000066,#00000088)}
 #result .halka::before{background:#000000aa}
+
+#result{position:relative;overflow:hidden}
+#result::after{content:'';position:absolute;top:-20%;bottom:-20%;left:-70%;width:45%;background:linear-gradient(100deg,transparent,#ffffff00 20%,#ffffff55 50%,#ffffff00 80%,transparent);transform:skewX(-18deg);animation:parla 3.6s ease-in-out infinite;pointer-events:none;z-index:5}
+@keyframes parla{0%{left:-70%}55%{left:130%}100%{left:130%}}
+#result .halka::before{background:#0a0f1e}
 footer{color:#7e87a3;font-size:11px;text-align:center;margin-top:18px;line-height:1.7}
 </style></head><body><div class="wrap">
 <header><div class="logo-slot" id="siteLogo">⚽</div><div><div class="eyebrow">EVET / EVET · KG VAR</div><h1>FUTBOLSKORANALİZ</h1></div></header>
