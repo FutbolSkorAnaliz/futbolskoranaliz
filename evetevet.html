@@ -105,6 +105,15 @@ body{background:radial-gradient(ellipse at 100% 0,#6d28d955 0,transparent 45%),r
 #result .halka .pct{background:none;-webkit-background-clip:initial;-webkit-text-fill-color:currentColor;text-shadow:0 0 22px currentColor}
 .metalrozet{display:table;margin:0 auto 14px;padding:7px 20px;border-radius:99px;border:1.5px solid var(--metal);color:var(--metal);background:#00000077;font-weight:1000;letter-spacing:2px;font-size:13px;box-shadow:0 0 18px var(--metal2),inset 0 1px 0 #ffffff44}
 footer{color:#7e87a3;font-size:11px;text-align:center;margin-top:18px;line-height:1.7}
+
+.son5{display:grid;grid-template-columns:minmax(0,1fr) 58px minmax(0,1fr);align-items:center;gap:8px}
+.son5 .ev,.son5 .dep{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.son5 .ev{text-align:right}.son5 .dep{text-align:left}
+.son5 .orta{text-align:center;line-height:1.15}
+.son5 .etiket{font-size:9px;font-weight:900;letter-spacing:2.5px;color:#8b94b3}
+.son5 .ms{font-size:18px;font-weight:1000;color:#f3bd58}
+.son5 .iy{font-size:11.5px;font-weight:900;white-space:nowrap;color:#8b94b3}
+.son5 .kgbadge{grid-column:1/-1;justify-self:center;width:106px;text-align:center;padding:6px 0;box-sizing:border-box;margin-top:2px}
 </style></head><body><div class="wrap">
 <header><div class="logo-slot" id="siteLogo">⚽</div><div><div class="eyebrow">EVET / EVET · HER İKİ YARI GOL</div><h1>FUTBOLSKORANALİZ</h1></div></header>
 <p class="sub">Maçı seçin, ilk yarıda da ikinci yarıda da gol olma ihtimali gerçek devre skoru verisinden hesaplansın.</p>
@@ -164,7 +173,7 @@ function split(id,venue){const ms=events.filter(e=>e.done&&e[venue].id===id);
  return{n:ms.length,gf:ms.length?gf/ms.length:null,ga:ms.length?ga/ms.length:null}}
 function blend(v,season,n){if(v===null||season===null)return season;const w=n/(n+5);return v*w+season*(1-w)}
 function lastList(id){return events.filter(e=>e.done&&(e.home.id===id||e.away.id===id)).sort((a,b)=>new Date(b.date)-new Date(a.date)).slice(0,5)
- .map(e=>{const varMi=yariVar(e),a1=varMi&&iyGol(e)>0,a2=varMi&&ikGol(e)>0;const yazi=varMi?(a1?'Evet':'Hayır')+'/'+(a2?'Evet':'Hayır'):'Veri yok';const cls=!varMi?'yok':a1&&a2?'var':!a1&&!a2?'yok':'orta';const iy=varMi?` <small style="color:#8b94b3">İY ${e.home.h1}-${e.away.h1}</small>`:'';return `<div class="son5"><span class="skor">${esc(e.home.name)} <b>${e.home.score}-${e.away.score}</b>${iy} ${esc(e.away.name)}</span><span class="kgbadge ${cls}">${yazi}</span></div>`}).join('')||'<div class="row"><span>Maç bulunamadı</span></div>'}
+ .map(e=>{const varMi=yariVar(e),a1=varMi&&iyGol(e)>0,a2=varMi&&ikGol(e)>0;const yazi=varMi?(a1?'Evet':'Hayır')+'/'+(a2?'Evet':'Hayır'):'Veri yok';const cls=!varMi?'yok':a1&&a2?'var':!a1&&!a2?'yok':'orta';const iy=varMi?`İY ${e.home.h1}-${e.away.h1}`:'İY —';return `<div class="son5"><span class="ev">${esc(e.home.name)}</span><span class="orta"><span class="etiket">MS</span><br><span class="ms">${e.home.score}-${e.away.score}</span><br><span class="iy">${iy}</span></span><span class="dep">${esc(e.away.name)}</span><span class="kgbadge ${cls}">${yazi}</span></div>`}).join('')||'<div class="row"><span>Maç bulunamadı</span></div>'}
 function calc(){
  const v=seciliMac;if(!v)return;const[hid,aid]=v.split('|');const h=teams.get(hid),a=teams.get(aid);if(!h||!a)return;
  const avg=(t,k)=>t.gp?t[k]/t.gp:null,hs=split(h.id,'home'),as=split(a.id,'away');
