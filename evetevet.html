@@ -45,6 +45,7 @@ select{width:100%;padding:14px;border-radius:13px;border:1px solid #39436b;backg
 .son5 .skor b{color:#f3bd58}
 .kgbadge{flex:0 0 auto;font-size:11px;font-weight:1000;padding:5px 9px;border-radius:99px;white-space:nowrap}
 .kgbadge.var{background:#0d3b2a;color:#31d69a;border:1px solid #31d69a66}
+.kgbadge.orta{background:#3b2f0d;color:#f3bd58;border:1px solid #f3bd5866}
 .kgbadge.yok{background:#3b0d1e;color:#ff7a9c;border:1px solid #ff2e6366}
 .mrow{width:100%;display:grid;grid-template-columns:86px 1fr;align-items:center;gap:12px;padding:12px 14px;border:0;border-bottom:1px solid #1e2745;background:transparent;color:#e6eaf6;font:inherit;cursor:pointer;text-align:left}
 .mrow:last-child{border:0}
@@ -163,7 +164,7 @@ function split(id,venue){const ms=events.filter(e=>e.done&&e[venue].id===id);
  return{n:ms.length,gf:ms.length?gf/ms.length:null,ga:ms.length?ga/ms.length:null}}
 function blend(v,season,n){if(v===null||season===null)return season;const w=n/(n+5);return v*w+season*(1-w)}
 function lastList(id){return events.filter(e=>e.done&&(e.home.id===id||e.away.id===id)).sort((a,b)=>new Date(b.date)-new Date(a.date)).slice(0,5)
- .map(e=>{const v=yariVar(e)&&iyGol(e)>0&&ikGol(e)>0;const iy=yariVar(e)?` <small style="color:#8b94b3">İY ${e.home.h1}-${e.away.h1}</small>`:'';return `<div class="son5"><span class="skor">${esc(e.home.name)} <b>${e.home.score}-${e.away.score}</b>${iy} ${esc(e.away.name)}</span><span class="kgbadge ${v?'var':'yok'}">${v?'Evet/Evet':'Olmadı'}</span></div>`}).join('')||'<div class="row"><span>Maç bulunamadı</span></div>'}
+ .map(e=>{const varMi=yariVar(e),a1=varMi&&iyGol(e)>0,a2=varMi&&ikGol(e)>0;const yazi=varMi?(a1?'Evet':'Hayır')+'/'+(a2?'Evet':'Hayır'):'Veri yok';const cls=!varMi?'yok':a1&&a2?'var':!a1&&!a2?'yok':'orta';const iy=varMi?` <small style="color:#8b94b3">İY ${e.home.h1}-${e.away.h1}</small>`:'';return `<div class="son5"><span class="skor">${esc(e.home.name)} <b>${e.home.score}-${e.away.score}</b>${iy} ${esc(e.away.name)}</span><span class="kgbadge ${cls}">${yazi}</span></div>`}).join('')||'<div class="row"><span>Maç bulunamadı</span></div>'}
 function calc(){
  const v=seciliMac;if(!v)return;const[hid,aid]=v.split('|');const h=teams.get(hid),a=teams.get(aid);if(!h||!a)return;
  const avg=(t,k)=>t.gp?t[k]/t.gp:null,hs=split(h.id,'home'),as=split(a.id,'away');
