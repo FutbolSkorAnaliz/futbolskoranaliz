@@ -49,14 +49,19 @@ const $=id=>document.getElementById(id);let teams=new Map(),events=[],slug='tur.
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const fmt=d=>d.toISOString().slice(0,10).replaceAll('-','');
 async function get(u){const urls=[u,'https://corsproxy.io/?url='+encodeURIComponent(u),'https://api.allorigins.win/raw?url='+encodeURIComponent(u)];
- const one=async x=>{const c=new AbortController(),to=setTimeout(()=>c.abort(),8000);
-  try{const r=await fetch(x,{cache:'no-store',signal:c.signal});if(!r.ok)throw new Error(r.status);return await r.json()}finally{clearTimeout(to)}};
- return Promise.any(urls.map(one))}
+ for(const x of urls){const c=new AbortController(),to=setTimeout(()=>c.abort(),10000);
+  try{const r=await fetch(x,{cache:'no-store',signal:c.signal});if(r.ok)return await r.json()}catch(e){}finally{clearTimeout(to)}}
+ throw new Error('veri yok')}
 async function load(){
  $('status').textContent='Veriler yükleniyor…';
  const past=new Date(Date.now()-120*864e5),fut=new Date(Date.now()+21*864e5);
  try{
-  const sb=await get(`https://site.api.espn.com/apis/site/v2/sports/soccer/${slug}/scoreboard?dates=${fmt(past)}-${fmt(fut)}&limit=500`);
+  const parcalar=[];for(let i=-4;i<=1;i++){const a=new Date();a.setDate(1);a.setMonth(a.getMonth()+i);
+   const ay=a.getFullYear()+String(a.getMonth()+1).padStart(2,'0');
+   parcalar.push(get(`https://site.api.espn.com/apis/site/v2/sports/soccer/${slug}/scoreboard?dates=${ay}&limit=500`).catch(()=>({events:[]})))}
+  const cevaplar=await Promise.all(parcalar);
+  if(!cevaplar.some(c=>(c.events||[]).length))throw new Error('bos');
+  const _g=new Set();const sb={events:cevaplar.flatMap(c=>c.events||[]).filter(e=>!_g.has(e.id)&&_g.add(e.id))};
   teams.clear();
   events=(sb.events||[]).map(e=>{const c=e.competitions?.[0],h=c?.competitors?.find(x=>x.homeAway==='home'),a=c?.competitors?.find(x=>x.homeAway==='away');
    return{date:e.date,done:!!e.status?.type?.completed,
@@ -70,7 +75,7 @@ async function load(){
   $('match').innerHTML='<option value="">Maç seçin</option>'+up.map(e=>`<option value="${e.home.id}|${e.away.id}">${new Date(e.date).toLocaleDateString('tr-TR')} · ${esc(e.home.name)} - ${esc(e.away.name)}</option>`).join('');
   $('status').innerHTML=up.length?`<span class="ok">${up.length} maç listelendi</span>`:'<span class="err">Bu ligde yakın maç bulunamadı</span>';
   if(up.length){$('match').selectedIndex=1;calc()}
- }catch(e){$('status').innerHTML='<span class="err">Veriler alınamadı, lig düğmesine tekrar dokunun</span>'}
+ }catch(e){$('status').innerHTML='<span class="err">Veriler alınamadı, lig düğmesine tekrar dokunun</span>';$('match').innerHTML='<option value="">Veri alınamadı</option>'}
 }
 function form(id){const ms=events.filter(e=>e.done&&(e.home.id===id||e.away.id===id)).sort((a,b)=>new Date(b.date)-new Date(a.date)).slice(0,10);
  const kg=ms.filter(e=>e.home.score>0&&e.away.score>0).length;return{n:ms.length,kg,rate:ms.length?kg/ms.length:null}}
