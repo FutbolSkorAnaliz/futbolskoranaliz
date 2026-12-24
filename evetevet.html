@@ -167,13 +167,13 @@ async function load(){
 const yariVar=e=>isFinite(e.home.h1)&&isFinite(e.away.h1);
 const iyGol=e=>e.home.h1+e.away.h1, ikGol=e=>(e.home.score-e.home.h1)+(e.away.score-e.away.h1);
 function form(id){const ms=events.filter(e=>e.done&&yariVar(e)&&(e.home.id===id||e.away.id===id)).sort((a,b)=>new Date(b.date)-new Date(a.date)).slice(0,10);
- const kg=ms.filter(e=>iyGol(e)>0&&ikGol(e)>0).length;return{n:ms.length,kg,rate:ms.length?kg/ms.length:null}}
+ const kg=ms.filter(e=>e.home.h1>0&&e.away.h1>0&&(e.home.score-e.home.h1)>0&&(e.away.score-e.away.h1)>0).length;return{n:ms.length,kg,rate:ms.length?kg/ms.length:null}}
 function split(id,venue){const ms=events.filter(e=>e.done&&e[venue].id===id);
  const gf=ms.reduce((s,e)=>s+e[venue].score,0),ga=ms.reduce((s,e)=>s+e[venue==='home'?'away':'home'].score,0);
  return{n:ms.length,gf:ms.length?gf/ms.length:null,ga:ms.length?ga/ms.length:null}}
 function blend(v,season,n){if(v===null||season===null)return season;const w=n/(n+5);return v*w+season*(1-w)}
 function lastList(id){return events.filter(e=>e.done&&(e.home.id===id||e.away.id===id)).sort((a,b)=>new Date(b.date)-new Date(a.date)).slice(0,5)
- .map(e=>{const varMi=yariVar(e),a1=varMi&&iyGol(e)>0,a2=varMi&&ikGol(e)>0;const yazi=varMi?(a1?'Evet':'Hayır')+'/'+(a2?'Evet':'Hayır'):'Veri yok';const cls=!varMi?'yok':a1&&a2?'var':!a1&&!a2?'yok':'orta';const iy=varMi?`İY ${e.home.h1}-${e.away.h1}`:'İY —';return `<div class="son5"><span class="ev">${esc(e.home.name)}</span><span class="orta"><span class="etiket">MS</span><br><span class="ms">${e.home.score}-${e.away.score}</span><br><span class="iy">${iy}</span></span><span class="dep">${esc(e.away.name)}</span><span class="kgbadge ${cls}">${yazi}</span></div>`}).join('')||'<div class="row"><span>Maç bulunamadı</span></div>'}
+ .map(e=>{const varMi=yariVar(e),a1=varMi&&e.home.h1>0&&e.away.h1>0,a2=varMi&&(e.home.score-e.home.h1)>0&&(e.away.score-e.away.h1)>0;const yazi=varMi?(a1?'Evet':'Hayır')+'/'+(a2?'Evet':'Hayır'):'Veri yok';const cls=!varMi?'yok':a1&&a2?'var':!a1&&!a2?'yok':'orta';const iy=varMi?`İY ${e.home.h1}-${e.away.h1}`:'İY —';return `<div class="son5"><span class="ev">${esc(e.home.name)}</span><span class="orta"><span class="etiket">MS</span><br><span class="ms">${e.home.score}-${e.away.score}</span><br><span class="iy">${iy}</span></span><span class="dep">${esc(e.away.name)}</span><span class="kgbadge ${cls}">${yazi}</span></div>`}).join('')||'<div class="row"><span>Maç bulunamadı</span></div>'}
 function calc(){
  const v=seciliMac;if(!v)return;const[hid,aid]=v.split('|');const h=teams.get(hid),a=teams.get(aid);if(!h||!a)return;
  const avg=(t,k)=>t.gp?t[k]/t.gp:null,hs=split(h.id,'home'),as=split(a.id,'away');
@@ -197,28 +197,28 @@ function calc(){
  const toplam=lh+la,payIy=ligIy/(ligIy+ligIk);
  const l1=Math.min(2.6,Math.max(.12,toplam*payIy*Math.sqrt(oran(hy.iy,ligIy,hy.n)*oran(ay.iy,ligIy,ay.n))));
  const l2=Math.min(2.9,Math.max(.15,toplam*(1-payIy)*Math.sqrt(oran(hy.ik,ligIk,hy.n)*oran(ay.ik,ligIk,ay.n))));
- const p1=1-Math.exp(-l1),p2=1-Math.exp(-l2);
+ const lh1=l1*lh/toplam,la1=l1*la/toplam,lh2=l2*lh/toplam,la2=l2*la/toplam;const p1=(1-Math.exp(-lh1))*(1-Math.exp(-la1)),p2=(1-Math.exp(-lh2))*(1-Math.exp(-la2));
  const fh=form(h.id),fa=form(a.id);let final=p1*p2,formTxt='Veri yok';
  if(fh.rate!==null&&fa.rate!==null){const fr=(fh.rate+fa.rate)/2;formTxt=`%${Math.round(fr*100)} (${fh.kg}/${fh.n} · ${fa.kg}/${fa.n})`}
- const leagueKg=ydone.length?Math.round(ydone.filter(e=>iyGol(e)>0&&ikGol(e)>0).length/ydone.length*100):null;
+ const leagueKg=ydone.length?Math.round(ydone.filter(e=>e.home.h1>0&&e.away.h1>0&&(e.home.score-e.home.h1)>0&&(e.away.score-e.away.h1)>0).length/ydone.length*100):null;
  const yes=Math.round(final*100),no=100-yes;
- const metal=yes>=65?['#ffd54a','#b8860b88','radial-gradient(ellipse at 50% -10%,#fff3b0cc 0,transparent 55%),radial-gradient(ellipse at 0 100%,#ffcf4d88 0,transparent 50%),linear-gradient(160deg,#a87e1a,#4a3608 45%,#8a6414)']
- :yes>=55?['#e8edf7','#9aa7c288','radial-gradient(ellipse at 50% -10%,#ffffffcc 0,transparent 55%),radial-gradient(ellipse at 0 100%,#d7e0f288 0,transparent 50%),linear-gradient(160deg,#8494b4,#2c3650 45%,#67779a)']
- :yes>=45?['#f0aa6e','#b8733388','radial-gradient(ellipse at 50% -10%,#ffe0b8cc 0,transparent 55%),radial-gradient(ellipse at 0 100%,#e89a5588 0,transparent 50%),linear-gradient(160deg,#a86828,#452a0c 45%,#8a551c)']
+ const metal=yes>=16?['#ffd54a','#b8860b88','radial-gradient(ellipse at 50% -10%,#fff3b0cc 0,transparent 55%),radial-gradient(ellipse at 0 100%,#ffcf4d88 0,transparent 50%),linear-gradient(160deg,#a87e1a,#4a3608 45%,#8a6414)']
+ :yes>=11?['#e8edf7','#9aa7c288','radial-gradient(ellipse at 50% -10%,#ffffffcc 0,transparent 55%),radial-gradient(ellipse at 0 100%,#d7e0f288 0,transparent 50%),linear-gradient(160deg,#8494b4,#2c3650 45%,#67779a)']
+ :yes>=7?['#f0aa6e','#b8733388','radial-gradient(ellipse at 50% -10%,#ffe0b8cc 0,transparent 55%),radial-gradient(ellipse at 0 100%,#e89a5588 0,transparent 50%),linear-gradient(160deg,#a86828,#452a0c 45%,#8a551c)']
  :['#ff5c8a','#c40e4588','radial-gradient(ellipse at 50% -10%,#ff8fb0aa 0,transparent 55%),radial-gradient(ellipse at 0 100%,#e8265f77 0,transparent 50%),linear-gradient(160deg,#8f1442,#33081c 45%,#701036)'];
  $('result').style.setProperty('--metal',metal[0]);$('result').style.setProperty('--metal2',metal[1]);$('result').style.setProperty('--kartbg',metal[2]);
  $('result').innerHTML=`
- <div class="metalrozet">${yes>=65?'🥇 ALTIN KART':yes>=55?'🥈 GÜMÜŞ KART':yes>=45?'🥉 BRONZ KART':'🔩 DEMİR KART'}</div>
+ <div class="metalrozet">${yes>=16?'🥇 ALTIN KART':yes>=11?'🥈 GÜMÜŞ KART':yes>=7?'🥉 BRONZ KART':'🔩 DEMİR KART'}</div>
  <div class="vs"><div class="team">${h.logo?`<img src="${esc(h.logo)}">`:''}${esc(h.name)}</div><img class="vslogo" src="${LOGO_VS}"><div class="team">${a.logo?`<img src="${esc(a.logo)}">`:''}${esc(a.name)}</div></div>
- <div class="big"><div class="halka" style="background:conic-gradient(${yes>=55?'#31d69a':yes>=45?'#f3bd58':'#ff2e63'} ${yes*3.6}deg,#252d47 0deg)"><div class="pct" style="color:${yes>=55?'#31d69a':yes>=45?'#f3bd58':'#ff2e63'}">%${yes}</div></div>
- <img class="kararlogo" src="${yes>=65?LOGO_GUCLU:yes>=55?LOGO_OLUR:yes>=45?LOGO_SINIRDA:LOGO_ZOR}">
+ <div class="big"><div class="halka" style="background:conic-gradient(${yes>=11?'#31d69a':yes>=7?'#f3bd58':'#ff2e63'} ${yes*3.6}deg,#252d47 0deg)"><div class="pct" style="color:${yes>=11?'#31d69a':yes>=7?'#f3bd58':'#ff2e63'}">%${yes}</div></div>
+ <img class="kararlogo" src="${yes>=16?LOGO_GUCLU:yes>=11?LOGO_OLUR:yes>=7?LOGO_SINIRDA:LOGO_ZOR}">
  <div class="bar"><i style="width:${yes}%"></i><img class="top" src="${LOGO_TOP}" style="left:${yes}%"></div><div class="legend"><span class="taraf"><img src="${ROZET_EVET2}"><b>%${yes}</b></span><span class="taraf sag"><b>%${no}</b><img src="${ROZET_HAYIR}"></span></div></div>
  <div class="kutular">
-  <div class="kutu"><span>İlk yarı gol olur</span><b>%${Math.round(p1*100)}</b></div>
-  <div class="kutu"><span>İkinci yarı gol olur</span><b>%${Math.round(p2*100)}</b></div>
+  <div class="kutu"><span>İlk yarı iki takım da atar</span><b>%${Math.round(p1*100)}</b></div>
+  <div class="kutu"><span>İkinci yarı iki takım da atar</span><b>%${Math.round(p2*100)}</b></div>
   <div class="kutu"><span>Beklenen gol (İY / 2Y)</span><b>${l1.toFixed(2)} / ${l2.toFixed(2)}</b></div>
-  <div class="kutu"><span>Bu ligde her iki yarı gol oranı</span><b>${leagueKg===null?'—':'%'+leagueKg}</b></div>
-  <div class="kutu"><span>Son maçlarda her iki yarı gol</span><b>${formTxt}</b></div>
+  <div class="kutu"><span>Bu ligde iki takım her iki yarı atma oranı</span><b>${leagueKg===null?'—':'%'+leagueKg}</b></div>
+  <div class="kutu"><span>Son maçlarda iki takım her iki yarı attı</span><b>${formTxt}</b></div>
   <div class="kutu"><span>KG olur (bilgi)</span><b>%${kgOlur}</b></div>
  </div>
  <div class="minitablo">
@@ -277,8 +277,8 @@ async function evetTara(){
    const toplam=lh+la,payIy=ligIy/(ligIy+ligIk);
    const l1=Math.min(2.6,Math.max(.12,toplam*payIy*Math.sqrt(oran(h,'iy',ligIy)*oran(a,'iy',ligIy))));
    const l2=Math.min(2.9,Math.max(.15,toplam*(1-payIy)*Math.sqrt(oran(h,'ik',ligIk)*oran(a,'ik',ligIk))));
-   const yuzde=Math.round((1-Math.exp(-l1))*(1-Math.exp(-l2))*100);
-   if(yuzde>=55)sonuc.push({slug:lig.slug,lig:lig.name,date:e.date,v:e.home.id+'|'+e.away.id,ev:e.home.name,dep:e.away.name,yuzde})})});
+   const yuzde=Math.round((1-Math.exp(-l1*lh/toplam))*(1-Math.exp(-l1*la/toplam))*(1-Math.exp(-l2*lh/toplam))*(1-Math.exp(-l2*la/toplam))*100);
+   if(yuzde>=11)sonuc.push({slug:lig.slug,lig:lig.name,date:e.date,v:e.home.id+'|'+e.away.id,ev:e.home.name,dep:e.away.name,yuzde})})});
  sonuc.sort((x,y)=>y.yuzde-x.yuzde||new Date(x.date)-new Date(y.date));
  evetCache=sonuc.slice(0,60);return evetCache}
 $('evetBtn').onclick=async()=>{const p=$('evetPanel');p.classList.toggle('open');if(!p.classList.contains('open'))return;
