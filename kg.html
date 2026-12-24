@@ -1,0 +1,81 @@
+<!DOCTYPE html><html lang="tr"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no"><title>FutbolSkorAnaliz | Evet/Evet KG Var</title><style>
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 85% -10%,#2a1450 0,transparent 38%),radial-gradient(ellipse at 0 0,#4a0d22 0,transparent 34%),linear-gradient(160deg,#070912,#0d1020 55%,#160a18);color:#fff;font:14px system-ui,-apple-system,Segoe UI,sans-serif;min-height:100vh}
+.wrap{max-width:760px;margin:auto;padding:18px 14px 34px}.brand{display:flex;gap:12px;align-items:center}.logo{width:48px;height:48px;border-radius:15px;background:linear-gradient(145deg,#e0114f,#7b1030 55%,#123a8f);display:grid;place-items:center;font-size:25px;box-shadow:0 10px 28px #e0114f55}
+h1{font-size:20px;margin:0;letter-spacing:.4px}.eyebrow{color:#22d3ee;font-size:10px;letter-spacing:2.5px;font-weight:900}.sub{color:#aeb6cc;font-size:12px;margin:10px 2px 16px}
+.card{background:linear-gradient(160deg,#171c30,#101426);border:1px solid #2b3352;border-radius:18px;padding:16px;margin:12px 0;box-shadow:0 14px 34px #0008}
+label{font-size:11px;font-weight:900;letter-spacing:1.2px;color:#22d3ee;display:block;margin:0 0 7px}
+select,button{width:100%;padding:13px;border-radius:12px;border:1px solid #333d63;background:#0c1020;color:#fff;font:inherit;font-weight:700}
+button{background:linear-gradient(100deg,#c40e45,#6d28d9);border:0;cursor:pointer;box-shadow:0 8px 22px #c40e4555}button:active{transform:scale(.98)}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}.vs{display:grid;grid-template-columns:1fr auto 1fr;gap:10px;align-items:center;text-align:center}
+.team{font-weight:900;font-size:16px;line-height:1.25}.team img{width:54px;height:54px;object-fit:contain;display:block;margin:0 auto 8px}.mid{color:#f3bd58;font-weight:900}
+.big{text-align:center;padding:8px 0}.pct{font-size:58px;font-weight:1000;line-height:1;background:linear-gradient(90deg,#ff2e63,#f3bd58);-webkit-background-clip:text;background-clip:text;color:transparent}
+.bar{height:16px;border-radius:99px;background:#123a8f;overflow:hidden;display:flex;margin:14px 0 8px}.bar i{display:block;height:100%;background:linear-gradient(90deg,#e0114f,#ff7a18)}
+.legend{display:flex;justify-content:space-between;font-weight:900}.row{display:flex;justify-content:space-between;gap:12px;padding:10px 2px;border-bottom:1px solid #252d47}.row:last-child{border:0}.muted{color:#aeb6cc;font-size:12px;text-align:center}
+.err{color:#ffb4c4;text-align:center;font-weight:700}.ok{color:#31d69a}
+</style></head><body><div class="wrap">
+<div class="brand"><div class="logo">⚽</div><div><div class="eyebrow">EVET / EVET · KG VAR</div><h1>FUTBOLSKORANALİZ</h1></div></div>
+<p class="sub">Gerçek gol verisinden hesaplar: takımın attığı + rakibin yediği gol ortalaması ve son maçların KG Var oranı.</p>
+<div class="card"><label>LİG</label><select id="league">
+<option value="tur.1">🇹🇷 Süper Lig</option><option value="eng.1">Premier League</option><option value="esp.1">La Liga</option><option value="ita.1">Serie A</option><option value="ger.1">Bundesliga</option><option value="fra.1">Ligue 1</option><option value="uefa.champions">Şampiyonlar Ligi</option><option value="uefa.europa">Avrupa Ligi</option><option value="uefa.europa.conf">Konferans Ligi</option>
+</select><div style="height:10px"></div><button id="load">↻ Verileri getir</button><p class="muted" id="status">Lig seçip verileri getir kanka</p></div>
+<div class="card"><label>MAÇ SEÇ</label><select id="match"><option value="">Önce veri getir…</option></select>
+<div style="height:12px"></div><div class="grid"><div><label>EV SAHİBİ</label><select id="home"></select></div><div><label>DEPLASMAN</label><select id="away"></select></div></div></div>
+<div class="card" id="result"><p class="muted">İki takım seçilince Evet/Evet yüzdesi burada çıkacak.</p></div>
+<p class="muted">Eğlence amaçlıdır / bahis tavsiyesi değildir · Veri: ESPN</p>
+</div><script>
+const $=id=>document.getElementById(id);let teams=new Map(),events=[];
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const fmt=d=>d.toISOString().slice(0,10).replaceAll('-','');
+async function get(u){const r=await fetch(u,{cache:'no-store'});if(!r.ok)throw new Error(r.status);return r.json()}
+async function load(){
+ $('status').textContent='Yükleniyor…';const slug=$('league').value;
+ const past=new Date(Date.now()-75*864e5),fut=new Date(Date.now()+21*864e5);
+ try{
+  const [st,sb]=await Promise.all([
+   get(`https://site.web.api.espn.com/apis/site/v2/sports/soccer/${slug}/standings`),
+   get(`https://site.api.espn.com/apis/site/v2/sports/soccer/${slug}/scoreboard?dates=${fmt(past)}-${fmt(fut)}&limit=300`)]);
+  teams.clear();
+  const entries=st?.children?.flatMap(c=>c.standings?.entries||[])||st?.standings?.entries||[];
+  entries.forEach(en=>{const s=k=>en.stats?.find(x=>x.name===k)?.value??0;const id=String(en.team.id);
+   teams.set(id,{id,name:en.team.shortDisplayName||en.team.displayName,logo:en.team.logos?.[0]?.href||'',gp:s('gamesPlayed'),gf:s('pointsFor'),ga:s('pointsAgainst')});});
+  events=(sb.events||[]).map(e=>{const c=e.competitions?.[0],h=c?.competitors?.find(x=>x.homeAway==='home'),a=c?.competitors?.find(x=>x.homeAway==='away');
+   return{id:e.id,date:e.date,done:!!e.status?.type?.completed,state:e.status?.type?.state,
+    home:{id:String(h?.team?.id||''),name:h?.team?.shortDisplayName||h?.team?.displayName||'',logo:h?.team?.logo||'',score:Number(h?.score||0)},
+    away:{id:String(a?.team?.id||''),name:a?.team?.shortDisplayName||a?.team?.displayName||'',logo:a?.team?.logo||'',score:Number(a?.score||0)}}}).filter(e=>e.home.id&&e.away.id);
+  events.forEach(e=>[e.home,e.away].forEach(t=>{if(!teams.has(t.id))teams.set(t.id,{...t,gp:0,gf:0,ga:0})}));
+  const opts=[...teams.values()].sort((a,b)=>a.name.localeCompare(b.name,'tr')).map(t=>`<option value="${t.id}">${esc(t.name)}</option>`).join('');
+  $('home').innerHTML=opts;$('away').innerHTML=opts;if(teams.size>1)$('away').selectedIndex=1;
+  const up=events.filter(e=>!e.done).sort((a,b)=>new Date(a.date)-new Date(b.date));
+  $('match').innerHTML='<option value="">Maç seç (veya aşağıdan takım seç)</option>'+up.map(e=>`<option value="${e.home.id}|${e.away.id}">${new Date(e.date).toLocaleDateString('tr-TR')} · ${esc(e.home.name)} - ${esc(e.away.name)}</option>`).join('');
+  $('status').innerHTML=`<span class="ok">✓ ${teams.size} takım · ${events.filter(e=>e.done).length} biten maç geldi</span>`;calc();
+ }catch(e){$('status').innerHTML='<span class="err">Veri alınamadı, tekrar dene kanka</span>'}
+}
+function form(id){const ms=events.filter(e=>e.done&&(e.home.id===id||e.away.id===id)).sort((a,b)=>new Date(b.date)-new Date(a.date)).slice(0,10);
+ const kg=ms.filter(e=>e.home.score>0&&e.away.score>0).length;return{n:ms.length,kg,rate:ms.length?kg/ms.length:null}}
+function calc(){
+ const h=teams.get($('home').value),a=teams.get($('away').value);if(!h||!a||h.id===a.id){$('result').innerHTML='<p class="muted">İki farklı takım seç kanka</p>';return}
+ const avg=(t,k)=>t.gp?t[k]/t.gp:null;
+ const hAtt=avg(h,'gf'),hDef=avg(h,'ga'),aAtt=avg(a,'gf'),aDef=avg(a,'ga');
+ if([hAtt,hDef,aAtt,aDef].some(v=>v===null)){$('result').innerHTML='<p class="err">Bu ligde puan/gol verisi yok, hesap yapılamıyor.</p>';return}
+ const lh=((hAtt+aDef)/2)*1.10, la=((aAtt+hDef)/2)*0.95; // ev avantajı
+ const ph=1-Math.exp(-lh), pa=1-Math.exp(-la), poisson=ph*pa;
+ const fh=form(h.id),fa=form(a.id);
+ let final=poisson,formTxt='Form verisi yok';
+ if(fh.rate!==null&&fa.rate!==null){const fr=(fh.rate+fa.rate)/2;final=poisson*0.7+fr*0.3;formTxt=`%${Math.round(fr*100)} (ev ${fh.kg}/${fh.n} · dep ${fa.kg}/${fa.n})`}
+ const yes=Math.round(final*100),no=100-yes;
+ $('result').innerHTML=`
+ <div class="vs"><div class="team">${h.logo?`<img src="${esc(h.logo)}">`:''}${esc(h.name)}</div><div class="mid">VS</div><div class="team">${a.logo?`<img src="${esc(a.logo)}">`:''}${esc(a.name)}</div></div>
+ <div class="big"><div class="eyebrow">EVET / EVET · KG VAR</div><div class="pct">%${yes}</div>
+ <div class="bar"><i style="width:${yes}%"></i></div><div class="legend"><span>✅ Evet %${yes}</span><span>❌ Hayır %${no}</span></div></div>
+ <div class="row"><span>${esc(h.name)} gol atar</span><b>%${Math.round(ph*100)}</b></div>
+ <div class="row"><span>${esc(a.name)} gol atar</span><b>%${Math.round(pa*100)}</b></div>
+ <div class="row"><span>Beklenen gol (ev / dep)</span><b>${lh.toFixed(2)} / ${la.toFixed(2)}</b></div>
+ <div class="row"><span>Maç başı attığı (ev / dep)</span><b>${hAtt.toFixed(2)} / ${aAtt.toFixed(2)}</b></div>
+ <div class="row"><span>Maç başı yediği (ev / dep)</span><b>${hDef.toFixed(2)} / ${aDef.toFixed(2)}</b></div>
+ <div class="row"><span>Son maçlarda KG Var</span><b>${formTxt}</b></div>
+ <div class="row"><span>Hesap</span><b>Poisson %70 + Form %30</b></div>`;
+}
+$('load').onclick=load;$('league').onchange=load;$('home').onchange=calc;$('away').onchange=calc;
+$('match').onchange=e=>{if(!e.target.value)return;const[h,a]=e.target.value.split('|');$('home').value=h;$('away').value=a;calc()};
+load();
+</script></body></html>
