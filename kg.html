@@ -101,6 +101,7 @@ body{background:radial-gradient(ellipse at 100% 0,#6d28d955 0,transparent 45%),r
 #result .halka::before{background:#0a0f1e}
 
 #result{box-shadow:0 18px 44px #000d,0 0 42px var(--metal2),inset 0 2px 0 #ffffff66,inset 0 18px 34px #ffffff22,inset 0 -22px 38px #00000066}
+#result .halka .pct{background:none;-webkit-background-clip:initial;-webkit-text-fill-color:currentColor;text-shadow:0 0 22px currentColor}
 footer{color:#7e87a3;font-size:11px;text-align:center;margin-top:18px;line-height:1.7}
 </style></head><body><div class="wrap">
 <header><div class="logo-slot" id="siteLogo">⚽</div><div><div class="eyebrow">EVET / EVET · KG VAR</div><h1>FUTBOLSKORANALİZ</h1></div></header>
@@ -179,7 +180,7 @@ function calc(){
  $('result').style.setProperty('--metal',metal[0]);$('result').style.setProperty('--metal2',metal[1]);$('result').style.setProperty('--kartbg',metal[2]);
  $('result').innerHTML=`
  <div class="vs"><div class="team">${h.logo?`<img src="${esc(h.logo)}">`:''}${esc(h.name)}</div><img class="vslogo" src="${LOGO_VS}"><div class="team">${a.logo?`<img src="${esc(a.logo)}">`:''}${esc(a.name)}</div></div>
- <div class="big"><div class="halka" style="background:conic-gradient(${yes>=55?'#31d69a':yes>=45?'#f3bd58':'#ff2e63'} ${yes*3.6}deg,#252d47 0deg)"><div class="pct">%${yes}</div></div>
+ <div class="big"><div class="halka" style="background:conic-gradient(${yes>=55?'#31d69a':yes>=45?'#f3bd58':'#ff2e63'} ${yes*3.6}deg,#252d47 0deg)"><div class="pct" style="color:${yes>=55?'#31d69a':yes>=45?'#f3bd58':'#ff2e63'}">%${yes}</div></div>
  ${yes>=55?`<img class="kgrozet" src="${ROZET_VAR}">`:yes<45?`<img class="kgrozet" src="${ROZET_YOK}">`:''}
  <img class="kararlogo" src="${yes>=65?LOGO_GUCLU:yes>=55?LOGO_OLUR:yes>=45?LOGO_SINIRDA:LOGO_ZOR}">
  <div class="bar"><i style="width:${yes}%"></i><img class="top" src="${LOGO_TOP}" style="left:${yes}%"></div><div class="legend"><span class="taraf"><img src="${ROZET_EVET2}"><b>%${yes}</b></span><span class="taraf sag"><b>%${no}</b><img src="${ROZET_HAYIR}"></span></div></div>
