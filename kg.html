@@ -92,6 +92,10 @@ body{background:radial-gradient(ellipse at 100% 0,#6d28d955 0,transparent 45%),r
 #result .kutu{border-color:var(--metal2);background:linear-gradient(160deg,#161d38,#0a0f22);box-shadow:inset 0 1px 0 #ffffff1f}
 #result .kutu b{color:var(--metal)}
 #result label{color:var(--metal)}
+
+#result{background:var(--kartbg,linear-gradient(160deg,#1c2442,#0d1226))}
+#result .kutu{background:linear-gradient(160deg,#00000066,#00000088)}
+#result .halka::before{background:#000000aa}
 footer{color:#7e87a3;font-size:11px;text-align:center;margin-top:18px;line-height:1.7}
 </style></head><body><div class="wrap">
 <header><div class="logo-slot" id="siteLogo">⚽</div><div><div class="eyebrow">EVET / EVET · KG VAR</div><h1>FUTBOLSKORANALİZ</h1></div></header>
@@ -163,8 +167,11 @@ function calc(){
  if(fh.rate!==null&&fa.rate!==null){const fr=(fh.rate+fa.rate)/2;formTxt=`%${Math.round(fr*100)} (${fh.kg}/${fh.n} · ${fa.kg}/${fa.n})`}
  const done=events.filter(e=>e.done),leagueKg=done.length?Math.round(done.filter(e=>e.home.score>0&&e.away.score>0).length/done.length*100):null;
  const yes=Math.round(final*100),no=100-yes;
- const metal=yes>=65?['#ffd54a','#b8860b66']:yes>=55?['#e8edf7','#9aa7c266']:yes>=45?['#e8a06a','#b8733366']:['#ff5c8a','#c40e4566'];
- $('result').style.setProperty('--metal',metal[0]);$('result').style.setProperty('--metal2',metal[1]);
+ const metal=yes>=65?['#ffd54a','#b8860b88','radial-gradient(ellipse at 50% -10%,#ffe98a99 0,transparent 55%),radial-gradient(ellipse at 0 100%,#ffb30055 0,transparent 50%),linear-gradient(160deg,#7a5a10,#332505 45%,#5f470c)']
+ :yes>=55?['#e8edf7','#9aa7c288','radial-gradient(ellipse at 50% -10%,#ffffff88 0,transparent 55%),radial-gradient(ellipse at 0 100%,#aebbd855 0,transparent 50%),linear-gradient(160deg,#5d6a86,#1e2538 45%,#48566f)']
+ :yes>=45?['#f0aa6e','#b8733388','radial-gradient(ellipse at 50% -10%,#ffcf9e88 0,transparent 55%),radial-gradient(ellipse at 0 100%,#cd7f3255 0,transparent 50%),linear-gradient(160deg,#7d4a1a,#2e1a07 45%,#633a10)']
+ :['#ff5c8a','#c40e4588','radial-gradient(ellipse at 50% -10%,#ff5c8a77 0,transparent 55%),radial-gradient(ellipse at 0 100%,#c40e4555 0,transparent 50%),linear-gradient(160deg,#660d2e,#200512 45%,#4d0a24)'];
+ $('result').style.setProperty('--metal',metal[0]);$('result').style.setProperty('--metal2',metal[1]);$('result').style.setProperty('--kartbg',metal[2]);
  $('result').innerHTML=`
  <div class="vs"><div class="team">${h.logo?`<img src="${esc(h.logo)}">`:''}${esc(h.name)}</div><img class="vslogo" src="${LOGO_VS}"><div class="team">${a.logo?`<img src="${esc(a.logo)}">`:''}${esc(a.name)}</div></div>
  <div class="big"><div class="halka" style="background:conic-gradient(${yes>=55?'#31d69a':yes>=45?'#f3bd58':'#ff2e63'} ${yes*3.6}deg,#252d47 0deg)"><div class="pct">%${yes}</div></div>
