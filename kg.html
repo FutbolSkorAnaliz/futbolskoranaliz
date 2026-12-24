@@ -58,7 +58,7 @@ async function load(){
  try{
   const parcalar=[];for(let i=-4;i<=1;i++){const a=new Date();a.setDate(1);a.setMonth(a.getMonth()+i);
    const ay=a.getFullYear()+String(a.getMonth()+1).padStart(2,'0');
-   parcalar.push(get(`https://site.api.espn.com/apis/site/v2/sports/soccer/${slug}/scoreboard?dates=${ay}&limit=500`).catch(()=>({events:[]})))}
+   parcalar.push(get(`https://site.web.api.espn.com/apis/site/v2/sports/soccer/${slug}/scoreboard?dates=${ay}&limit=500`).catch(()=>({events:[]})))}
   const cevaplar=await Promise.all(parcalar);
   if(!cevaplar.some(c=>(c.events||[]).length))throw new Error('bos');
   const _g=new Set();const sb={events:cevaplar.flatMap(c=>c.events||[]).filter(e=>!_g.has(e.id)&&_g.add(e.id))};
