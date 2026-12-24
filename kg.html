@@ -121,16 +121,22 @@ function calc(){
  const hAtt=blend(hs.gf,avg(h,'gf'),hs.n),hDef=blend(hs.ga,avg(h,'ga'),hs.n);
  const aAtt=blend(as.gf,avg(a,'gf'),as.n),aDef=blend(as.ga,avg(a,'ga'),as.n);
  if([hAtt,hDef,aAtt,aDef].some(x=>x===null)){$('result').innerHTML='<p class="muted">Bu maç için yeterli gol verisi bulunamadı.</p>';return}
- const lh=(hAtt+aDef)/2,la=(aAtt+hDef)/2,ph=1-Math.exp(-lh),pa=1-Math.exp(-la);
+ const biten=events.filter(e=>e.done);
+ const ligEv=biten.length?biten.reduce((t,e)=>t+e.home.score,0)/biten.length:1.4;
+ const ligDep=biten.length?biten.reduce((t,e)=>t+e.away.score,0)/biten.length:1.1;
+ const sik=r=>Math.pow(Math.max(.2,r),.85);
+ const lh=Math.min(2.3,Math.max(.15,ligEv*sik(hAtt/ligEv)*sik(aDef/ligEv)));
+ const la=Math.min(2.3,Math.max(.15,ligDep*sik(aAtt/ligDep)*sik(hDef/ligDep)));
+ const ph=1-Math.exp(-lh),pa=1-Math.exp(-la);
  const fh=form(h.id),fa=form(a.id);let final=ph*pa,formTxt='Veri yok';
- if(fh.rate!==null&&fa.rate!==null){const fr=(fh.rate+fa.rate)/2;final=final*0.7+fr*0.3;formTxt=`%${Math.round(fr*100)} (${fh.kg}/${fh.n} · ${fa.kg}/${fa.n})`}
+ if(fh.rate!==null&&fa.rate!==null){const fr=(fh.rate+fa.rate)/2;formTxt=`%${Math.round(fr*100)} (${fh.kg}/${fh.n} · ${fa.kg}/${fa.n})`}
  const done=events.filter(e=>e.done),leagueKg=done.length?Math.round(done.filter(e=>e.home.score>0&&e.away.score>0).length/done.length*100):null;
  const yes=Math.round(final*100),no=100-yes;
  $('result').innerHTML=`
  <div class="vs"><div class="team">${h.logo?`<img src="${esc(h.logo)}">`:''}${esc(h.name)}</div><div class="mid">VS</div><div class="team">${a.logo?`<img src="${esc(a.logo)}">`:''}${esc(a.name)}</div></div>
  <img class="rozet" src="${ROZET_EVET}">
  <div class="big"><div class="pct">%${yes}</div>
- <img class="kgrozet" src="${yes>=45?ROZET_VAR:ROZET_YOK}">
+ ${yes>=55?`<img class="kgrozet" src="${ROZET_VAR}">`:yes<45?`<img class="kgrozet" src="${ROZET_YOK}">`:''}
  <div class="verdict">${yes>=55?'Evet / Evet olur':yes>=45?'Evet / Evet sınırda':'Evet / Evet zor'}</div>
  <div class="bar"><i style="width:${yes}%"></i></div><div class="legend"><span>✅ Evet %${yes}</span><span>❌ Hayır %${no}</span></div></div>
  <div class="kutular">
