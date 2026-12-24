@@ -102,6 +102,7 @@ body{background:radial-gradient(ellipse at 100% 0,#6d28d955 0,transparent 45%),r
 
 #result{box-shadow:0 18px 44px #000d,0 0 42px var(--metal2),inset 0 2px 0 #ffffff66,inset 0 18px 34px #ffffff22,inset 0 -22px 38px #00000066}
 #result .halka .pct{background:none;-webkit-background-clip:initial;-webkit-text-fill-color:currentColor;text-shadow:0 0 22px currentColor}
+.metalrozet{display:table;margin:0 auto 14px;padding:7px 20px;border-radius:99px;border:1.5px solid var(--metal);color:var(--metal);background:#00000077;font-weight:1000;letter-spacing:2px;font-size:13px;box-shadow:0 0 18px var(--metal2),inset 0 1px 0 #ffffff44}
 footer{color:#7e87a3;font-size:11px;text-align:center;margin-top:18px;line-height:1.7}
 </style></head><body><div class="wrap">
 <header><div class="logo-slot" id="siteLogo">⚽</div><div><div class="eyebrow">EVET / EVET · KG VAR</div><h1>FUTBOLSKORANALİZ</h1></div></header>
@@ -179,6 +180,7 @@ function calc(){
  :['#ff5c8a','#c40e4588','radial-gradient(ellipse at 50% -10%,#ff8fb0aa 0,transparent 55%),radial-gradient(ellipse at 0 100%,#e8265f77 0,transparent 50%),linear-gradient(160deg,#8f1442,#33081c 45%,#701036)'];
  $('result').style.setProperty('--metal',metal[0]);$('result').style.setProperty('--metal2',metal[1]);$('result').style.setProperty('--kartbg',metal[2]);
  $('result').innerHTML=`
+ <div class="metalrozet">${yes>=65?'🥇 ALTIN KART':yes>=55?'🥈 GÜMÜŞ KART':yes>=45?'🥉 BRONZ KART':'🔩 DEMİR KART'}</div>
  <div class="vs"><div class="team">${h.logo?`<img src="${esc(h.logo)}">`:''}${esc(h.name)}</div><img class="vslogo" src="${LOGO_VS}"><div class="team">${a.logo?`<img src="${esc(a.logo)}">`:''}${esc(a.name)}</div></div>
  <div class="big"><div class="halka" style="background:conic-gradient(${yes>=55?'#31d69a':yes>=45?'#f3bd58':'#ff2e63'} ${yes*3.6}deg,#252d47 0deg)"><div class="pct" style="color:${yes>=55?'#31d69a':yes>=45?'#f3bd58':'#ff2e63'}">%${yes}</div></div>
  ${yes>=55?`<img class="kgrozet" src="${ROZET_VAR}">`:yes<45?`<img class="kgrozet" src="${ROZET_YOK}">`:''}
