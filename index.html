@@ -1,4 +1,4 @@
-<!-- FSA-YENI-V8-ARA-FILTRE-BUTON-GIZLI-YENILEMESIZ-KART-OTOMATIK-TOP-YENILE-TOP-YUKLE-15ARALIK-2026 -->
+<!-- FSA-YENI-V9-ELO-ESLESME-PIYASA-UST-MODEL-KALIBRASYON-ARA-FILTRE-BUTON-GIZLI-YENILEMESIZ-KART-OTOMATIK-TOP-YENILE-TOP-YUKLE-15ARALIK-2026 -->
 <!DOCTYPE html><html lang="tr"><head>
 
 <script>/* DIREKT ESPN: robot yok, tarayici ceker (GitHub surumu) */
@@ -873,7 +873,7 @@ try{
   }
 }catch(e){}
 xgEv=Math.max(.15,xgEv+h2hAdjEv+eksAdjEv);xgDep=Math.max(.15,xgDep+h2hAdjDep+eksAdjDep);
-try{ if(typeof window!=='undefined'&&window.fsaEloBul&&m.ev&&m.dep){ var _ee=window.fsaEloBul(m.ev),_ed=window.fsaEloBul(m.dep); if(_ee&&_ed){ var _ef=Math.max(-300,Math.min(300,_ee.elo-_ed.elo)); var _ea=_ef*0.00125; xgEv=Math.max(.15,xgEv+_ea); xgDep=Math.max(.15,xgDep-_ea); } } }catch(e){}let rho=-.05,mat=[],totP=0;for(let h=0;h<=10;h++)for(let a=0;a<=10;a++){let ph=Math.exp(-xgEv)*Math.pow(xgEv,h)/fact(h),pa=Math.exp(-xgDep)*Math.pow(xgDep,a)/fact(a),tau=1;if(h==0&&a==0)tau=Math.max(.05,1-xgEv*xgDep*rho);else if(h==0&&a==1)tau=Math.max(.05,1+xgEv*rho);else if(h==1&&a==0)tau=Math.max(.05,1+xgDep*rho);else if(h==1&&a==1)tau=Math.max(.05,1-rho);let p=Math.max(0,ph*pa*tau);mat.push([h,a,p]);totP+=p;}mat=mat.map(x=>[x[0],x[1],x[2]/totP]);let ms1=Math.round(mat.filter(x=>x[0]>x[1]).reduce((s,x)=>s+x[2],0)*100);let msx=Math.round(mat.filter(x=>x[0]==x[1]).reduce((s,x)=>s+x[2],0)*100);let ms2=Math.max(0,100-ms1-msx);let kgModel=Math.round(mat.filter(x=>x[0]>=1&&x[1]>=1).reduce((s,x)=>s+x[2],0)*100);let kg=kgModel;if(m.kgVar&&m.kgYok){let pKgMarket=(1/m.kgVar)/((1/m.kgVar)+(1/m.kgYok));kg=Math.round(kgModel*0.5 + pKgMarket*100*0.5);} let ust=Math.round(mat.filter(x=>x[0]+x[1]>=3).reduce((s,x)=>s+x[2],0)*100);let u15=Math.round(mat.filter(x=>x[0]+x[1]>=2).reduce((s,x)=>s+x[2],0)*100);let _skorTop=[...mat].sort((a,b)=>b[2]-a[2]).slice(0,5).map(x=>({s:x[0]+"-"+x[1],p:Math.round(x[2]*1000)/10}));let _skorTopSum=_skorTop.reduce((a,b)=>a+b.p,0);let skor=[..._skorTop,{s:'Diğer',p:Math.max(0,Math.round((100-_skorTopSum)*10)/10)}];// v2b: H2H gol gecmisi - KG VAR / 2.5 UST oranlari + son 5 mactaki toplam gol (puan cinsinden)
+try{ if(typeof window!=='undefined'&&window.fsaEloBul&&m.ev&&m.dep){ var _ee=window.fsaEloBul(m.ev),_ed=window.fsaEloBul(m.dep); if(_ee&&_ed){ var _ef=(_ee===_ed)?0:Math.max(-300,Math.min(300,_ee.elo-_ed.elo)); var _ea=Math.max(-0.18,Math.min(0.18,_ef*0.0007)); xgEv=Math.max(.15,xgEv+_ea); xgDep=Math.max(.15,xgDep-_ea); } } }catch(e){}let rho=-.05,mat=[],totP=0;for(let h=0;h<=10;h++)for(let a=0;a<=10;a++){let ph=Math.exp(-xgEv)*Math.pow(xgEv,h)/fact(h),pa=Math.exp(-xgDep)*Math.pow(xgDep,a)/fact(a),tau=1;if(h==0&&a==0)tau=Math.max(.05,1-xgEv*xgDep*rho);else if(h==0&&a==1)tau=Math.max(.05,1+xgEv*rho);else if(h==1&&a==0)tau=Math.max(.05,1+xgDep*rho);else if(h==1&&a==1)tau=Math.max(.05,1-rho);let p=Math.max(0,ph*pa*tau);mat.push([h,a,p]);totP+=p;}mat=mat.map(x=>[x[0],x[1],x[2]/totP]);let ms1=Math.round(mat.filter(x=>x[0]>x[1]).reduce((s,x)=>s+x[2],0)*100);let msx=Math.round(mat.filter(x=>x[0]==x[1]).reduce((s,x)=>s+x[2],0)*100);let ms2=Math.max(0,100-ms1-msx);ms1=Math.round(ms1*0.7+p1*30);msx=Math.round(msx*0.7+px*30);ms2=Math.max(0,100-ms1-msx);let kgModel=Math.round(mat.filter(x=>x[0]>=1&&x[1]>=1).reduce((s,x)=>s+x[2],0)*100);let kg=kgModel;if(m.kgVar&&m.kgYok){let pKgMarket=(1/m.kgVar)/((1/m.kgVar)+(1/m.kgYok));kg=Math.round(kgModel*0.5 + pKgMarket*100*0.5);} let ust=Math.round(mat.filter(x=>x[0]+x[1]>=3).reduce((s,x)=>s+x[2],0)*100);let u15=Math.round(mat.filter(x=>x[0]+x[1]>=2).reduce((s,x)=>s+x[2],0)*100);let _skorTop=[...mat].sort((a,b)=>b[2]-a[2]).slice(0,5).map(x=>({s:x[0]+"-"+x[1],p:Math.round(x[2]*1000)/10}));let _skorTopSum=_skorTop.reduce((a,b)=>a+b.p,0);let skor=[..._skorTop,{s:'Diğer',p:Math.max(0,Math.round((100-_skorTopSum)*10)/10)}];// v2b: H2H gol gecmisi - KG VAR / 2.5 UST oranlari + son 5 mactaki toplam gol (puan cinsinden)
 try{
   let h2hT=m.h2h||((typeof h2hMap!=='undefined')?h2hMap[m.ev+'|'+m.dep]:'')||'';
   let ht=String(h2hT);
@@ -1957,8 +1957,8 @@ html,body{overflow-anchor:none!important}
       Object.keys(MAP).forEach(function(anahtar){
         var a=katla(anahtar), puan=0;
         if(a===kk)puan=100;
-        else if(a.indexOf(kk)>-1||kk.indexOf(a)>-1)puan=80-Math.abs(a.length-kk.length);
-        else{var ortak=0;for(var i=0;i<Math.min(a.length,kk.length);i++){if(a[i]===kk[i])ortak++;else break;} if(ortak>=6)puan=50+ortak;}
+        else if((a.indexOf(kk)>-1||kk.indexOf(a)>-1)&&Math.min(a.length,kk.length)/Math.max(a.length,kk.length)>=0.85)puan=80-Math.abs(a.length-kk.length);
+        else{var ortak=0;for(var i=0;i<Math.min(a.length,kk.length);i++){if(a[i]===kk[i])ortak++;else break;} if(ortak>=8&&ortak>=Math.min(a.length,kk.length)-2)puan=50+ortak;}
         if(puan>enPuan){enPuan=puan;enIyi=anahtar;}
       });
       if(enIyi&&enPuan>=55)return MAP[enIyi];
@@ -2029,7 +2029,7 @@ html,body{overflow-anchor:none!important}
     function norm(x){return (x||'').toLowerCase().replace(/ı/g,'i').replace(/ş/g,'s').replace(/ğ/g,'g').replace(/ü/g,'u').replace(/ö/g,'o').replace(/ç/g,'c').replace(/ł/g,'l').normalize('NFKD').replace(/[\u0300-\u036f]/g,'').replace(/\b(fc|cf|sc|ac|as|ss|us|rc|cd|sk|fk|if|bk|afc|cfc)\b/g,'').replace(/[^a-z0-9]/g,'');}
     function esles(a,b){a=norm(a);b=norm(b);if(!a||!b)return false;if(a===b)return true;if(a.length>=5&&b.length>=5&&(a.indexOf(b)>-1||b.indexOf(a)>-1))return true;return false;}
     function bul(m){for(var i=0;i<LISTE.length;i++){var p=LISTE[i];if(esles(m.ev,p.ev)&&esles(m.dep,p.dep))return p;}return null;}
-    function degistir(m){var p=bul(m);if(!p)return m;var k={};for(var x in m)k[x]=m[x];k.o1=p.ms1;k.ox=p.msx;k.o2=p.ms2;if(p.ust)k.oust=p.ust;if(p.alt)k.oalt=p.alt;k._pinnacle=1;return k;}
+    function degistir(m){var p=bul(m);if(!p)return m;var k={};for(var x in m)k[x]=m[x];k.o1=p.ms1;k.ox=p.msx;k.o2=p.ms2;if(p.ust&&!k.oust)k.oust=p.ust;if(p.alt&&!k.oalt)k.oalt=p.alt;k._pinnacle=1;return k;}
     if(typeof fsaPiyasaHesap==='function'){var _a=fsaPiyasaHesap;window.fsaPiyasaHesap=function(m){var k=degistir(m);var r=_a(k);if(k._pinnacle)r.pinnacle=1;return r;};}
     if(typeof fsaPiyasaHesapGovde==='function'){var _b=fsaPiyasaHesapGovde;window.fsaPiyasaHesapGovde=function(m){return _b(degistir(m));};}
     function basla(veri){LISTE=veri||[];try{if(typeof render==='function')render();}catch(e){}try{fsaModUygulaKartlar();}catch(e){}}
