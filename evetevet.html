@@ -260,7 +260,7 @@ function evetModel(maclar,hid,aid,macTarih){
  const h2h=yb.filter(e=>(e.home.id===hid&&e.away.id===aid)||(e.home.id===aid&&e.away.id===hid));
  if(h2h.length>=2){const hr=wa(h2h,e=>A1(e)&&A2(e)?1:0);
   final=inv(logit(final)+(logit(hr)-logit(ligOran))*.04*(h2h.length/(h2h.length+3)))}
- final=inv(logit(ligOran)+.55*(logit(final)-logit(ligOran)));final=inv(-.78+.61*logit(final));const ortakTavan=p1*p2*1.15;final=Math.min(final,ortakTavan);final=Math.max(.01,Math.min(.25,final));
+ final=inv(logit(ligOran)+.55*(logit(final)-logit(ligOran)));final=inv(-.78+.61*logit(final));const ortakTavan=p1*p2*1.15;final=Math.min(final,ortakTavan);final=Math.max(.01,Math.min(.17,final));
  const lh=lh1+lh2,la=la1+la2;
  return{p1,p2,final,l1:lh1+la1,l2:lh2+la2,kg:(1-Math.exp(-lh))*(1-Math.exp(-la)),ligOran,formOran,H,A};
 }
@@ -362,7 +362,7 @@ async function evetTara(){
    a.gp++;a.gf+=e.away.score;a.ga+=e.home.score;a.an++;a.agf+=e.away.score;a.aga+=e.home.score;
    if(isFinite(e.home.h1)&&isFinite(e.away.h1)){const iy=e.home.h1+e.away.h1,ik=(e.home.score-e.home.h1)+(e.away.score-e.away.h1);h.yn++;h.iy+=iy;h.ik+=ik;a.yn++;a.iy+=iy;a.ik+=ik}});
   const sik=r=>Math.pow(Math.max(.2,r),.85);
-  maclar.filter(e=>!e.done).forEach(e=>{
+  maclar.filter(e=>!e.done&&new Date(e.date).getTime()<Date.now()+14*864e5).forEach(e=>{
    const M=evetModel(maclar,e.home.id,e.away.id,e.date);
    if(!M||M.H.n<4||M.A.n<4)return;
    const yuzde=Math.round(kgKalibre(M,e.home.name,e.away.name).final*100);
