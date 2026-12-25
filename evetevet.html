@@ -167,40 +167,79 @@ async function load(){
 const yariVar=e=>isFinite(e.home.h1)&&isFinite(e.away.h1);
 const iyGol=e=>e.home.h1+e.away.h1, ikGol=e=>(e.home.score-e.home.h1)+(e.away.score-e.away.h1);
 function form(id){const ms=events.filter(e=>e.done&&yariVar(e)&&(e.home.id===id||e.away.id===id)).sort((a,b)=>new Date(b.date)-new Date(a.date)).slice(0,10);
- const kg=ms.filter(e=>e.home.h1>0&&e.away.h1>0&&(e.home.score-e.home.h1)>0&&(e.away.score-e.away.h1)>0).length;return{n:ms.length,kg,rate:ms.length?kg/ms.length:null}}
+ const kg=ms.filter(e=>iyGol(e)>0&&ikGol(e)>0).length;return{n:ms.length,kg,rate:ms.length?kg/ms.length:null}}
 function split(id,venue){const ms=events.filter(e=>e.done&&e[venue].id===id);
  const gf=ms.reduce((s,e)=>s+e[venue].score,0),ga=ms.reduce((s,e)=>s+e[venue==='home'?'away':'home'].score,0);
  return{n:ms.length,gf:ms.length?gf/ms.length:null,ga:ms.length?ga/ms.length:null}}
 function blend(v,season,n){if(v===null||season===null)return season;const w=n/(n+5);return v*w+season*(1-w)}
 function lastList(id){return events.filter(e=>e.done&&(e.home.id===id||e.away.id===id)).sort((a,b)=>new Date(b.date)-new Date(a.date)).slice(0,5)
  .map(e=>{const varMi=yariVar(e),a1=varMi&&e.home.h1>0&&e.away.h1>0,a2=varMi&&(e.home.score-e.home.h1)>0&&(e.away.score-e.away.h1)>0;const yazi=varMi?(a1?'Evet':'Hayır')+'/'+(a2?'Evet':'Hayır'):'Veri yok';const cls=!varMi?'yok':a1&&a2?'var':!a1&&!a2?'yok':'orta';const iy=varMi?`İY ${e.home.h1}-${e.away.h1}`:'İY —';return `<div class="son5"><span class="ev">${esc(e.home.name)}</span><span class="orta"><span class="etiket">MS</span><br><span class="ms">${e.home.score}-${e.away.score}</span><br><span class="iy">${iy}</span></span><span class="dep">${esc(e.away.name)}</span><span class="kgbadge ${cls}">${yazi}</span></div>`}).join('')||'<div class="row"><span>Maç bulunamadı</span></div>'}
+
+function evetModel(maclar,hid,aid,macTarih){
+ const ref=macTarih?new Date(macTarih).getTime():Date.now();
+ const biten=maclar.filter(e=>e.done&&new Date(e.date).getTime()<ref);
+ const yb=biten.filter(e=>isFinite(e.home.h1)&&isFinite(e.away.h1));
+ if(biten.length<20||yb.length<20)return null;
+ const w=e=>Math.pow(.5,Math.max(0,(ref-new Date(e.date).getTime())/864e5)/75);
+ const wa=(ms,f)=>{const d=ms.reduce((t,e)=>t+w(e),0);return d?ms.reduce((t,e)=>t+w(e)*f(e),0)/d:null};
+ const h1=e=>e.home.h1,a1=e=>e.away.h1,h2=e=>e.home.score-e.home.h1,a2=e=>e.away.score-e.away.h1;
+ const baz={h1:wa(yb,h1)||.65,a1:wa(yb,a1)||.5,h2:wa(yb,h2)||.85,a2:wa(yb,a2)||.6};
+ const takim=(id,venue)=>{const ms=yb.filter(e=>e.home.id===id||e.away.id===id);
+  const vm=ms.filter(e=>e[venue].id===id),opp=venue==='home'?'away':'home';
+  const gf=(e,y)=>{const t=e.home.id===id?e.home:e.away;return y===1?t.h1:t.score-t.h1};
+  const ga=(e,y)=>{const t=e.home.id===id?e.away:e.home;return y===1?t.h1:t.score-t.h1};
+  const son=biten.filter(e=>e.home.id===id||e.away.id===id).sort((x,y)=>new Date(y.date)-new Date(x.date));
+  const f=ms.slice().sort((x,y)=>new Date(y.date)-new Date(x.date)).slice(0,12);
+  const ev=e=>e.home.h1>0&&e.away.h1>0&&(e.home.score-e.home.h1)>0&&(e.away.score-e.away.h1)>0;
+  return{n:ms.length,vn:vm.length,
+   gf1:blend(wa(vm,e=>gf(e,1)),wa(ms,e=>gf(e,1)),vm.length),ga1:blend(wa(vm,e=>ga(e,1)),wa(ms,e=>ga(e,1)),vm.length),
+   gf2:blend(wa(vm,e=>gf(e,2)),wa(ms,e=>gf(e,2)),vm.length),ga2:blend(wa(vm,e=>ga(e,2)),wa(ms,e=>ga(e,2)),vm.length),
+   att:blend(wa(vm,e=>e[venue].score),wa(ms,e=>e.home.id===id?e.home.score:e.away.score),vm.length),
+   def:blend(wa(vm,e=>e[opp].score),wa(ms,e=>e.home.id===id?e.away.score:e.home.score),vm.length),
+   form:{n:f.length,kg:f.filter(ev).length,rate:f.length?wa(f,e=>ev(e)?1:0):null},
+   dinlenme:son.length?(ref-new Date(son[0].date).getTime())/864e5:null}};
+ const H=takim(hid,'home'),A=takim(aid,'away');
+ if([H.gf1,H.ga1,H.gf2,H.ga2,A.gf1,A.ga1,A.gf2,A.ga2].some(x=>x===null))return null;
+ const sik=r=>Math.pow(Math.max(.2,Math.min(3,r)),.85);
+ const lam=(b,att,def)=>Math.min(2.2,Math.max(.05,b*sik(att/b)*sik(def/b)));
+ let lh1=lam(baz.h1,H.gf1,A.ga1),la1=lam(baz.a1,A.gf1,H.ga1);
+ let lh2=lam(baz.h2,H.gf2,A.ga2),la2=lam(baz.a2,A.gf2,H.ga2);
+ const yorgun=d=>d===null?1:d<2.5?.94:d<3.5?.97:d>16?.98:1;
+ lh1*=yorgun(H.dinlenme);lh2*=yorgun(H.dinlenme);la1*=yorgun(A.dinlenme);la2*=yorgun(A.dinlenme);
+ const kNB=f=>{const m=wa(yb,f),v=wa(yb,e=>(f(e)-m)*(f(e)-m));return v>m?Math.max(1.2,Math.min(12,m*m/(v-m))):99};
+ const pGol=(l,k)=>1-Math.pow(1+l/k,-k);
+ const p1=pGol(lh1,kNB(h1))*pGol(la1,kNB(a1));
+ const p2=pGol(lh2,kNB(h2))*pGol(la2,kNB(a2));
+ const A1=e=>e.home.h1>0&&e.away.h1>0,A2=e=>(e.home.score-e.home.h1)>0&&(e.away.score-e.away.h1)>0;
+ let phi=0;const r1=wa(yb,e=>A1(e)?1:0),r2=wa(yb,e=>A2(e)?1:0),rj=wa(yb,e=>A1(e)&&A2(e)?1:0);
+ const dd=Math.sqrt(r1*(1-r1)*r2*(1-r2));if(dd)phi=Math.max(-.2,Math.min(.35,(rj-r1*r2)/dd));
+ let final=p1*p2+phi*Math.sqrt(p1*(1-p1)*p2*(1-p2));
+ final=Math.max(Math.max(0,p1+p2-1),Math.min(Math.min(p1,p2),final));
+ const logit=p=>{p=Math.min(.97,Math.max(.03,p));return Math.log(p/(1-p))};
+ const inv=z=>1/(1+Math.exp(-z));
+ const ligOran=rj;
+ const bazP1=pGol(baz.h1,kNB(h1))*pGol(baz.a1,kNB(a1)),bazP2=pGol(baz.h2,kNB(h2))*pGol(baz.a2,kNB(a2));
+ let bazFinal=bazP1*bazP2+phi*Math.sqrt(bazP1*(1-bazP1)*bazP2*(1-bazP2));
+ final=inv(logit(final)+(logit(ligOran)-logit(bazFinal))*(yb.length/(yb.length+90)));
+ const formOran=(H.form.rate!==null&&A.form.rate!==null)?(H.form.rate+A.form.rate)/2:null;
+ if(formOran!==null)final=inv(logit(final)+(logit(formOran)-logit(ligOran))*.25);
+ const h2h=yb.filter(e=>(e.home.id===hid&&e.away.id===aid)||(e.home.id===aid&&e.away.id===hid));
+ if(h2h.length>=2){const hr=wa(h2h,e=>A1(e)&&A2(e)?1:0);
+  final=inv(logit(final)+(logit(hr)-logit(ligOran))*.1*(h2h.length/(h2h.length+3)))}
+ final=Math.max(.005,Math.min(.6,final));
+ const lh=lh1+lh2,la=la1+la2;
+ return{p1,p2,final,l1:lh1+la1,l2:lh2+la2,kg:(1-Math.exp(-lh))*(1-Math.exp(-la)),ligOran,formOran,H,A};
+}
 function calc(){
  const v=seciliMac;if(!v)return;const[hid,aid]=v.split('|');const h=teams.get(hid),a=teams.get(aid);if(!h||!a)return;
- const avg=(t,k)=>t.gp?t[k]/t.gp:null,hs=split(h.id,'home'),as=split(a.id,'away');
- const hAtt=blend(hs.gf,avg(h,'gf'),hs.n),hDef=blend(hs.ga,avg(h,'ga'),hs.n);
- const aAtt=blend(as.gf,avg(a,'gf'),as.n),aDef=blend(as.ga,avg(a,'ga'),as.n);
- if([hAtt,hDef,aAtt,aDef].some(x=>x===null)){$('result').innerHTML='<p class="muted">Bu maç için yeterli gol verisi bulunamadı.</p>';return}
- const biten=events.filter(e=>e.done);
- const ligEv=biten.length?biten.reduce((t,e)=>t+e.home.score,0)/biten.length:1.4;
- const ligDep=biten.length?biten.reduce((t,e)=>t+e.away.score,0)/biten.length:1.1;
- const sik=r=>Math.pow(Math.max(.2,r),.85);
- const lh=Math.min(2.3,Math.max(.15,ligEv*sik(hAtt/ligEv)*sik(aDef/ligEv)));
- const la=Math.min(2.3,Math.max(.15,ligDep*sik(aAtt/ligDep)*sik(hDef/ligDep)));
- const ph=1-Math.exp(-lh),pa=1-Math.exp(-la),kgOlur=Math.round(ph*pa*100);
- const done=events.filter(e=>e.done),ydone=done.filter(yariVar);
- const ligIy=ydone.length?ydone.reduce((t,e)=>t+iyGol(e),0)/ydone.length:1.15;
- const ligIk=ydone.length?ydone.reduce((t,e)=>t+ikGol(e),0)/ydone.length:1.45;
- const takimYari=id=>{const ms=ydone.filter(e=>e.home.id===id||e.away.id===id);
-  return{n:ms.length,iy:ms.length?ms.reduce((t,e)=>t+iyGol(e),0)/ms.length:null,ik:ms.length?ms.reduce((t,e)=>t+ikGol(e),0)/ms.length:null}};
- const hy=takimYari(h.id),ay=takimYari(a.id);
- const oran=(v,lig,n)=>v===null?1:Math.pow(Math.max(.45,Math.min(1.8,blend(v,lig,n)/lig)),.6);
- const toplam=lh+la,payIy=ligIy/(ligIy+ligIk);
- const l1=Math.min(2.6,Math.max(.12,toplam*payIy*Math.sqrt(oran(hy.iy,ligIy,hy.n)*oran(ay.iy,ligIy,ay.n))));
- const l2=Math.min(2.9,Math.max(.15,toplam*(1-payIy)*Math.sqrt(oran(hy.ik,ligIk,hy.n)*oran(ay.ik,ligIk,ay.n))));
- const lh1=l1*lh/toplam,la1=l1*la/toplam,lh2=l2*lh/toplam,la2=l2*la/toplam;const p1=(1-Math.exp(-lh1))*(1-Math.exp(-la1)),p2=(1-Math.exp(-lh2))*(1-Math.exp(-la2));
- const fh=form(h.id),fa=form(a.id);let final=p1*p2,formTxt='Veri yok';
- if(fh.rate!==null&&fa.rate!==null){const fr=(fh.rate+fa.rate)/2;formTxt=`%${Math.round(fr*100)} (${fh.kg}/${fh.n} · ${fa.kg}/${fa.n})`}
- const leagueKg=ydone.length?Math.round(ydone.filter(e=>e.home.h1>0&&e.away.h1>0&&(e.home.score-e.home.h1)>0&&(e.away.score-e.away.h1)>0).length/ydone.length*100):null;
+ const mac=events.find(e=>!e.done&&e.home.id===hid&&e.away.id===aid);
+ const M=evetModel(events,hid,aid,mac?mac.date:null);
+ if(!M){$('result').innerHTML='<p class="muted">Bu maç için yeterli gol verisi bulunamadı.</p>';return}
+ const{p1,p2,final,l1,l2}=M,kgOlur=Math.round(M.kg*100);
+ const hAtt=M.H.att,hDef=M.H.def,aAtt=M.A.att,aDef=M.A.def,hs={n:M.H.vn},as={n:M.A.vn};
+ const fh=M.H.form,fa=M.A.form;let formTxt='Veri yok';
+ if(M.formOran!==null)formTxt=`%${Math.round(M.formOran*100)} (${fh.kg}/${fh.n} · ${fa.kg}/${fa.n})`;
+ const leagueKg=Math.round(M.ligOran*100);
  const yes=Math.round(final*100),no=100-yes;
  const metal=yes>=16?['#ffd54a','#b8860b88','radial-gradient(ellipse at 50% -10%,#fff3b0cc 0,transparent 55%),radial-gradient(ellipse at 0 100%,#ffcf4d88 0,transparent 50%),linear-gradient(160deg,#a87e1a,#4a3608 45%,#8a6414)']
  :yes>=11?['#e8edf7','#9aa7c288','radial-gradient(ellipse at 50% -10%,#ffffffcc 0,transparent 55%),radial-gradient(ellipse at 0 100%,#d7e0f288 0,transparent 50%),linear-gradient(160deg,#8494b4,#2c3650 45%,#67779a)']
@@ -268,16 +307,9 @@ async function evetTara(){
    if(isFinite(e.home.h1)&&isFinite(e.away.h1)){const iy=e.home.h1+e.away.h1,ik=(e.home.score-e.home.h1)+(e.away.score-e.away.h1);h.yn++;h.iy+=iy;h.ik+=ik;a.yn++;a.iy+=iy;a.ik+=ik}});
   const sik=r=>Math.pow(Math.max(.2,r),.85);
   maclar.filter(e=>!e.done).forEach(e=>{
-   const h=takim[e.home.id],a=takim[e.away.id];if(!h||!a||h.gp<4||a.gp<4)return;
-   const hAtt=blend(h.hn?h.hgf/h.hn:null,h.gf/h.gp,h.hn),hDef=blend(h.hn?h.hga/h.hn:null,h.ga/h.gp,h.hn);
-   const aAtt=blend(a.an?a.agf/a.an:null,a.gf/a.gp,a.an),aDef=blend(a.an?a.aga/a.an:null,a.ga/a.gp,a.an);
-   const lh=Math.min(2.3,Math.max(.15,ligEv*sik(hAtt/ligEv)*sik(aDef/ligEv)));
-   const la=Math.min(2.3,Math.max(.15,ligDep*sik(aAtt/ligDep)*sik(hDef/ligDep)));
-   const oran=(t,k,lig)=>t.yn?Math.pow(Math.max(.45,Math.min(1.8,blend(t[k]/t.yn,lig,t.yn)/lig)),.6):1;
-   const toplam=lh+la,payIy=ligIy/(ligIy+ligIk);
-   const l1=Math.min(2.6,Math.max(.12,toplam*payIy*Math.sqrt(oran(h,'iy',ligIy)*oran(a,'iy',ligIy))));
-   const l2=Math.min(2.9,Math.max(.15,toplam*(1-payIy)*Math.sqrt(oran(h,'ik',ligIk)*oran(a,'ik',ligIk))));
-   const yuzde=Math.round((1-Math.exp(-l1*lh/toplam))*(1-Math.exp(-l1*la/toplam))*(1-Math.exp(-l2*lh/toplam))*(1-Math.exp(-l2*la/toplam))*100);
+   const M=evetModel(maclar,e.home.id,e.away.id,e.date);
+   if(!M||M.H.n<4||M.A.n<4)return;
+   const yuzde=Math.round(M.final*100);
    if(yuzde>=11)sonuc.push({slug:lig.slug,lig:lig.name,date:e.date,v:e.home.id+'|'+e.away.id,ev:e.home.name,dep:e.away.name,yuzde})})});
  sonuc.sort((x,y)=>y.yuzde-x.yuzde||new Date(x.date)-new Date(y.date));
  evetCache=sonuc.slice(0,60);return evetCache}
