@@ -4470,7 +4470,7 @@ window.addEventListener('error',function(e){window.__fdTeshis.hata=String(e.mess
       try{(JSON.parse(localStorage.getItem(k)).maclar||[]).forEach(function(m){if(m.lig)ligSet[m.lig]=1;});}catch(e){}
     });
     var gunler=Object.keys(gunSet).map(function(t){return new Date(t+'T12:00:00');});
-    var ligler2=Object.keys(ligSet).length?Object.keys(ligSet):LIGLER.slice(0,9);
+    var ligler2=LIGLER.slice(0,40);
     var sonuclar=[],isler2=[];
     gunler.forEach(function(gun){ligler2.forEach(function(lig){isler2.push(function(){
       return getir('https://site.api.espn.com/apis/site/v2/sports/soccer/'+lig+'/scoreboard?dates='+kod(gun)).then(function(v){
@@ -4512,10 +4512,8 @@ window.addEventListener('error',function(e){window.__fdTeshis.hata=String(e.mess
         });
         var bitti=maclar.every(function(x){return x.tuttu!==null;});
         var tuttu=bitti&&maclar.every(function(x){return x.tuttu;});
-        if(bitti){
-          if(tuttu)kuponTutan++;else kuponYatan++;
-          maclar.forEach(function(x){if(x.tuttu)macTutan++;else macYatan++;});
-        }
+        if(bitti){if(tuttu)kuponTutan++;else kuponYatan++;}
+        maclar.forEach(function(x){if(x.tuttu===true)macTutan++;else if(x.tuttu===false)macYatan++;});
         kuponlar.push({tarih:k.replace('fsaMedKupon_',''),maclar:maclar,
           toplamOran:kupon.toplamOran||maclar.reduce(function(t,x){return t*x.oran;},1),
           tuttu:bitti?tuttu:null});
@@ -4572,28 +4570,7 @@ window.addEventListener('error',function(e){window.__fdTeshis.hata=String(e.mess
  setTimeout(uret,4000); setInterval(uret,5000);
 })();
 </script>
-<script>
-/* V167: defter kupon kayitlarindan */
-(function(){
- function cizDefter(){
-  var sayfa=document.getElementById('fsaSayfa_defter'); if(!sayfa)return;
-  var kutu=sayfa.querySelector('.fsaEkKutu')||sayfa.querySelector('.fsaIcerikKutu'); if(!kutu)return;
-  
-  var anahtarlar=Object.keys(localStorage).filter(function(k){return k.indexOf('fsaMedKupon_')===0;}).sort().reverse();
-  var kuponlar=[];
-  anahtarlar.forEach(function(k){try{var v=JSON.parse(localStorage.getItem(k));if(v&&v.maclar&&v.maclar.length&&v.maclar[0].ev)kuponlar.push({gun:k.replace('fsaMedKupon_',''),kupon:v});}catch(e){}});
-  if(!kuponlar.length)return;
-  var html='<b>📓 Medyum Defteri</b><br>✅ Bilinen maç: <b>0</b> • ❌ Bilemeyen maç: <b>0</b><br>🎟️ Tutan kupon: <b>0</b> • 💔 Yatan kupon: <b>0</b><br><span style="font-size:11px;color:#94A3B8">Maçlar bitince sonuçlar buraya işlenecek</span>';
-  kuponlar.slice(0,5).forEach(function(x){
-   html+='<div style="margin-top:12px;text-align:left"><b>'+x.gun+'</b> • Toplam ~'+x.kupon.toplamOran.toFixed(2)+' • ⏳ bekliyor<br>';
-   x.kupon.maclar.forEach(function(m){html+='<span style="font-size:13px">⏳ '+m.ev+' - '+m.dep+'<br>'+m.tip+' ~'+(+m.oran).toFixed(2)+'</span><br>';});
-   html+='</div>';
-  });
-  kutu.innerHTML=html;
- }
- setTimeout(cizDefter,1000); setInterval(cizDefter,500);
-})();
-</script>
+<script>/* V169: defter gercek sonuc isaretleri */(function(){function ciz(){var sayfa=document.getElementById('fsaSayfa_defter');if(!sayfa)return;var kutu=sayfa.querySelector('.fsaEkKutu')||sayfa.querySelector('.fsaIcerikKutu');if(!kutu||!window.__defterRobot)return;window.__defterRobot.then(function(d){if(!d||!d.kuponlar||!d.kuponlar.length)return;var html='<b>📓 Medyum Defteri</b><br>✅ Bilinen maç: <b>'+d.macTutan+'</b> • ❌ Bilemeyen maç: <b>'+d.macYatan+'</b><br>🎟️ Tutan kupon: <b>'+d.kuponTutan+'</b> • 💔 Yatan kupon: <b>'+d.kuponYatan+'</b><br><span style="font-size:11px;color:#94A3B8">Maçlar bitince sonuçlar buraya işlenecek</span>';d.kuponlar.slice(0,5).forEach(function(x){var durum=x.tuttu===true?'✅ tuttu':(x.tuttu===false?'❌ yattı':'⏳ bekliyor');html+='<div style="margin-top:12px;text-align:left"><b>'+x.tarih+'</b> • Toplam ~'+(+x.toplamOran).toFixed(2)+' • '+durum+'<br>';x.maclar.forEach(function(m){var is=m.tuttu===true?'✅':(m.tuttu===false?'❌':'⏳');var skor=(m.evGol!==null&&m.evGol!==undefined)?(' ('+m.evGol+'-'+m.depGol+')'):'';html+='<span style="font-size:13px">'+is+' '+m.ev+' - '+m.dep+skor+'<br>'+m.tip+' ~'+(+m.oran).toFixed(2)+'</span><br>';});html+='</div>';});if(kutu.innerHTML!==html)kutu.innerHTML=html;}).catch(function(){});}setTimeout(ciz,1200);setInterval(ciz,3000);})();</script>
 <script>
 /* V168: kupon/defter bulut senkron */
 (function(){
