@@ -241,16 +241,16 @@ function calc(){
  if(M.formOran!==null)formTxt=`%${Math.round(M.formOran*100)} (${fh.kg}/${fh.n} · ${fa.kg}/${fa.n})`;
  const leagueKg=Math.round(M.ligOran*100);
  const yes=Math.round(final*100),no=100-yes;
- const metal=yes>=16?['#ffd54a','#b8860b88','radial-gradient(ellipse at 50% -10%,#fff3b0cc 0,transparent 55%),radial-gradient(ellipse at 0 100%,#ffcf4d88 0,transparent 50%),linear-gradient(160deg,#a87e1a,#4a3608 45%,#8a6414)']
- :yes>=11?['#e8edf7','#9aa7c288','radial-gradient(ellipse at 50% -10%,#ffffffcc 0,transparent 55%),radial-gradient(ellipse at 0 100%,#d7e0f288 0,transparent 50%),linear-gradient(160deg,#8494b4,#2c3650 45%,#67779a)']
- :yes>=7?['#f0aa6e','#b8733388','radial-gradient(ellipse at 50% -10%,#ffe0b8cc 0,transparent 55%),radial-gradient(ellipse at 0 100%,#e89a5588 0,transparent 50%),linear-gradient(160deg,#a86828,#452a0c 45%,#8a551c)']
+ const metal=yes>=12?['#ffd54a','#b8860b88','radial-gradient(ellipse at 50% -10%,#fff3b0cc 0,transparent 55%),radial-gradient(ellipse at 0 100%,#ffcf4d88 0,transparent 50%),linear-gradient(160deg,#a87e1a,#4a3608 45%,#8a6414)']
+ :yes>=8?['#e8edf7','#9aa7c288','radial-gradient(ellipse at 50% -10%,#ffffffcc 0,transparent 55%),radial-gradient(ellipse at 0 100%,#d7e0f288 0,transparent 50%),linear-gradient(160deg,#8494b4,#2c3650 45%,#67779a)']
+ :yes>=5?['#f0aa6e','#b8733388','radial-gradient(ellipse at 50% -10%,#ffe0b8cc 0,transparent 55%),radial-gradient(ellipse at 0 100%,#e89a5588 0,transparent 50%),linear-gradient(160deg,#a86828,#452a0c 45%,#8a551c)']
  :['#ff5c8a','#c40e4588','radial-gradient(ellipse at 50% -10%,#ff8fb0aa 0,transparent 55%),radial-gradient(ellipse at 0 100%,#e8265f77 0,transparent 50%),linear-gradient(160deg,#8f1442,#33081c 45%,#701036)'];
  $('result').style.setProperty('--metal',metal[0]);$('result').style.setProperty('--metal2',metal[1]);$('result').style.setProperty('--kartbg',metal[2]);
  $('result').innerHTML=`
- <div class="metalrozet">${yes>=16?'🥇 ALTIN KART':yes>=11?'🥈 GÜMÜŞ KART':yes>=7?'🥉 BRONZ KART':'🔩 DEMİR KART'}</div>
+ <div class="metalrozet">${yes>=12?'🥇 ALTIN KART':yes>=8?'🥈 GÜMÜŞ KART':yes>=5?'🥉 BRONZ KART':'🔩 DEMİR KART'}</div>
  <div class="vs"><div class="team">${h.logo?`<img src="${esc(h.logo)}">`:''}${esc(h.name)}</div><img class="vslogo" src="${LOGO_VS}"><div class="team">${a.logo?`<img src="${esc(a.logo)}">`:''}${esc(a.name)}</div></div>
- <div class="big"><div class="halka" style="background:conic-gradient(${yes>=11?'#31d69a':yes>=7?'#f3bd58':'#ff2e63'} ${yes*3.6}deg,#252d47 0deg)"><div class="pct" style="color:${yes>=11?'#31d69a':yes>=7?'#f3bd58':'#ff2e63'}">%${yes}</div></div>
- <img class="kararlogo" src="${yes>=16?LOGO_GUCLU:yes>=11?LOGO_OLUR:yes>=7?LOGO_SINIRDA:LOGO_ZOR}">
+ <div class="big"><div class="halka" style="background:conic-gradient(${yes>=8?'#31d69a':yes>=5?'#f3bd58':'#ff2e63'} ${yes*3.6}deg,#252d47 0deg)"><div class="pct" style="color:${yes>=8?'#31d69a':yes>=5?'#f3bd58':'#ff2e63'}">%${yes}</div></div>
+ <img class="kararlogo" src="${yes>=12?LOGO_GUCLU:yes>=8?LOGO_OLUR:yes>=5?LOGO_SINIRDA:LOGO_ZOR}">
  <div class="bar"><i style="width:${yes}%"></i><img class="top" src="${LOGO_TOP}" style="left:${yes}%"></div><div class="legend"><span class="taraf"><img src="${ROZET_EVET2}"><b>%${yes}</b></span><span class="taraf sag"><b>%${no}</b><img src="${ROZET_HAYIR}"></span></div></div>
  <div class="kutular">
   <div class="kutu"><span>İlk yarı iki takım da atar</span><b>%${Math.round(p1*100)}</b></div>
@@ -310,7 +310,7 @@ async function evetTara(){
    const M=evetModel(maclar,e.home.id,e.away.id,e.date);
    if(!M||M.H.n<4||M.A.n<4)return;
    const yuzde=Math.round(M.final*100);
-   if(yuzde>=11)sonuc.push({slug:lig.slug,lig:lig.name,date:e.date,v:e.home.id+'|'+e.away.id,ev:e.home.name,dep:e.away.name,yuzde})})});
+   if(yuzde>=8)sonuc.push({slug:lig.slug,lig:lig.name,date:e.date,v:e.home.id+'|'+e.away.id,ev:e.home.name,dep:e.away.name,yuzde})})});
  sonuc.sort((x,y)=>y.yuzde-x.yuzde||new Date(x.date)-new Date(y.date));
  evetCache=sonuc.slice(0,60);return evetCache}
 $('evetBtn').onclick=async()=>{const p=$('evetPanel');p.classList.toggle('open');if(!p.classList.contains('open'))return;
