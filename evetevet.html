@@ -151,7 +151,7 @@ async function load(){
   const _g=new Set();const sb={events:cevaplar.flatMap(c=>c.events||[]).filter(e=>!_g.has(e.id)&&_g.add(e.id))};
   teams.clear();
   events=(sb.events||[]).map(e=>{const c=e.competitions?.[0],h=c?.competitors?.find(x=>x.homeAway==='home'),a=c?.competitors?.find(x=>x.homeAway==='away');
-   return{date:e.date,done:!!e.status?.type?.completed,
+   return{id:e.id,date:e.date,done:!!e.status?.type?.completed,
     home:{id:String(h?.team?.id||''),name:h?.team?.shortDisplayName||h?.team?.displayName||'',logo:h?.team?.logo||'',score:Number(h?.score||0),h1:devreGol(c,h?.team?.id,h?.score)},
     away:{id:String(a?.team?.id||''),name:a?.team?.shortDisplayName||a?.team?.displayName||'',logo:a?.team?.logo||'',score:Number(a?.score||0),h1:devreGol(c,a?.team?.id,a?.score)}}}).filter(e=>e.home.id&&e.away.id);
   events.forEach(e=>[e.home,e.away].forEach(t=>{if(!teams.has(t.id))teams.set(t.id,{...t,gp:0,gf:0,ga:0})}));
@@ -239,12 +239,30 @@ function evetModel(maclar,hid,aid,macTarih){
  const lh=lh1+lh2,la=la1+la2;
  return{p1,p2,final,l1:lh1+la1,l2:lh2+la2,kg:(1-Math.exp(-lh))*(1-Math.exp(-la)),ligOran,formOran,H,A};
 }
-function calc(){
+
+async function eksikPuan(mac,hid,aid){
+ if(!mac||!mac.id)return 0;
+ try{
+  const d=await get(`https://site.web.api.espn.com/apis/site/v2/sports/soccer/${slug}/summary?event=${mac.id}`);
+  const posPuan=p=>{p=(p||'').toLowerCase();if(/forward|striker|wing|f$/.test(p))return 1;if(/midfield|m$/.test(p))return .5;if(/goalkeeper|gk/.test(p))return .3;if(/defen|back|d$/.test(p))return .25;return .4};
+  let toplam=0;
+  (d.injuries||[]).forEach(t=>{
+   const tid=String(t.team?.id||t.id||'');if(tid!==String(hid)&&tid!==String(aid))return;
+   let puan=0;
+   (t.injuries||[]).forEach(x=>{
+    const st=(x.status||x.details?.type||x.type||'').toLowerCase();
+    if(st&&!/out|doubtful|questionable|suspended|injur/.test(st))return;
+    const agirlik=/doubtful|questionable/.test(st)?.5:1;
+    puan+=posPuan(x.athlete?.position?.abbreviation||x.athlete?.position?.name||x.position?.abbreviation)*agirlik});
+   toplam+=Math.min(2,puan)});
+  return toplam;
+ }catch(e){return 0}}
+async function calc(){
  const v=seciliMac;if(!v)return;const[hid,aid]=v.split('|');const h=teams.get(hid),a=teams.get(aid);if(!h||!a)return;
  const mac=events.find(e=>!e.done&&e.home.id===hid&&e.away.id===aid);
  const M=evetModel(events,hid,aid,mac?mac.date:null);
  if(!M){$('result').innerHTML='<p class="muted">Bu maç için yeterli gol verisi bulunamadı.</p>';return}
- const KGK=kgKalibre(M,h.name,a.name);const{p1,p2,final}=KGK;const{l1,l2}=M,kgOlur=Math.round(M.kg*100);
+ const KGK=kgKalibre(M,h.name,a.name);let{p1,p2,final}=KGK;const eksik=await eksikPuan(mac,hid,aid);if(eksik>0){const f=Math.exp(-.10*eksik);final*=f;p1*=Math.sqrt(f);p2*=Math.sqrt(f)}const{l1,l2}=M,kgOlur=Math.round(M.kg*100);
  const hAtt=M.H.att,hDef=M.H.def,aAtt=M.A.att,aDef=M.A.def,hs={n:M.H.vn},as={n:M.A.vn};
  const fh=M.H.form,fa=M.A.form;let formTxt='Veri yok';
  if(M.formOran!==null)formTxt=`%${Math.round(M.formOran*100)} (${fh.kg}/${fh.n} · ${fa.kg}/${fa.n})`;
