@@ -177,19 +177,22 @@ function son5Satir(e){const varMi=yariVar(e),a1=varMi&&e.home.h1>0&&e.away.h1>0,
 function h2hList(hid,aid){const ms=events.filter(e=>e.done&&((e.home.id===hid&&e.away.id===aid)||(e.home.id===aid&&e.away.id===hid))).sort((a,b)=>new Date(b.date)-new Date(a.date)).slice(0,5);return ms.map(son5Satir).join('')||'<div class="row"><span>Aralarında maç bulunamadı</span></div>'}
 window.son5Tab=b=>{document.querySelectorAll('.son5tabs button').forEach(x=>x.classList.toggle('aktif',x===b));['ev','ara','dep'].forEach(k=>{const p=$('p-'+k);if(p)p.style.display=k===b.dataset.p?'block':'none'})};
 async function h2hDoldur(hid,aid){
- const mevcut=events.filter(e=>e.done&&((e.home.id===hid&&e.away.id===aid)||(e.home.id===aid&&e.away.id===hid)));
- if(mevcut.length>=5)return;
+ const bulunan=events.filter(e=>e.done&&((e.home.id===hid&&e.away.id===aid)||(e.home.id===aid&&e.away.id===hid)));
+ if(bulunan.length>=5)return;
  try{
-  const yil=new Date().getFullYear();const bulunan=[...mevcut];
-  for(const y of [yil,yil-1,yil-2,yil-3]){
-   const d=await get(`https://site.web.api.espn.com/apis/site/v2/sports/soccer/${slug}/teams/${hid}/schedule?season=${y}`).catch(()=>null);
-   (d?.events||[]).forEach(e=>{const c=e.competitions?.[0],h=c?.competitors?.find(x=>x.homeAway==='home'),a=c?.competitors?.find(x=>x.homeAway==='away');
+  for(let bas=-5;bas>=-35&&bulunan.length<5;bas-=6){
+   const istekler=[];
+   for(let i=bas;i>bas-6;i--){const a=new Date();a.setDate(1);a.setMonth(a.getMonth()+i);
+    const ay=a.getFullYear()+String(a.getMonth()+1).padStart(2,'0');
+    istekler.push(get(`https://site.web.api.espn.com/apis/site/v2/sports/soccer/${slug}/scoreboard?dates=${ay}&limit=500`).catch(()=>({events:[]})))}
+   const cevaplar=await Promise.all(istekler);
+   cevaplar.forEach(d=>(d.events||[]).forEach(e=>{const c=e.competitions?.[0],h=c?.competitors?.find(x=>x.homeAway==='home'),a=c?.competitors?.find(x=>x.homeAway==='away');
     if(!h?.team?.id||!a?.team?.id||!e.status?.type?.completed)return;
     if(!((String(h.team.id)===hid&&String(a.team.id)===aid)||(String(h.team.id)===aid&&String(a.team.id)===hid)))return;
     if(bulunan.some(x=>x.date===e.date))return;
-    bulunan.push({date:e.date,done:true,home:{id:String(h.team.id),name:h.team.shortDisplayName||h.team.displayName,score:Number(h.score||0),h1:devreGol(c,h.team.id,h.score)},away:{id:String(a.team.id),name:a.team.shortDisplayName||a.team.displayName,score:Number(a.score||0),h1:devreGol(c,a.team.id,a.score)}})});
-   if(bulunan.length>=5)break}
-  const p=$('p-ara');if(p&&bulunan.length) p.innerHTML=bulunan.sort((a,b)=>new Date(b.date)-new Date(a.date)).slice(0,5).map(son5Satir).join('');
+    bulunan.push({date:e.date,done:true,home:{id:String(h.team.id),name:h.team.shortDisplayName||h.team.displayName,score:Number(h.score||0),h1:devreGol(c,h.team.id,h.score)},away:{id:String(a.team.id),name:a.team.shortDisplayName||a.team.displayName,score:Number(a.score||0),h1:devreGol(c,a.team.id,a.score)}})}));
+   const p=$('p-ara');if(p&&bulunan.length)p.innerHTML=bulunan.sort((a,b)=>new Date(b.date)-new Date(a.date)).slice(0,5).map(son5Satir).join('');
+  }
  }catch(e){}}
 function lastList(id){return events.filter(e=>e.done&&(e.home.id===id||e.away.id===id)).sort((a,b)=>new Date(b.date)-new Date(a.date)).slice(0,5)
  .map(e=>{const varMi=yariVar(e),a1=varMi&&e.home.h1>0&&e.away.h1>0,a2=varMi&&(e.home.score-e.home.h1)>0&&(e.away.score-e.away.h1)>0;const yazi=varMi?(a1?'Evet':'Hayır')+'/'+(a2?'Evet':'Hayır'):'Veri yok';const cls=!varMi?'yok':a1&&a2?'var':!a1&&!a2?'yok':'orta';const iy=varMi?`İY ${e.home.h1}-${e.away.h1}`:'İY —';return `<div class="son5"><span class="ev">${esc(e.home.name)}</span><span class="orta"><span class="etiket">MS</span><br><span class="ms">${e.home.score}-${e.away.score}</span><br><span class="iy">${iy}</span></span><span class="dep">${esc(e.away.name)}</span><span class="kgbadge ${cls}">${yazi}</span></div>`}).join('')||'<div class="row"><span>Maç bulunamadı</span></div>'}
