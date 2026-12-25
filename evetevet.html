@@ -235,7 +235,7 @@ function evetModel(maclar,hid,aid,macTarih){
  const h2h=yb.filter(e=>(e.home.id===hid&&e.away.id===aid)||(e.home.id===aid&&e.away.id===hid));
  if(h2h.length>=2){const hr=wa(h2h,e=>A1(e)&&A2(e)?1:0);
   final=inv(logit(final)+(logit(hr)-logit(ligOran))*.04*(h2h.length/(h2h.length+3)))}
- final=inv(logit(ligOran)+.55*(logit(final)-logit(ligOran)));final=Math.max(.008,Math.min(.28,final));
+ final=inv(logit(ligOran)+.55*(logit(final)-logit(ligOran)));final=inv(-.78+.61*logit(final));final=Math.max(.01,Math.min(.25,final));
  const lh=lh1+lh2,la=la1+la2;
  return{p1,p2,final,l1:lh1+la1,l2:lh2+la2,kg:(1-Math.exp(-lh))*(1-Math.exp(-la)),ligOran,formOran,H,A};
 }
