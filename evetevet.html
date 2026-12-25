@@ -175,6 +175,15 @@ function blend(v,season,n){if(v===null||season===null)return season;const w=n/(n
 function lastList(id){return events.filter(e=>e.done&&(e.home.id===id||e.away.id===id)).sort((a,b)=>new Date(b.date)-new Date(a.date)).slice(0,5)
  .map(e=>{const varMi=yariVar(e),a1=varMi&&e.home.h1>0&&e.away.h1>0,a2=varMi&&(e.home.score-e.home.h1)>0&&(e.away.score-e.away.h1)>0;const yazi=varMi?(a1?'Evet':'Hayır')+'/'+(a2?'Evet':'Hayır'):'Veri yok';const cls=!varMi?'yok':a1&&a2?'var':!a1&&!a2?'yok':'orta';const iy=varMi?`İY ${e.home.h1}-${e.away.h1}`:'İY —';return `<div class="son5"><span class="ev">${esc(e.home.name)}</span><span class="orta"><span class="etiket">MS</span><br><span class="ms">${e.home.score}-${e.away.score}</span><br><span class="iy">${iy}</span></span><span class="dep">${esc(e.away.name)}</span><span class="kgbadge ${cls}">${yazi}</span></div>`}).join('')||'<div class="row"><span>Maç bulunamadı</span></div>'}
 
+let KGORAN=[];fetch('kg.json',{cache:'no-store'}).then(r=>r.ok?r.json():[]).then(d=>{KGORAN=Array.isArray(d)?d:[]}).catch(()=>{});
+const kgNorm=x=>(x||'').toLowerCase().replace(/ı/g,'i').replace(/ş/g,'s').replace(/ğ/g,'g').replace(/ü/g,'u').replace(/ö/g,'o').replace(/ç/g,'c').normalize('NFKD').replace(/[\u0300-\u036f]/g,'').replace(/\b(fc|cf|sc|ac|as|ss|us|rc|cd|sk|fk|if|bk|afc|cfc|sv|vfl|vfb|tsg|rb)\b/g,'').replace(/[^a-z0-9]/g,'');
+const kgEs=a=>b=>{a=kgNorm(a);b=kgNorm(b);return a&&b&&(a===b||(a.length>=5&&b.length>=5&&(a.indexOf(b)>-1||b.indexOf(a)>-1)))};
+function kgBul(ev,dep){return KGORAN.find(m=>m.iy&&m.iki&&kgEs(ev)(m.ev)&&kgEs(dep)(m.dep))||null}
+function kgKalibre(M,ev,dep){const k=kgBul(ev,dep);if(!k)return{p1:M.p1,p2:M.p2,final:M.final,piyasa:null};
+ const lg=p=>{p=Math.min(.97,Math.max(.03,p));return Math.log(p/(1-p))},iv=z=>1/(1+Math.exp(-z));
+ const p1=iv((lg(M.p1)+lg(k.iy.yuzde/100))/2),p2=iv((lg(M.p2)+lg(k.iki.yuzde/100))/2);
+ const mf=(k.evetevet||k.iy.yuzde*k.iki.yuzde/100)/100;
+ return{p1,p2,final:iv((lg(M.final)+lg(mf))/2),piyasa:k}}
 function evetModel(maclar,hid,aid,macTarih){
  const ref=macTarih?new Date(macTarih).getTime():Date.now();
  const biten=maclar.filter(e=>e.done&&new Date(e.date).getTime()<ref);
@@ -235,7 +244,7 @@ function calc(){
  const mac=events.find(e=>!e.done&&e.home.id===hid&&e.away.id===aid);
  const M=evetModel(events,hid,aid,mac?mac.date:null);
  if(!M){$('result').innerHTML='<p class="muted">Bu maç için yeterli gol verisi bulunamadı.</p>';return}
- const{p1,p2,final,l1,l2}=M,kgOlur=Math.round(M.kg*100);
+ const KGK=kgKalibre(M,h.name,a.name);const{p1,p2,final}=KGK;const{l1,l2}=M,kgOlur=Math.round(M.kg*100);
  const hAtt=M.H.att,hDef=M.H.def,aAtt=M.A.att,aDef=M.A.def,hs={n:M.H.vn},as={n:M.A.vn};
  const fh=M.H.form,fa=M.A.form;let formTxt='Veri yok';
  if(M.formOran!==null)formTxt=`%${Math.round(M.formOran*100)} (${fh.kg}/${fh.n} · ${fa.kg}/${fa.n})`;
@@ -259,6 +268,7 @@ function calc(){
   <div class="kutu"><span>Bu ligde iki takım her iki yarı atma oranı</span><b>${leagueKg===null?'—':'%'+leagueKg}</b></div>
   <div class="kutu"><span>Son maçlarda iki takım her iki yarı attı</span><b>${formTxt}</b></div>
   <div class="kutu"><span>KG olur (bilgi)</span><b>%${kgOlur}</b></div>
+  ${KGK.piyasa?`<div class="kutu"><span>Piyasa İY KG / 2Y KG oranı</span><b>${KGK.piyasa.iy.evet} / ${KGK.piyasa.iki.evet}</b></div>`:``}
  </div>
  <div class="minitablo">
   <div class="kutu"><span>${esc(h.name)} evinde attığı / yediği</span><b>${hAtt.toFixed(2)} / ${hDef.toFixed(2)}</b><span>${hs.n} maç</span></div>
@@ -309,7 +319,7 @@ async function evetTara(){
   maclar.filter(e=>!e.done).forEach(e=>{
    const M=evetModel(maclar,e.home.id,e.away.id,e.date);
    if(!M||M.H.n<4||M.A.n<4)return;
-   const yuzde=Math.round(M.final*100);
+   const yuzde=Math.round(kgKalibre(M,e.home.name,e.away.name).final*100);
    if(yuzde>=8)sonuc.push({slug:lig.slug,lig:lig.name,date:e.date,v:e.home.id+'|'+e.away.id,ev:e.home.name,dep:e.away.name,yuzde})})});
  sonuc.sort((x,y)=>y.yuzde-x.yuzde||new Date(x.date)-new Date(y.date));
  evetCache=sonuc.slice(0,60);return evetCache}
