@@ -114,7 +114,7 @@ footer{color:#7e87a3;font-size:11px;text-align:center;margin-top:18px;line-heigh
 .son5 .ms{font-size:18px;font-weight:1000;color:#f3bd58}
 .son5 .iy{font-size:11.5px;font-weight:900;white-space:nowrap;color:#8b94b3}
 .son5 .kgbadge{grid-column:1/-1;justify-self:center;width:106px;text-align:center;padding:6px 0;box-sizing:border-box;margin-top:2px}
-</style></head><body><div class="wrap">
+.son5tabs{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin-top:18px}.son5tabs button{padding:10px 4px;border-radius:12px;border:1.5px solid var(--metal);background:#00000066;color:var(--metal);font-weight:1000;font-size:11px;letter-spacing:.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;cursor:pointer}.son5tabs button.aktif{background:var(--metal);color:#111}</style></head><body><div class="wrap">
 <header><div class="logo-slot" id="siteLogo">⚽</div><div><div class="eyebrow">EVET / EVET · HER İKİ YARI GOL</div><h1>FUTBOLSKORANALİZ</h1></div></header>
 <p class="sub">Maçı seçin, ilk yarıda da ikinci yarıda da gol olma ihtimali gerçek devre skoru verisinden hesaplansın.</p>
 <div class="card kart-evet"><button class="evetbtn" id="evetBtn"><img id="evetLogo" alt="Evet / Evet maçları"></button><div class="arapanel" id="evetPanel"><div id="evetSonuc"></div><div class="bulunamadi" id="evetDurum">Evet/Evet maçları taranıyor…</div><button class="arabtn" id="testBtn" style="margin-top:10px">🧪 GEÇMİŞ TESTİ</button><div id="testSonuc"></div></div></div>
@@ -172,6 +172,25 @@ function split(id,venue){const ms=events.filter(e=>e.done&&e[venue].id===id);
  const gf=ms.reduce((s,e)=>s+e[venue].score,0),ga=ms.reduce((s,e)=>s+e[venue==='home'?'away':'home'].score,0);
  return{n:ms.length,gf:ms.length?gf/ms.length:null,ga:ms.length?ga/ms.length:null}}
 function blend(v,season,n){if(v===null||season===null)return season;const w=n/(n+5);return v*w+season*(1-w)}
+
+function son5Satir(e){const varMi=yariVar(e),a1=varMi&&e.home.h1>0&&e.away.h1>0,a2=varMi&&(e.home.score-e.home.h1)>0&&(e.away.score-e.away.h1)>0;const yazi=varMi?(a1?'Evet':'Hayır')+'/'+(a2?'Evet':'Hayır'):'Veri yok';const cls=!varMi?'yok':a1&&a2?'var':!a1&&!a2?'yok':'orta';const iy=varMi?`İY ${e.home.h1}-${e.away.h1}`:'İY —';return `<div class="son5"><span class="ev">${esc(e.home.name)}</span><span class="orta"><span class="etiket">MS</span><br><span class="ms">${e.home.score}-${e.away.score}</span><br><span class="iy">${iy}</span></span><span class="dep">${esc(e.away.name)}</span><span class="kgbadge ${cls}">${yazi}</span></div>`}
+function h2hList(hid,aid){const ms=events.filter(e=>e.done&&((e.home.id===hid&&e.away.id===aid)||(e.home.id===aid&&e.away.id===hid))).sort((a,b)=>new Date(b.date)-new Date(a.date)).slice(0,5);return ms.map(son5Satir).join('')||'<div class="row"><span>Aralarında maç bulunamadı</span></div>'}
+window.son5Tab=b=>{document.querySelectorAll('.son5tabs button').forEach(x=>x.classList.toggle('aktif',x===b));['ev','ara','dep'].forEach(k=>{const p=$('p-'+k);if(p)p.style.display=k===b.dataset.p?'block':'none'})};
+async function h2hDoldur(hid,aid){
+ const mevcut=events.filter(e=>e.done&&((e.home.id===hid&&e.away.id===aid)||(e.home.id===aid&&e.away.id===hid)));
+ if(mevcut.length>=5)return;
+ try{
+  const yil=new Date().getFullYear();const bulunan=[...mevcut];
+  for(const y of [yil,yil-1,yil-2,yil-3]){
+   const d=await get(`https://site.web.api.espn.com/apis/site/v2/sports/soccer/${slug}/teams/${hid}/schedule?season=${y}`).catch(()=>null);
+   (d?.events||[]).forEach(e=>{const c=e.competitions?.[0],h=c?.competitors?.find(x=>x.homeAway==='home'),a=c?.competitors?.find(x=>x.homeAway==='away');
+    if(!h?.team?.id||!a?.team?.id||!e.status?.type?.completed)return;
+    if(!((String(h.team.id)===hid&&String(a.team.id)===aid)||(String(h.team.id)===aid&&String(a.team.id)===hid)))return;
+    if(bulunan.some(x=>x.date===e.date))return;
+    bulunan.push({date:e.date,done:true,home:{id:String(h.team.id),name:h.team.shortDisplayName||h.team.displayName,score:Number(h.score||0),h1:devreGol(c,h.team.id,h.score)},away:{id:String(a.team.id),name:a.team.shortDisplayName||a.team.displayName,score:Number(a.score||0),h1:devreGol(c,a.team.id,a.score)}})});
+   if(bulunan.length>=5)break}
+  const p=$('p-ara');if(p&&bulunan.length) p.innerHTML=bulunan.sort((a,b)=>new Date(b.date)-new Date(a.date)).slice(0,5).map(son5Satir).join('');
+ }catch(e){}}
 function lastList(id){return events.filter(e=>e.done&&(e.home.id===id||e.away.id===id)).sort((a,b)=>new Date(b.date)-new Date(a.date)).slice(0,5)
  .map(e=>{const varMi=yariVar(e),a1=varMi&&e.home.h1>0&&e.away.h1>0,a2=varMi&&(e.home.score-e.home.h1)>0&&(e.away.score-e.away.h1)>0;const yazi=varMi?(a1?'Evet':'Hayır')+'/'+(a2?'Evet':'Hayır'):'Veri yok';const cls=!varMi?'yok':a1&&a2?'var':!a1&&!a2?'yok':'orta';const iy=varMi?`İY ${e.home.h1}-${e.away.h1}`:'İY —';return `<div class="son5"><span class="ev">${esc(e.home.name)}</span><span class="orta"><span class="etiket">MS</span><br><span class="ms">${e.home.score}-${e.away.score}</span><br><span class="iy">${iy}</span></span><span class="dep">${esc(e.away.name)}</span><span class="kgbadge ${cls}">${yazi}</span></div>`}).join('')||'<div class="row"><span>Maç bulunamadı</span></div>'}
 
@@ -292,8 +311,11 @@ async function calc(){
   <div class="kutu"><span>${esc(h.name)} evinde attığı / yediği</span><b>${hAtt.toFixed(2)} / ${hDef.toFixed(2)}</b><span>${hs.n} maç</span></div>
   <div class="kutu"><span>${esc(a.name)} deplasmanda attığı / yediği</span><b>${aAtt.toFixed(2)} / ${aDef.toFixed(2)}</b><span>${as.n} maç</span></div>
  </div>
- <label style="margin-top:18px">${esc(h.name)} · SON 5 MAÇ</label>${lastList(h.id)}
- <label style="margin-top:18px">${esc(a.name)} · SON 5 MAÇ</label>${lastList(a.id)}`;
+ <div class="son5tabs"><button data-p="ev" onclick="son5Tab(this)">${esc(h.name)}</button><button data-p="ara" class="aktif" onclick="son5Tab(this)">ARALARINDA</button><button data-p="dep" onclick="son5Tab(this)">${esc(a.name)}</button></div>
+ <div id="p-ev" style="display:none">${lastList(h.id)}</div>
+ <div id="p-ara">${h2hList(h.id,a.id)}</div>
+ <div id="p-dep" style="display:none">${lastList(a.id)}</div>`;
+ h2hDoldur(h.id,a.id);
 }
 $('leagueBtn').onclick=()=>$('leagueList').classList.toggle('open');
 $('leagueList').onclick=e=>{const b=e.target.closest('.lrow');if(!b)return;
