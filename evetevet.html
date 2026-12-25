@@ -238,7 +238,7 @@ function evetModel(maclar,hid,aid,macTarih){
  const yorgun=d=>d===null?1:d<2.5?.94:d<3.5?.97:d>16?.98:1;
  lh1*=yorgun(H.dinlenme);lh2*=yorgun(H.dinlenme);la1*=yorgun(A.dinlenme);la2*=yorgun(A.dinlenme);
  const ligPay1=Math.max(.40,Math.min(.48,(baz.h1+baz.a1)/Math.max(.01,baz.h1+baz.a1+baz.h2+baz.a2)));
- const yariDenge=(x1,x2)=>{const t=x1+x2;if(t<=0)return[x1,x2];let pay=x1/t;pay=pay+(ligPay1-pay)*.70;pay=Math.max(.36,Math.min(.52,pay));return[t*pay,t*(1-pay)]};
+ const yariDenge=(x1,x2)=>{const t=x1+x2;if(t<=0)return[x1,x2];let pay=x1/t;pay=pay+(ligPay1-pay)*.70;pay=Math.max(.40,Math.min(.50,pay));return[t*pay,t*(1-pay)]};
  [lh1,lh2]=yariDenge(lh1,lh2);[la1,la2]=yariDenge(la1,la2);
  const kNB=f=>{const m=wa(yb,f),v=wa(yb,e=>(f(e)-m)*(f(e)-m));return v>m?Math.max(1.2,Math.min(12,m*m/(v-m))):99};
  const pGol=(l,k)=>1-Math.pow(1+l/k,-k);
@@ -251,16 +251,16 @@ function evetModel(maclar,hid,aid,macTarih){
  final=Math.max(Math.max(0,p1+p2-1),Math.min(Math.min(p1,p2),final));
  const logit=p=>{p=Math.min(.97,Math.max(.03,p));return Math.log(p/(1-p))};
  const inv=z=>1/(1+Math.exp(-z));
- const ligOran=rj;
+ let ligOran=rj;
  const bazP1=pGol(baz.h1,kNB(h1))*pGol(baz.a1,kNB(a1)),bazP2=pGol(baz.h2,kNB(h2))*pGol(baz.a2,kNB(a2));
- let bazFinal=bazP1*bazP2+phi*Math.sqrt(bazP1*(1-bazP1)*bazP2*(1-bazP2));
+ let bazFinal=bazP1*bazP2+phi*Math.sqrt(bazP1*(1-bazP1)*bazP2*(1-bazP2));ligOran=Math.max(ligOran,.7*bazP1*bazP2);
  final=inv(logit(final)+(logit(ligOran)-logit(bazFinal))*(yb.length/(yb.length+90)));
  const formOran=(H.form.rate!==null&&A.form.rate!==null)?(H.form.rate+A.form.rate)/2:null;
  if(formOran!==null)final=inv(logit(final)+(logit(formOran)-logit(ligOran))*.08);
  const h2h=yb.filter(e=>(e.home.id===hid&&e.away.id===aid)||(e.home.id===aid&&e.away.id===hid));
  if(h2h.length>=2){const hr=wa(h2h,e=>A1(e)&&A2(e)?1:0);
   final=inv(logit(final)+(logit(hr)-logit(ligOran))*.04*(h2h.length/(h2h.length+3)))}
- final=inv(logit(ligOran)+.55*(logit(final)-logit(ligOran)));final=inv(-.78+.61*logit(final));const ortakTavan=(p1*p2+Math.max(0,phi)*Math.sqrt(p1*(1-p1)*p2*(1-p2)))*1.10;final=Math.min(final,ortakTavan);final=Math.max(.01,Math.min(.25,final));
+ final=inv(logit(ligOran)+.55*(logit(final)-logit(ligOran)));final=inv(-.78+.61*logit(final));const ortakTavan=p1*p2*1.15;final=Math.min(final,ortakTavan);final=Math.max(.01,Math.min(.25,final));
  const lh=lh1+lh2,la=la1+la2;
  return{p1,p2,final,l1:lh1+la1,l2:lh2+la2,kg:(1-Math.exp(-lh))*(1-Math.exp(-la)),ligOran,formOran,H,A};
 }
