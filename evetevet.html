@@ -231,11 +231,11 @@ function evetModel(maclar,hid,aid,macTarih){
  let bazFinal=bazP1*bazP2+phi*Math.sqrt(bazP1*(1-bazP1)*bazP2*(1-bazP2));
  final=inv(logit(final)+(logit(ligOran)-logit(bazFinal))*(yb.length/(yb.length+90)));
  const formOran=(H.form.rate!==null&&A.form.rate!==null)?(H.form.rate+A.form.rate)/2:null;
- if(formOran!==null)final=inv(logit(final)+(logit(formOran)-logit(ligOran))*.25);
+ if(formOran!==null)final=inv(logit(final)+(logit(formOran)-logit(ligOran))*.08);
  const h2h=yb.filter(e=>(e.home.id===hid&&e.away.id===aid)||(e.home.id===aid&&e.away.id===hid));
  if(h2h.length>=2){const hr=wa(h2h,e=>A1(e)&&A2(e)?1:0);
-  final=inv(logit(final)+(logit(hr)-logit(ligOran))*.1*(h2h.length/(h2h.length+3)))}
- final=Math.max(.005,Math.min(.6,final));
+  final=inv(logit(final)+(logit(hr)-logit(ligOran))*.04*(h2h.length/(h2h.length+3)))}
+ final=inv(logit(ligOran)+.55*(logit(final)-logit(ligOran)));final=Math.max(.008,Math.min(.28,final));
  const lh=lh1+lh2,la=la1+la2;
  return{p1,p2,final,l1:lh1+la1,l2:lh2+la2,kg:(1-Math.exp(-lh))*(1-Math.exp(-la)),ligOran,formOran,H,A};
 }
@@ -335,7 +335,7 @@ $('testBtn').onclick=async()=>{const el=$('testSonuc');el.innerHTML='<div class=
    const y=M.final*100,tuttu=(e.home.h1>0&&e.away.h1>0&&(e.home.score-e.home.h1)>0&&(e.away.score-e.away.h1)>0)?1:0;
    const k=kovalar.find(k=>y>=k.alt&&y<k.ust);if(!k)return;
    k.n++;k.tahmin+=y;k.tuttu+=tuttu;toplam++})});
- el.innerHTML='<div class="kutular" style="margin-top:10px">'+kovalar.map(k=>`<div class="kutu"><span>${k.ad} · ${k.n} maç</span><b>tahmin %${k.n?(k.tahmin/k.n).toFixed(1):'-'} · tuttu %${k.n?(100*k.tuttu/k.n).toFixed(1):'-'}</b></div>`).join('')+`</div><div class="bulunamadi">Toplam ${toplam} bitmiş maçta test edildi. Tahmin ile tutan yakınsa yüzdeler doğru demek.</div>`};
+ el.innerHTML='<div style="margin-top:10px;display:grid;gap:6px">'+kovalar.map(k=>`<div style="display:flex;justify-content:space-between;gap:8px;padding:9px 12px;border:1px solid #ffffff2a;border-radius:12px;background:#00000055;font-size:13px"><span>${k.ad}<br><small style="color:#8b94b3">${k.n} maç</small></span><span style="text-align:right">tahmin <b>%${k.n?(k.tahmin/k.n).toFixed(1):'-'}</b><br>tuttu <b>%${k.n?(100*k.tuttu/k.n).toFixed(1):'-'}</b></span></div>`).join('')+`</div><div class="bulunamadi">Toplam ${toplam} bitmiş maçta test edildi. Tahmin ile tutan yakınsa yüzdeler doğru demek.</div>`};
 $('evetBtn').onclick=async()=>{const p=$('evetPanel');p.classList.toggle('open');if(!p.classList.contains('open'))return;
  if(!evetCache){$('evetDurum').textContent='48 lig taranıyor, biraz bekle kanka…';$('evetDurum').style.display='block'}
  try{const liste=await evetTara();
