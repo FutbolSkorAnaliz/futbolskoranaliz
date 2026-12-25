@@ -290,7 +290,7 @@ let evetCache=null;
 async function evetTara(){
  if(evetCache)return evetCache;
  const ligler=[...document.querySelectorAll('.lrow')].map(b=>({slug:b.dataset.slug,name:b.dataset.name}));
- const aylar=[-1,0,1].map(i=>{const a=new Date();a.setDate(1);a.setMonth(a.getMonth()+i);return a.getFullYear()+String(a.getMonth()+1).padStart(2,'0')});
+ const aylar=[-4,-3,-2,-1,0,1].map(i=>{const a=new Date();a.setDate(1);a.setMonth(a.getMonth()+i);return a.getFullYear()+String(a.getMonth()+1).padStart(2,'0')});
  const istekler=[];ligler.forEach(l=>aylar.forEach(ay=>istekler.push(get(`https://site.web.api.espn.com/apis/site/v2/sports/soccer/${l.slug}/scoreboard?dates=${ay}&limit=500`).then(c=>({l,events:c.events||[]})).catch(()=>({l,events:[]})) )));
  const cevaplar=await Promise.all(istekler);
  const ligVeri={};
@@ -327,15 +327,15 @@ async function evetTara(){
 $('testBtn').onclick=async()=>{const el=$('testSonuc');el.innerHTML='<div class="bulunamadi">Bitmiş maçlarda motor geriye dönük çalışıyor, biraz bekle kanka…</div>';
  if(!window.__ligVeri){try{await evetTara()}catch(e){}}
  const kovalar=[[0,3,'%3 altı'],[3,5,'%3-5'],[5,8,'%5-8 Bronz'],[8,12,'%8-12 Gümüş'],[12,101,'%12+ Altın']].map(k=>({alt:k[0],ust:k[1],ad:k[2],n:0,tahmin:0,tuttu:0}));
+ const aday=[];const sinir=Date.now()-75*864e5;
+ Object.values(window.__ligVeri||{}).forEach(({maclar})=>{maclar.filter(e=>e.done&&isFinite(e.home.h1)&&isFinite(e.away.h1)&&new Date(e.date).getTime()>sinir).forEach(e=>aday.push({maclar,e}))});
  let toplam=0;
- Object.values(window.__ligVeri||{}).forEach(({maclar})=>{
-  maclar.filter(e=>e.done&&isFinite(e.home.h1)&&isFinite(e.away.h1)).forEach(e=>{
-   const M=evetModel(maclar,e.home.id,e.away.id,e.date);
-   if(!M||M.H.n<5||M.A.n<5)return;
-   const y=M.final*100,tuttu=(e.home.h1>0&&e.away.h1>0&&(e.home.score-e.home.h1)>0&&(e.away.score-e.away.h1)>0)?1:0;
-   const k=kovalar.find(k=>y>=k.alt&&y<k.ust);if(!k)return;
-   k.n++;k.tahmin+=y;k.tuttu+=tuttu;toplam++})});
- el.innerHTML='<div style="margin-top:10px;display:grid;gap:6px">'+kovalar.map(k=>`<div style="display:flex;justify-content:space-between;gap:8px;padding:9px 12px;border:1px solid #ffffff2a;border-radius:12px;background:#00000055;font-size:13px"><span>${k.ad}<br><small style="color:#8b94b3">${k.n} maç</small></span><span style="text-align:right">tahmin <b>%${k.n?(k.tahmin/k.n).toFixed(1):'-'}</b><br>tuttu <b>%${k.n?(100*k.tuttu/k.n).toFixed(1):'-'}</b></span></div>`).join('')+`</div><div class="bulunamadi">Toplam ${toplam} bitmiş maçta test edildi. Tahmin ile tutan yakınsa yüzdeler doğru demek.</div>`};
+ for(let idx=0;idx<aday.length;idx++){const{maclar,e}=aday[idx];
+  const M=evetModel(maclar,e.home.id,e.away.id,e.date);
+  if(M&&M.H.n>=5&&M.A.n>=5){const y=M.final*100,tuttu=(e.home.h1>0&&e.away.h1>0&&(e.home.score-e.home.h1)>0&&(e.away.score-e.away.h1)>0)?1:0;
+   const k=kovalar.find(k=>y>=k.alt&&y<k.ust);if(k){k.n++;k.tahmin+=y;k.tuttu+=tuttu;toplam++}}
+  if(idx%120===119){el.innerHTML='<div class="bulunamadi">Test sürüyor kanka… %'+Math.round(100*(idx+1)/aday.length)+'</div>';await new Promise(r=>setTimeout(r,10))}}
+ el.innerHTML='<div style="margin-top:10px;display:grid;gap:6px">'+kovalar.map(k=>`<div style="display:flex;justify-content:space-between;gap:8px;padding:9px 12px;border:1px solid #ffffff2a;border-radius:12px;background:#00000055;font-size:13px"><span>${k.ad}<br><small style="color:#8b94b3">${k.n} maç</small></span><span style="text-align:right">tahmin <b>%${k.n?(k.tahmin/k.n).toFixed(1):'-'}</b><br>tuttu <b>%${k.n?(100*k.tuttu/k.n).toFixed(1):'-'}</b></span></div>`).join('')+`</div><div class="bulunamadi">Toplam ${toplam} bitmiş maçta test edildi (son 75 gün). Tahmin ile tutan yakınsa yüzdeler doğru demek.</div>`};
 $('evetBtn').onclick=async()=>{const p=$('evetPanel');p.classList.toggle('open');if(!p.classList.contains('open'))return;
  if(!evetCache){$('evetDurum').textContent='48 lig taranıyor, biraz bekle kanka…';$('evetDurum').style.display='block'}
  try{const liste=await evetTara();
