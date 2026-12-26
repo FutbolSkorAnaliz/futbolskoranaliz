@@ -276,7 +276,7 @@ window.fetch=function(u,o){
 
 <style>
 body{display:flex;flex-direction:column;height:auto!important;min-height:100%;overflow-y:auto!important}body>*{flex-shrink:0;order:20}
-#fsaLogo,.fsaBanner{order:0}#fsaTemaWrap{order:1}#fsaTopBul{order:2}#fsaDunku{order:3}
+#fsaLogo,.fsaBanner{order:0}#fsaTemaWrap{height:0;overflow:visible;position:relative;z-index:5}#fsaTemaKutu{position:absolute;right:10px;top:-58px}#fsaTemaWrap{order:1}#fsaTopBul{order:2}#fsaDunku{order:3}
 #fsaCanliListe,#fsaDunkuListe,#fsaProgramListe,#fsaPuanListe{order:4}
 #fsaMonteBtn{order:5}#fsaEvetBtn{order:6}#fsaMotor{order:7}#fsaModWrap{order:8}
 #liste{order:9}#fsaTopPanels{order:10}
@@ -596,7 +596,7 @@ setInterval(function(){
 </script>
 <script>
 setInterval(function(){var p=document.getElementById('fsaAsistanPanel');
- if(p&&!document.getElementById('fsaAsistanBosluk')){var d=document.createElement('div');d.id='fsaAsistanBosluk';d.style.height='170px';p.appendChild(d);}},1000);
+ var izg=document.getElementById('fsaIzgara');if(izg&&!document.getElementById('fsaAsistanBosluk')){var d=document.createElement('div');d.id='fsaAsistanBosluk';d.style.height='220px';izg.parentNode.appendChild(d);}},1000);
 </script>
 <nav id="fsaAltCubuk">
 <button class="fsaAltBtn aktif" onclick="fsaAltGit(this,'ana')"><svg viewBox="0 0 24 24"><path d="M4 11 12 4l8 7"/><path d="M6 10v10h12V10"/></svg>Ana Sayfa</button>
