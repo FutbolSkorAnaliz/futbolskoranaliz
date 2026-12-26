@@ -283,31 +283,6 @@ body{display:flex;flex-direction:column;height:auto!important;min-height:100%;ov
 </style>
 <script>
 (function(){
- // 1) sayfa arkadayken zamanlayicilar uyusun, donunce bir kere calissin
- var _si=window.setInterval, bekleyen=[];
- window.setInterval=function(fn,ms){
-  var sarilmis=function(){if(document.hidden){if(bekleyen.indexOf(fn)<0)bekleyen.push(fn);return;}fn();};
-  return _si(sarilmis,ms);
- };
- document.addEventListener('visibilitychange',function(){
-  if(document.hidden)return;
-  var liste=bekleyen.slice();bekleyen=[];
-  liste.forEach(function(fn){try{fn();}catch(e){}});
- });
- // 2) ESPN ozet/puan onbellegi (canli scoreboard haric, o anlik)
- var _fetch=window.fetch, onbellek={};
- window.fetch=function(u,o){
-  try{
-   if(typeof u==='string'&&u.indexOf('site.api.espn.com')>-1&&u.indexOf('/scoreboard')<0){
-    var simdi=Date.now(),kayit=onbellek[u];
-    if(kayit&&simdi-kayit.zaman<45000)return kayit.soz.then(function(r){return r.clone();});
-    var soz=_fetch(u,o);
-    onbellek[u]={zaman:simdi,soz:soz.then(function(r){return r.clone();})};
-    return soz;
-   }
-  }catch(e){}
-  return _fetch(u,o);
- };
  // 3) kaydirirken agir golgeleri hafiflet
  var kaydirmaZamani=null;
  window.addEventListener('scroll',function(){
@@ -321,7 +296,7 @@ body{display:flex;flex-direction:column;height:auto!important;min-height:100%;ov
  });
 })();
 </script>
-<style>body.fsaKayiyor *{box-shadow:none!important;text-shadow:none!important}</style>
+<style>body.fsaKayiyor *{box-shadow:none!important;text-shadow:none!important}#fsaCanliListe,#fsaProgramListe,#fsaDunkuListe,#fsaPuanListe{min-height:120px}</style>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>FutbolSkorAnaliz - V37</title>
 <link rel="manifest" href="manifest.json">
 <meta name="theme-color" content="#070B18">
