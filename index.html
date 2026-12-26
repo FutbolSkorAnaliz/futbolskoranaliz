@@ -231,7 +231,7 @@ function oddsListe(){
    var toplam=2.35+Math.max(0,(0.30-pX))*1.6;
    var pAlt=Math.exp(-toplam)*(1+toplam+toplam*toplam/2);
    var pUst=1-pAlt;
-   liste.push({ev:t.ev,dep:t.dep,lig:x.lig,tarih:ev.date,saat:saatStr(ev.date),ms1:oran.ms1,msx:oran.msx,ms2:oran.ms2,ust:+(1/pUst).toFixed(2),alt:+(1/pAlt).toFixed(2)});
+   liste.push({id:ev.id,kod:x.kod,ev:t.ev,dep:t.dep,lig:x.lig,tarih:ev.date,saat:saatStr(ev.date),ms1:oran.ms1,msx:oran.msx,ms2:oran.ms2,ust:+(1/pUst).toFixed(2),alt:+(1/pAlt).toFixed(2)});
   });
   return liste;
  }).catch(function(){return []});
@@ -433,8 +433,12 @@ setInterval(function(){
    l.innerHTML=html;
   }).catch(function(){l.innerHTML='<div style="color:#94A3B8;text-align:center">Maçlar yüklenemedi.</div>';});}
  window.fsaMacSecTik=function(i){var m=maclar[i];if(!m)return;
-  var yakin=m.tarih&&(new Date(m.tarih)-Date.now()<90*60000);
-  var detaySoz=yakin?Promise.race([fetch('macdetay.json').then(function(r){return r.json();}),new Promise(function(c){setTimeout(function(){c(null)},6000)})]).catch(function(){return null;}):Promise.resolve(null);
+  var detaySoz=(m.id&&m.kod)?fetch('https://site.api.espn.com/apis/site/v2/sports/soccer/'+m.kod+'/summary?event='+m.id).then(function(r){return r.json();}).then(function(oz){
+   var kadro={ev:[],dep:[]};
+   (oz.rosters||[]).forEach(function(r){var taraf=r.homeAway==='home'?'ev':'dep';(r.roster||[]).forEach(function(o){kadro[taraf].push({ad:(o.athlete||{}).displayName||'',ilk11:!!o.starter});});});
+   var gi=oz.gameInfo||{};
+   return {maclar:[{ev:m.ev,dep:m.dep,kadro:kadro,stad:(gi.venue&&gi.venue.fullName)||'',hakem:((gi.officials||[])[0]||{}).displayName||'',hava:gi.weather?((gi.weather.displayValue||'')+(gi.weather.temperature?' '+gi.weather.temperature+'°':'')):'',eksik:(oz.injuries||[]).map(function(t){return (t.injuries||[]).map(function(o){return (o.athlete||{}).displayName||'';}).filter(Boolean).join(', ');}).filter(Boolean).join(' | ')}]};
+  }).catch(function(){return null;}):Promise.resolve(null);
   detaySoz.then(function(detay){
    var d=null;if(detay&&detay.maclar)d=detay.maclar.find(function(x){return norm(x.ev)===norm(m.ev)&&norm(x.dep)===norm(m.dep);});
    var kgVar=0,kgYok=0;
@@ -469,11 +473,16 @@ setInterval(function(){
 })();
 </script>
 <script>
-setInterval(function(){var sayac=document.getElementById('fsaMotorSayac');if(!sayac)return;
- var kart=document.querySelectorAll('#liste [data-kart]').length;
- var ta=document.getElementById('tekKalem');var bekleyen=0;
- if(ta)ta.value.split('\n').forEach(function(l){if(/\bvs\b/i.test(l))bekleyen++;});
- sayac.textContent=(kart+bekleyen)+' maç';},1000);
+(function(){
+ var toplam=null;
+ function cek(){fetch('odds.json').then(function(r){return r.json();}).then(function(veri){
+  var simdi=Date.now();
+  toplam=(veri||[]).filter(function(m){return m.ev&&m.dep&&(!m.tarih||new Date(m.tarih).getTime()>simdi-3*3600000);}).length;
+ }).catch(function(){});}
+ cek();setInterval(cek,300000);
+ setInterval(function(){var sayac=document.getElementById('fsaMotorSayac');if(!sayac)return;
+  if(toplam!==null)sayac.textContent=toplam+' maç';},700);
+})();
 </script>
 <script>
 (function(){
@@ -535,6 +544,11 @@ setInterval(function(){var sayac=document.getElementById('fsaMotorSayac');if(!sa
 <script>
 window.addEventListener('load',function(){setTimeout(function(){document.body.classList.add('fsaHazir');},350);});
 setTimeout(function(){document.body.classList.add('fsaHazir');},2500);
+</script>
+<script>
+(function(){function tasi(){var mod=document.getElementById('fsaModWrap'),motor=document.getElementById('fsaMotor');
+ if(mod&&motor&&motor.parentNode&&mod.previousSibling!==motor)motor.parentNode.insertBefore(mod,motor.nextSibling);}
+ tasi();setTimeout(tasi,100);setTimeout(tasi,500);})();
 </script>
 <nav id="fsaAltCubuk">
 <button class="fsaAltBtn aktif" onclick="fsaAltGit(this,'ana')"><svg viewBox="0 0 24 24"><path d="M4 11 12 4l8 7"/><path d="M6 10v10h12V10"/></svg>Ana Sayfa</button>
