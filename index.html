@@ -276,11 +276,52 @@ window.fetch=function(u,o){
 
 <style>
 body{display:flex;flex-direction:column;height:auto!important;min-height:100%;overflow-y:auto!important}body>*{flex-shrink:0;order:20}
-#fsaTemaWrap{order:1}#fsaTopBul{order:2}#fsaDunku{order:3}
+#fsaLogo,.fsaBanner{order:0}#fsaTemaWrap{order:1}#fsaTopBul{order:2}#fsaDunku{order:3}
 #fsaCanliListe,#fsaDunkuListe,#fsaProgramListe,#fsaPuanListe{order:4}
 #fsaMonteBtn{order:5}#fsaEvetBtn{order:6}#fsaMotor{order:7}#fsaModWrap{order:8}
 #liste{order:9}#fsaTopPanels{order:10}
 </style>
+<script>
+(function(){
+ // 1) sayfa arkadayken zamanlayicilar uyusun, donunce bir kere calissin
+ var _si=window.setInterval, bekleyen=[];
+ window.setInterval=function(fn,ms){
+  var sarilmis=function(){if(document.hidden){if(bekleyen.indexOf(fn)<0)bekleyen.push(fn);return;}fn();};
+  return _si(sarilmis,ms);
+ };
+ document.addEventListener('visibilitychange',function(){
+  if(document.hidden)return;
+  var liste=bekleyen.slice();bekleyen=[];
+  liste.forEach(function(fn){try{fn();}catch(e){}});
+ });
+ // 2) ESPN ozet/puan onbellegi (canli scoreboard haric, o anlik)
+ var _fetch=window.fetch, onbellek={};
+ window.fetch=function(u,o){
+  try{
+   if(typeof u==='string'&&u.indexOf('site.api.espn.com')>-1&&u.indexOf('/scoreboard')<0){
+    var simdi=Date.now(),kayit=onbellek[u];
+    if(kayit&&simdi-kayit.zaman<45000)return kayit.soz.then(function(r){return r.clone();});
+    var soz=_fetch(u,o);
+    onbellek[u]={zaman:simdi,soz:soz.then(function(r){return r.clone();})};
+    return soz;
+   }
+  }catch(e){}
+  return _fetch(u,o);
+ };
+ // 3) kaydirirken agir golgeleri hafiflet
+ var kaydirmaZamani=null;
+ window.addEventListener('scroll',function(){
+  document.body.classList.add('fsaKayiyor');
+  clearTimeout(kaydirmaZamani);
+  kaydirmaZamani=setTimeout(function(){document.body.classList.remove('fsaKayiyor');},180);
+ },{passive:true});
+ // 4) resimler gec yuklensin
+ document.addEventListener('DOMContentLoaded',function(){
+  document.querySelectorAll('img').forEach(function(img){img.loading='lazy';img.decoding='async';});
+ });
+})();
+</script>
+<style>body.fsaKayiyor *{box-shadow:none!important;text-shadow:none!important}</style>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>FutbolSkorAnaliz - V37</title>
 <link rel="manifest" href="manifest.json">
 <meta name="theme-color" content="#070B18">
@@ -2292,6 +2333,7 @@ window.addEventListener('load',function(){
 .fsaBtnMac{background:linear-gradient(180deg,#2A1E05,#171002)!important;border-color:#EAB308!important;color:#FDE68A!important;box-shadow:inset 0 1px 0 rgba(253,224,71,.35),0 0 12px rgba(234,179,8,.35)!important}
 .fsaBtnOrnek{background:transparent!important;border-color:rgba(100,116,139,.7)!important;color:#94A3B8!important;box-shadow:none!important}
 </style>
+<style>#fsaAsistanPanel{padding-bottom:110px!important;box-sizing:border-box}</style>
 <script>
 window.addEventListener('load',function(){
   /* Logo: banner en uste */
