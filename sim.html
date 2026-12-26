@@ -2790,5 +2790,23 @@ function fsaOtomatikYukle(){
 
 fsaOtomatikYukle();
 </script>
+<script>
+setInterval(function(){
+ if(typeof MACLAR==='undefined')return;
+ var kodlar={};MACLAR.forEach(function(m){if(m.dakika>0&&m.kod&&m.evId)kodlar[m.kod]=1;});
+ Object.keys(kodlar).forEach(function(kod){
+  fetch('https://site.api.espn.com/apis/site/v2/sports/soccer/'+kod+'/scoreboard').then(function(r){return r.json()}).then(function(sb){
+   (sb.events||[]).forEach(function(ev){
+    MACLAR.forEach(function(m){if(String(m.evId)!==String(ev.id))return;
+     (ev.competitions[0].competitors||[]).forEach(function(t){if(t.homeAway==='home')m.canliEv=parseInt(t.score||0);else m.canliDep=parseInt(t.score||0);});
+     var dk=parseInt(((ev.status||{}).displayClock||'').replace(/[^0-9]/g,''));if(dk)m.dakika=dk;});
+   });
+   var m=MACLAR[secili];var e1=document.getElementById('dk'),e2=document.getElementById('skor');
+   if(m&&e1)e1.textContent=m.dakika+"'";if(m&&e2)e2.textContent=m.canliEv+' – '+m.canliDep;
+   var h=document.getElementById('halka');if(h&&h.offsetParent&&window.halkaCiz)halkaCiz();
+  }).catch(function(){});
+ });
+},30000);
+</script>
 </body>
 </html>
