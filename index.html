@@ -347,7 +347,40 @@ header{margin:0 12px}
 #ustPanel{margin:12px !important}
 #ligFiltre{margin-left:12px !important;margin-right:12px !important}
 </style>
-</head><body>
+</head><body><style id="fsaAltCubukCss">
+body{padding-bottom:84px!important}
+#fsaAltCubuk{display:flex!important;position:fixed!important;left:0!important;right:0!important;bottom:-1px!important;margin:0!important;height:74px;padding:6px 4px 8px;z-index:2147483647;align-items:flex-end;justify-content:space-around;box-sizing:border-box;border-radius:28px 28px 0 0;background:linear-gradient(180deg,rgba(255,255,255,.14),rgba(255,255,255,0) 45%),linear-gradient(90deg,rgba(190,10,45,.88) 0%,rgba(90,6,28,.9) 30%,rgba(24,4,20,.92) 52%,rgba(10,18,70,.9) 76%,rgba(0,70,200,.88) 100%);backdrop-filter:blur(18px) saturate(1.7);-webkit-backdrop-filter:blur(18px) saturate(1.7);border-top:1px solid rgba(255,170,190,.6);box-shadow:-18px -8px 34px rgba(255,20,60,.45),18px -8px 34px rgba(0,90,255,.45),inset 0 1px 0 rgba(255,255,255,.4),inset 22px 0 34px rgba(255,40,80,.35),inset -22px 0 34px rgba(0,100,255,.35)}
+.fsaAltBtn{flex:1;background:none!important;border:none!important;box-shadow:none!important;color:#F3D9DE;font-weight:700;font-size:12px;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;gap:4px;cursor:pointer;padding:0;-webkit-tap-highlight-color:transparent}
+.fsaAltBtn:active{transform:scale(.94)}
+.fsaAltBtn svg{width:26px;height:26px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+.fsaAltBtn.aktif{color:#FF3355}
+.fsaAltBtn.orta{font-size:10.5px;line-height:1.15}
+.fsaAltBtn.orta .halka{width:56px;height:56px;margin-top:-32px;border-radius:50%;display:flex;align-items:center;justify-content:center;color:#FFC9D2;background:radial-gradient(circle at 50% 35%,#7E122C,#42081A 70%);border:1.5px solid rgba(255,70,100,.75);box-shadow:0 4px 14px rgba(0,0,0,.6),inset 0 1px 3px rgba(255,170,185,.45)}
+.fsaAltBtn.orta .halka svg{width:29px;height:29px;transform:rotate(-18deg)}
+.fsaCanliIk{position:relative;width:30px;height:26px;display:block}
+.fsaCanliIk:before,.fsaCanliIk:after{content:"";position:absolute;top:4px;width:13px;height:18px;border:2.2px solid currentColor;border-top-color:transparent;border-bottom-color:transparent;border-radius:50%}
+.fsaCanliIk:before{left:0;border-right-color:transparent}.fsaCanliIk:after{right:0;border-left-color:transparent}
+.fsaCanliNokta{position:absolute;left:50%;top:50%;width:8px;height:8px;margin:-4px;border-radius:50%;background:#FF2222;animation:fsaNoktaYan 1.2s ease-in-out infinite}
+@keyframes fsaNoktaYan{0%,100%{opacity:1}50%{opacity:.25}}
+</style>
+<nav id="fsaAltCubuk">
+<button class="fsaAltBtn aktif" onclick="fsaAltGit(this,'ana')"><svg viewBox="0 0 24 24"><path d="M4 11 12 4l8 7"/><path d="M6 10v10h12V10"/></svg>Ana Sayfa</button>
+<button class="fsaAltBtn" onclick="fsaAltGit(this,'canli')"><span class="fsaCanliIk"><span class="fsaCanliNokta"></span></span>Canlı</button>
+<button class="fsaAltBtn orta" onclick="fsaAltGit(this,'kupon')"><span class="halka"><svg viewBox="0 0 24 24"><path d="M4 8a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v2a2.5 2.5 0 0 0 0 5v1a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2v-1a2.5 2.5 0 0 0 0-5Z"/><path d="m9 15 6-6"/><circle cx="9.2" cy="9.2" r=".6" fill="currentColor"/><circle cx="14.8" cy="14.8" r=".6" fill="currentColor"/></svg></span>Günün<br>Kuponu</button>
+<button class="fsaAltBtn" onclick="fsaAltGit(this,'arsiv')"><svg viewBox="0 0 24 24"><path d="M4 5h16v4H4z"/><path d="M6 9v10h12V9"/><path d="M10 13h4"/></svg>Arşiv</button>
+<button class="fsaAltBtn" onclick="fsaAltGit(this,'defter')"><svg viewBox="0 0 24 24"><path d="M7 4h13v16H7z"/><path d="M7 4v16"/><path d="M4 7h3M4 12h3M4 17h3"/></svg>Defter</button>
+</nav>
+<script>
+function fsaAltSayfa(id){var p=document.getElementById('fsaAsistanPanel');if(p)p.style.display='block';var dene=0;(function ac(){if(window.fsaSayfaAc){fsaSayfaAc(id);}else if(dene++<10)setTimeout(ac,200);})();}
+function fsaAltGit(btn,hedef){
+document.querySelectorAll('.fsaAltBtn').forEach(function(b){b.classList.remove('aktif')});btn.classList.add('aktif');
+if(hedef==='ana'){var p=document.getElementById('fsaAsistanPanel');if(p)p.style.display='none';window.scrollTo({top:0,behavior:'smooth'});}
+else if(hedef==='canli'){var d=document.getElementById('fsaDunku');if(d)d.scrollIntoView({behavior:'smooth',block:'start'});if(window.fsaSeritAcKapa)fsaSeritAcKapa('canli');}
+else if(hedef==='kupon'){fsaAltSayfa('kupon');}
+else if(hedef==='defter'){fsaAltSayfa('defter');}
+else if(hedef==='arsiv'){var a=document.getElementById('arsivCekmece');if(a){var g=document.getElementById('arsivGovde');if(g&&g.style.display==='none'&&window.arsivAcKapa)arsivAcKapa();a.scrollIntoView({behavior:'smooth',block:'start'});}else{var l=document.getElementById('liste');if(l)l.scrollIntoView({behavior:'smooth'});try{showLiveToast('Arşivde kart yok 📦')}catch(e){}}}
+}
+</script>
 
 <!-- FSA EN ÜST MAÇ BULMA ŞERİDİ - Orijinal karta dokunulmadı -->
 <style id="fsaTopBulCss">
@@ -4630,39 +4663,5 @@ setInterval(function(){
 })();
 </script>
 
-<style id="fsaAltCubukCss">
 
-body{padding-bottom:92px!important}
-#fsaAltCubuk{display:flex!important;position:fixed!important;left:10px;right:10px;bottom:calc(8px + env(safe-area-inset-bottom));height:68px;z-index:99990;border-radius:24px;align-items:stretch;justify-content:space-around;padding:6px 4px;box-sizing:border-box;background:linear-gradient(180deg,rgba(122,10,32,.82),rgba(43,2,14,.92));backdrop-filter:blur(16px) saturate(1.5);-webkit-backdrop-filter:blur(16px) saturate(1.5);border:1px solid rgba(255,120,150,.55);box-shadow:0 14px 34px rgba(0,0,0,.65),inset 0 1px 0 rgba(255,255,255,.45),inset 0 -12px 22px rgba(0,0,0,.35)}
-#fsaAltCubuk:before{content:"";position:absolute;left:14px;right:14px;top:3px;height:22px;border-radius:999px;background:linear-gradient(180deg,rgba(255,255,255,.34),rgba(255,255,255,0));pointer-events:none}
-.fsaAltBtn{flex:1;background:none;border:none;color:#FECDD3;font-weight:800;font-size:11px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;cursor:pointer;padding:0;-webkit-tap-highlight-color:transparent}
-.fsaAltBtn:active{transform:scale(.93)}
-.fsaAltBtn .ik{font-size:21px;line-height:1;display:flex;align-items:center;justify-content:center;height:24px}
-.fsaAltBtn.aktif{color:#FF2D55;text-shadow:0 0 12px rgba(255,45,85,.8)}
-.fsaAltBtn.orta .ik{width:54px;height:54px;margin-top:-30px;border-radius:50%;font-size:25px;color:#fff;background:radial-gradient(circle at 35% 28%,#FF7A95,#D90429 48%,#5C0016);border:2px solid rgba(255,180,195,.9);box-shadow:0 10px 24px rgba(217,4,41,.55),inset 0 2px 3px rgba(255,255,255,.65)}
-.fsaAltBtn.orta{font-size:9.5px;line-height:1.1}
-.fsaCanliIk{position:relative;width:28px;height:24px}
-.fsaCanliIk:before,.fsaCanliIk:after{content:"";position:absolute;top:3px;width:12px;height:18px;border:2.5px solid currentColor;border-top-color:transparent;border-bottom-color:transparent;border-radius:50%}
-.fsaCanliIk:before{left:0;border-right-color:transparent}.fsaCanliIk:after{right:0;border-left-color:transparent}
-.fsaCanliNokta{position:absolute;left:50%;top:50%;width:8px;height:8px;margin:-4px;border-radius:50%;background:#FF2D2D;box-shadow:0 0 10px #FF2D2D;animation:fsaNoktaYan 1.2s ease-in-out infinite}
-@keyframes fsaNoktaYan{0%,100%{opacity:1;transform:scale(1)}50%{opacity:.25;transform:scale(.72)}}
-</style>
-<nav id="fsaAltCubuk" style="display:flex!important;position:fixed!important;left:10px;right:10px;bottom:10px;height:68px;z-index:2147483647;border-radius:24px;align-items:stretch;justify-content:space-around;padding:6px 4px;box-sizing:border-box;background:linear-gradient(180deg,rgba(150,12,40,.95),rgba(43,2,14,.97));border:1px solid rgba(255,120,150,.7);box-shadow:0 14px 34px rgba(0,0,0,.65)">
-<button class="fsaAltBtn aktif" onclick="fsaAltGit(this,'ana')"><span class="ik">⌂</span>Ana Sayfa</button>
-<button class="fsaAltBtn" onclick="fsaAltGit(this,'canli')"><span class="ik"><span class="fsaCanliIk"><span class="fsaCanliNokta"></span></span></span>Canlı</button>
-<button class="fsaAltBtn orta" onclick="fsaAltGit(this,'kupon')"><span class="ik">🎟️</span>Günün<br>Kuponu</button>
-<button class="fsaAltBtn" onclick="fsaAltGit(this,'arsiv')"><span class="ik">🗄️</span>Arşiv</button>
-<button class="fsaAltBtn" onclick="fsaAltGit(this,'defter')"><span class="ik">📓</span>Defter</button>
-</nav>
-<script>
-function fsaAltSayfa(id){var p=document.getElementById('fsaAsistanPanel');if(p)p.style.display='block';var dene=0;(function ac(){if(window.fsaSayfaAc){fsaSayfaAc(id);}else if(dene++<10)setTimeout(ac,200);})();}
-function fsaAltGit(btn,hedef){
-document.querySelectorAll('.fsaAltBtn').forEach(function(b){b.classList.remove('aktif')});btn.classList.add('aktif');
-if(hedef==='ana'){var p=document.getElementById('fsaAsistanPanel');if(p)p.style.display='none';window.scrollTo({top:0,behavior:'smooth'});}
-else if(hedef==='canli'){var d=document.getElementById('fsaDunku');if(d)d.scrollIntoView({behavior:'smooth',block:'start'});if(window.fsaSeritAcKapa)fsaSeritAcKapa('canli');}
-else if(hedef==='kupon'){fsaAltSayfa('kupon');}
-else if(hedef==='defter'){fsaAltSayfa('defter');}
-else if(hedef==='arsiv'){var a=document.getElementById('arsivCekmece');if(a){var g=document.getElementById('arsivGovde');if(g&&g.style.display==='none'&&window.arsivAcKapa)arsivAcKapa();a.scrollIntoView({behavior:'smooth',block:'start'});}else{var l=document.getElementById('liste');if(l)l.scrollIntoView({behavior:'smooth'});try{showLiveToast('Arşivde kart yok 📦')}catch(e){}}}
-}
-</script>
 </body></html>
