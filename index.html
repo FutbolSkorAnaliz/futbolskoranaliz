@@ -297,6 +297,9 @@ body{display:flex;flex-direction:column;height:auto!important;min-height:100%;ov
 })();
 </script>
 <style>body.fsaKayiyor *{box-shadow:none!important;text-shadow:none!important}#fsaCanliListe,#fsaProgramListe,#fsaDunkuListe,#fsaPuanListe{min-height:120px}#fsaTopSonuc{min-height:22px}#fsaTopLigler{min-height:46px}#fsaTopBulAra{min-height:44px}</style>
+<style>body.fsaAcilis *{animation-play-state:paused!important;box-shadow:none!important;text-shadow:none!important}</style>
+<script>document.addEventListener('DOMContentLoaded',function(){document.body.classList.add('fsaAcilis');
+setTimeout(function(){document.body.classList.remove('fsaAcilis');},3000);});</script>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>FutbolSkorAnaliz - V37</title>
 <link rel="manifest" href="manifest.json">
 <meta name="theme-color" content="#070B18">
