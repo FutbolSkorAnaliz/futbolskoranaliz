@@ -437,7 +437,10 @@ setInterval(function(){
    var kadro={ev:[],dep:[]};
    (oz.rosters||[]).forEach(function(r){var taraf=r.homeAway==='home'?'ev':'dep';(r.roster||[]).forEach(function(o){kadro[taraf].push({ad:(o.athlete||{}).displayName||'',ilk11:!!o.starter,mevki:(o.position||{}).abbreviation||''});kadro[taraf+'Dizilis']=r.formation||'';});});
    var gi=oz.gameInfo||{};
-   return {maclar:[{ev:m.ev,dep:m.dep,kadro:kadro,stad:(gi.venue&&gi.venue.fullName)||'',hakem:((gi.officials||[])[0]||{}).displayName||'',hava:gi.weather?((gi.weather.displayValue||'')+(gi.weather.temperature?' '+gi.weather.temperature+'°':'')):'',eksik:(oz.injuries||[]).map(function(t){return (t.injuries||[]).map(function(o){return (o.athlete||{}).displayName||'';}).filter(Boolean).join(', ');}).filter(Boolean).join(' | ')}]};
+   return {maclar:[{ev:m.ev,dep:m.dep,kadro:kadro,stad:(gi.venue&&gi.venue.fullName)||'',hakem:((gi.officials||[])[0]||{}).displayName||'',hava:gi.weather?((gi.weather.displayValue||'')+(gi.weather.temperature?' '+gi.weather.temperature+'°':'')):'',formEv:((oz.lastFiveGames||[])[0]&&oz.lastFiveGames[0].events||[]).map(function(e){return e.gameResult||'';}).join(' '),
+   formDep:((oz.lastFiveGames||[])[1]&&oz.lastFiveGames[1].events||[]).map(function(e){return e.gameResult||'';}).join(' '),
+   h2h:((oz.headToHeadGames||[])[0]&&oz.headToHeadGames[0].events||[]).slice(0,5).map(function(e){return (e.gameDate||'').slice(0,10)+' '+(e.score||'');}).join(', '),
+   eksik:(oz.injuries||[]).map(function(t){return (t.injuries||[]).map(function(o){return (o.athlete||{}).displayName||'';}).filter(Boolean).join(', ');}).filter(Boolean).join(' | ')}]};
   }).catch(function(){return null;}):Promise.resolve(null);
   detaySoz.then(function(detay){
    var d=null;if(detay&&detay.maclar)d=detay.maclar.find(function(x){return norm(x.ev)===norm(m.ev)&&norm(x.dep)===norm(m.dep);});
@@ -458,7 +461,8 @@ setInterval(function(){
     if(d.h2h)satirlar.push('H2H: '+d.h2h);
     function kadroSatir(liste,takim,dizilis){if(!liste||!liste.length)return '';
     var ilk=liste.filter(function(x){return x.ilk11;}).slice(0,11);if(ilk.length<11)ilk=liste.slice(0,11);
-    function grup(harfler){return ilk.filter(function(x){return harfler.indexOf((x.mevki||'').charAt(0))>-1;}).map(function(x){return x.ad;}).join(', ');}
+    function grup(harfler){var set={G:['GK','G'],D:['LB','CB','RB','LWB','RWB','WB','D','LCB','RCB'],M:['DM','CM','AM','LM','RM','M','CDM','CAM','LCM','RCM'],F:['ST','LW','RW','CF','F','LF','RF','SS']};
+     return ilk.filter(function(x){return set[harfler].indexOf((x.mevki||'').toUpperCase())>-1;}).map(function(x){return x.ad;}).join(', ');}
     var hatlar=[grup('G'),grup('D'),grup('M'),grup('F')].filter(Boolean);
     if(hatlar.length<2)return ilk.map(function(x){return x.ad;}).join(', ');
     return takim+(dizilis?' - '+dizilis:'')+' - '+hatlar.join('; ');}
@@ -549,7 +553,7 @@ setInterval(function(){
 </script>
 <style>body{opacity:0}body.fsaHazir{opacity:1}html{overflow-anchor:none}</style>
 <script>
-window.addEventListener('load',function(){setTimeout(function(){document.body.classList.add('fsaHazir');},350);});
+window.addEventListener('load',function(){setTimeout(function(){document.body.classList.add('fsaHazir');},900);});
 setTimeout(function(){document.body.classList.add('fsaHazir');},2500);
 </script>
 <script>
