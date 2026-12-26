@@ -363,7 +363,18 @@ body{padding-bottom:84px!important}
 .fsaCanliNokta{position:absolute;left:50%;top:50%;width:8px;height:8px;margin:-4px;border-radius:50%;background:#FF2222;animation:fsaNoktaYan 1.2s ease-in-out infinite}
 @keyframes fsaNoktaYan{0%,100%{opacity:1}50%{opacity:.25}}
 </style>
-<nav id="fsaAltCubuk">
+
+<div id="fsaCanliSayfa" style="display:none;position:fixed;left:0;right:0;top:0;bottom:74px;z-index:99980;background:linear-gradient(180deg,#16060F,#05070F);overflow-y:auto;padding:14px 12px 20px;box-sizing:border-box">
+<button onclick="fsaCanliKapat()" style="width:100%;padding:12px;border-radius:14px;border:1px solid rgba(255,90,120,.5);background:linear-gradient(90deg,rgba(160,10,40,.85),rgba(10,20,80,.85));color:#fff;font-weight:900;font-size:15px;cursor:pointer">← Geri</button>
+<div style="text-align:center;font-weight:900;font-size:19px;color:#fff;margin:14px 0">🔴 Canlı Skorlar</div>
+<div id="fsaCanliSayfaGovde"></div>
+</div>
+<script>
+var __fsaCanliEv=null;
+function fsaCanliAc(){var liste=document.getElementById('fsaCanliListe');var sayfa=document.getElementById('fsaCanliSayfa');if(!liste||!sayfa)return;if(!__fsaCanliEv)__fsaCanliEv={p:liste.parentNode,n:liste.nextSibling};document.getElementById('fsaCanliSayfaGovde').appendChild(liste);liste.style.display='block';sayfa.style.display='block';sayfa.scrollTop=0;}
+function fsaCanliKapat(){var liste=document.getElementById('fsaCanliListe');var sayfa=document.getElementById('fsaCanliSayfa');if(sayfa)sayfa.style.display='none';if(liste&&__fsaCanliEv){__fsaCanliEv.p.insertBefore(liste,__fsaCanliEv.n);liste.style.display='none';}}
+</script>
+<style>#fsaSayfa_kupon{max-height:calc(100dvh - 190px);overflow-y:auto!important;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;padding-bottom:16px;scrollbar-width:thin}#fsaSayfa_kupon .fsaIcerikKutu{max-height:none!important;overflow:visible!important}</style><nav id="fsaAltCubuk">
 <button class="fsaAltBtn aktif" onclick="fsaAltGit(this,'ana')"><svg viewBox="0 0 24 24"><path d="M4 11 12 4l8 7"/><path d="M6 10v10h12V10"/></svg>Ana Sayfa</button>
 <button class="fsaAltBtn" onclick="fsaAltGit(this,'canli')"><span class="fsaCanliIk"><span class="fsaCanliNokta"></span></span>Canlı</button>
 <button class="fsaAltBtn orta" onclick="fsaAltGit(this,'kupon')"><span class="halka"><svg viewBox="0 0 24 24"><path d="M4 8a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v2a2.5 2.5 0 0 0 0 5v1a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2v-1a2.5 2.5 0 0 0 0-5Z"/><path d="m9 15 6-6"/><circle cx="9.2" cy="9.2" r=".6" fill="currentColor"/><circle cx="14.8" cy="14.8" r=".6" fill="currentColor"/></svg></span>Günün<br>Kuponu</button>
@@ -371,14 +382,14 @@ body{padding-bottom:84px!important}
 <button class="fsaAltBtn" onclick="fsaAltGit(this,'defter')"><svg viewBox="0 0 24 24"><path d="M7 4h13v16H7z"/><path d="M7 4v16"/><path d="M4 7h3M4 12h3M4 17h3"/></svg>Defter</button>
 </nav>
 <script>
-function fsaAltSayfa(id){var p=document.getElementById('fsaAsistanPanel');if(p)p.style.display='block';var dene=0;(function ac(){if(window.fsaSayfaAc){fsaSayfaAc(id);}else if(dene++<10)setTimeout(ac,200);})();}
+function fsaAltSayfa(id){var p=document.getElementById('fsaAsistanPanel');if(p)p.style.display='block';var dene=0;(function ac(){var pg=document.getElementById('fsaSayfa_'+id);if(!pg&&window.fsaMenuKur){try{fsaMenuKur();}catch(e){}pg=document.getElementById('fsaSayfa_'+id);}if(window.fsaSayfaAc&&pg){fsaSayfaAc(id);if(pg.style.display!=='block'&&dene++<25)setTimeout(ac,200);}else if(dene++<25)setTimeout(ac,200);})();}
 function fsaAltGit(btn,hedef){
-document.querySelectorAll('.fsaAltBtn').forEach(function(b){b.classList.remove('aktif')});btn.classList.add('aktif');
+document.querySelectorAll('.fsaAltBtn').forEach(function(b){b.classList.remove('aktif')});btn.classList.add('aktif');if(hedef!=='canli'&&window.fsaCanliKapat)fsaCanliKapat();
 if(hedef==='ana'){var p=document.getElementById('fsaAsistanPanel');if(p)p.style.display='none';window.scrollTo({top:0,behavior:'smooth'});}
-else if(hedef==='canli'){var d=document.getElementById('fsaDunku');if(d)d.scrollIntoView({behavior:'smooth',block:'start'});if(window.fsaSeritAcKapa)fsaSeritAcKapa('canli');}
+else if(hedef==='canli'){var pp=document.getElementById('fsaAsistanPanel');if(pp)pp.style.display='none';fsaCanliAc();}
 else if(hedef==='kupon'){fsaAltSayfa('kupon');}
 else if(hedef==='defter'){fsaAltSayfa('defter');}
-else if(hedef==='arsiv'){var a=document.getElementById('arsivCekmece');if(a){var g=document.getElementById('arsivGovde');if(g&&g.style.display==='none'&&window.arsivAcKapa)arsivAcKapa();a.scrollIntoView({behavior:'smooth',block:'start'});}else{var l=document.getElementById('liste');if(l)l.scrollIntoView({behavior:'smooth'});try{showLiveToast('Arşivde kart yok 📦')}catch(e){}}}
+else if(hedef==='arsiv'){var pp2=document.getElementById('fsaAsistanPanel');if(pp2)pp2.style.display='none';var a=document.getElementById('arsivCekmece');if(a){var g=document.getElementById('arsivGovde');if(g&&g.style.display==='none'&&window.arsivAcKapa)arsivAcKapa();a.scrollIntoView({behavior:'smooth',block:'start'});}else{var l=document.getElementById('liste');if(l)l.scrollIntoView({behavior:'smooth'});try{showLiveToast('Arşivde kart yok 📦')}catch(e){}}}
 }
 </script>
 
@@ -2942,7 +2953,7 @@ html,body{overflow-x:hidden!important}
   // ekstra kutulari tek tek
   var ekAdlar=[['ruh','Ruh Hali'],['dedektif','Dedektif'],['firtina','Fırtına'],['sur','Sur Duvarı'],['asansor','Asansör'],['seri','Seri Bozucu'],['defter','Defter']];
   var ekKutular=ekstra?Array.from(ekstra.querySelectorAll('.fsaEkKutu')):[];
-  if(ekKutular.length<7&&fsaMenuDeneme<24){setTimeout(fsaMenuKur,500);return;}
+  if(ekKutular.length<7&&fsaMenuDeneme<60){setTimeout(fsaMenuKur,150);return;}
   ekAdlar.forEach(function(e,i){ if(ekKutular[i])sayfalar[e[0]]=[e[0],e[1],'',ekKutular[i]]; });
   var kuponBtn=document.getElementById('fsaKuponResim');
   [['soru','Soru Sor'],['kurucu','Kupon Kurucu'],['risk','Risk Bekçisi'],['koc','Defter Koçu']].forEach(function(e){
@@ -2986,7 +2997,7 @@ html,body{overflow-x:hidden!important}
     panel.scrollTop=0;
   };
   }
-  setTimeout(fsaMenuKur,600);
+  window.fsaMenuKur=fsaMenuKur;setTimeout(fsaMenuKur,50);
 })();
 </script>
 
