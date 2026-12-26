@@ -381,6 +381,16 @@ document.addEventListener('click',function(e){
  if(e.target.textContent&&e.target.textContent.indexOf('Kuponu Açıkla')>-1){setTimeout(function(){var c=document.getElementById('fsaKuponCevap');if(c){c.style.minHeight='40px';c.scrollIntoView({behavior:'smooth',block:'center'});}},150);}
 },true);
 </script>
+<style>*{-webkit-tap-highlight-color:transparent!important}button:focus,button:active{outline:none!important}</style>
+<script>
+setInterval(function(){
+ document.querySelectorAll('#fsaSayfa_kupon button').forEach(function(b){
+  if(b.textContent.indexOf('Kuponu Açıkla')>-1&&!b.__fsaBagli){b.__fsaBagli=1;b.removeAttribute('onclick');
+   b.onclick=function(){var sayfa=document.getElementById('fsaSayfa_kupon');var kutu=sayfa.querySelector('.fsaIcerikKutu');var metin=kutu?kutu.textContent:sayfa.textContent;
+    if(window.fsaAI)fsaAI('Şu kuponu neden seçtiğini kâhin diliyle açıkla, sadece verilen oranları kullan: '+metin,'fsaKuponCevap');
+    setTimeout(function(){var c=document.getElementById('fsaKuponCevap');if(c)c.scrollIntoView({behavior:'smooth',block:'center'});},200);};}});
+},1000);
+</script>
 <nav id="fsaAltCubuk">
 <button class="fsaAltBtn aktif" onclick="fsaAltGit(this,'ana')"><svg viewBox="0 0 24 24"><path d="M4 11 12 4l8 7"/><path d="M6 10v10h12V10"/></svg>Ana Sayfa</button>
 <button class="fsaAltBtn" onclick="fsaAltGit(this,'canli')"><span class="fsaCanliIk"><span class="fsaCanliNokta"></span></span>Canlı</button>
