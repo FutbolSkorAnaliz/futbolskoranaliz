@@ -594,10 +594,7 @@ setInterval(function(){
  if(mod&&motor&&motor.parentNode&&mod.previousSibling!==motor)motor.parentNode.insertBefore(mod,motor.nextSibling);}
  tasi();setTimeout(tasi,100);setTimeout(tasi,500);})();
 </script>
-<script>
-setInterval(function(){var p=document.getElementById('fsaAsistanPanel');
- var izg=document.getElementById('fsaIzgara');if(izg&&!document.getElementById('fsaAsistanBosluk')){var d=document.createElement('div');d.id='fsaAsistanBosluk';d.style.height='220px';izg.parentNode.appendChild(d);}},1000);
-</script>
+
 <nav id="fsaAltCubuk">
 <button class="fsaAltBtn aktif" onclick="fsaAltGit(this,'ana')"><svg viewBox="0 0 24 24"><path d="M4 11 12 4l8 7"/><path d="M6 10v10h12V10"/></svg>Ana Sayfa</button>
 <button class="fsaAltBtn" onclick="fsaAltGit(this,'canli')"><span class="fsaCanliIk"><span class="fsaCanliNokta"></span></span>Canlı</button>
@@ -647,7 +644,7 @@ else if(hedef==='arsiv'){var pp2=document.getElementById('fsaAsistanPanel');if(p
 .fsaTopMac b{color:#fff;font-size:14px}
 .fsaTopMac span{font-size:12px;color:#94A3B8}
 </style>
-<div id="fsaTemaWrap"><div id="fsaTemaKutu"><button id="fsaTemaGun" onclick="fsaTemaUygula('gunduz')" aria-label="Gündüz"><span class="fsaTemaBuyuk">☀️</span></button><button id="fsaTemaGece" onclick="fsaTemaUygula('gece')" aria-label="Gece"><span class="fsaTemaBuyuk">🌙</span></button></div></div>
+
 
 <script>
 function fsaTemaUygula(mod){ document.body.classList.toggle('gunduz', mod==='gunduz'); document.documentElement.classList.toggle('gunduz', mod==='gunduz'); var g=document.getElementById('fsaTemaGun'); var n=document.getElementById('fsaTemaGece'); if(g&&n){ if(mod==='gunduz'){ g.classList.add('aktif'); g.classList.remove('pasif'); n.classList.add('pasif'); n.classList.remove('aktif'); } else { n.classList.add('aktif'); n.classList.remove('pasif'); g.classList.add('pasif'); g.classList.remove('aktif'); } } try{ localStorage.setItem('fsaTema', mod); }catch(e){} }
@@ -909,16 +906,9 @@ document.addEventListener('DOMContentLoaded', function(){
 #fsaAsistanPanel textarea{width:100%;box-sizing:border-box;background:#040614;color:#fff;border:1px solid #2A3550;border-radius:10px;padding:8px;font-size:12px;line-height:1.5}
 .fsaAsistanBtn{width:100%;padding:11px;border:none;border-radius:999px;font-weight:900;font-size:14px;cursor:pointer;margin-top:8px}
 </style>
-<div id="fsaAsistanBalon" title="Asistan" onclick="if(window.__fsaBalonTikEngelle)return;var p=document.getElementById('fsaAsistanPanel');p.style.display=(p.style.display==='none'||!p.style.display)?'block':'none';if(p.style.display==='block'&&window.fsaSayfaAc)fsaSayfaAc(null)"><span id="fsaCanliRozet" onclick="event.stopPropagation();document.getElementById('fsaDunku').scrollIntoView({behavior:'smooth',block:'start'});if(document.getElementById('fsaCanliListe').style.display==='none')fsaSeritAcKapa('canli');" style="display:none;position:absolute;top:-4px;right:-4px;min-width:22px;height:22px;border-radius:999px;background:#DC2626;color:#fff;font-size:12px;font-weight:900;align-items:center;justify-content:center;padding:0 5px;border:2px solid #16060C;box-sizing:border-box;cursor:pointer;z-index:2"></span></div>
+<div id="fsaAsistanBalon" title="Asistan" onclick="if(window.__fsaBalonTikEngelle)return;var p=document.getElementById('fsaAsistanPanel');p.style.display=(p.style.display==='none'||!p.style.display)?'block':'none';if(p.style.display==='block'){if(!document.getElementById('fsaIzgara')&&window.fsaMenuKur)try{fsaMenuKur()}catch(e){} if(window.fsaSayfaAc)fsaSayfaAc(null)}"><span id="fsaCanliRozet" onclick="event.stopPropagation();document.getElementById('fsaDunku').scrollIntoView({behavior:'smooth',block:'start'});if(document.getElementById('fsaCanliListe').style.display==='none')fsaSeritAcKapa('canli');" style="display:none;position:absolute;top:-4px;right:-4px;min-width:22px;height:22px;border-radius:999px;background:#DC2626;color:#fff;font-size:12px;font-weight:900;align-items:center;justify-content:center;padding:0 5px;border:2px solid #16060C;box-sizing:border-box;cursor:pointer;z-index:2"></span></div>
 <div id="fsaAsistanPanel" style="display:none">
   <div style="display:flex;justify-content:space-between;align-items:center"><b style="font-size:17px">🍒 Asistan <span style="font-size:10px;color:#FDA4AF">v85</span></b><button onclick="document.getElementById('fsaAsistanPanel').style.display='none'" style="width:30px;height:30px;min-width:30px;border-radius:50%;background:#DC2626;color:#fff;border:none;font-weight:900;cursor:pointer;line-height:1;padding:0">✕</button></div>
-  <div style="color:#94A3B8;font-size:12px;line-height:1.5;margin-top:6px">AI'dan aldığın kodu buraya yapıştır, sonra Temizle + Motora Yapıştır'a bas.</div>
-  
-  <textarea id="fsaAsistanBlok" rows="8" placeholder="Blok burada çıkacak... AI'dan aldığın kodu buraya yapıştır, sonra Temizle + Motora Yapıştır'a bas."></textarea>
-  <button class="fsaAsistanBtn" onclick="fsaAsistanMotora()" style="background:linear-gradient(180deg,#22C55E,#15803D);color:#fff">🧹 Temizle + Motora Yapıştır</button>
-  <button class="fsaAsistanBtn" onclick="fsaAsistanSor()" style="background:linear-gradient(180deg,#3B82F6,#1D4ED8);color:#fff">🍒 Bana Sor — Soruyu Kopyala</button>
-  <a href="https://www.meta.ai/" target="_blank" style="display:block;text-align:center;text-decoration:none" class="fsaAsistanBtn" style="background:#1E293B;color:#fff">↗ Meta AI'ı Aç</a>
-  <div style="display:flex;gap:8px;margin-top:8px"><button class="fsaAsistanBtn" onclick="document.getElementById('fsaAsistanPanel').style.display='none';try{kuponYap()}catch(e){}" style="background:#B91C1C;color:#fff;margin-top:0">🎫 Kupon Yap</button><button class="fsaAsistanBtn" onclick="document.getElementById('fsaAsistanPanel').style.display='none';try{document.getElementById('fsaMotor').scrollIntoView({behavior:'smooth'})}catch(e){}" style="background:#1E293B;color:#fff;margin-top:0">⬆️ Motora Git</button></div>
 </div>
 <script>
 function fsaAsistanToast(m){try{if(typeof showLiveToast==='function'){showLiveToast(m);return;}}catch(e){}try{alert(m);}catch(e){}}
@@ -3130,7 +3120,7 @@ html,body{overflow-x:hidden!important}
 </style>
 
 <style>
-#fsaIzgara{text-align:center;color:#EDE9FE}
+#fsaIzgara{text-align:center;color:#EDE9FE;padding-bottom:150px}
 .fsaBolumBaslik{display:flex;align-items:center;justify-content:center;gap:10px;margin:14px 0 8px;color:#FCD34D;font-weight:900;letter-spacing:2px;font-size:17px}
 .fsaBolumBaslik img{width:44px;height:44px;border-radius:50%;border:2px solid #B45309;object-fit:cover}
 .fsaIzgaraSatir{display:grid;gap:8px;margin-bottom:8px}
@@ -3196,9 +3186,7 @@ html,body{overflow-x:hidden!important}
   '<div class="fsaBolumBaslik"><img src="'+IKON.ai+'">YAPAY ZEKA</div>'+
   satir(4,['soru','kurucu','risk','koc'])+
   '<div class="fsaBolumBaslik"><img src="'+IKON.sim+'">SİMÜLASYON</div>'+
-  satir(3,['sezon','paralel','kapsul'])+
-  '<div class="fsaBolumBaslik">🍒 Asistan Blok</div>'+
-  '<div class="fsaIzgaraSatir" style="grid-template-columns:1fr"><div class="fsaIkonKutu" onclick="fsaSayfaAc(\'asistan\')">🍒 Blok İşleri</div></div>';
+  satir(3,['sezon','paralel','kapsul']);
   panel.insertBefore(izgara,baslik.nextSibling);
   Object.keys(sayfalar).forEach(function(id){
     var s=sayfalar[id];
@@ -3208,10 +3196,7 @@ html,body{overflow-x:hidden!important}
     if(id==='defter'&&kuponBtn)d.appendChild(kuponBtn);
     panel.appendChild(d);
   });
-  var asD=document.createElement('div'); asD.className='fsaSayfa'; asD.id='fsaSayfa_asistan';
-  asD.innerHTML='<button class="fsaGeri" onclick="fsaSayfaAc(null)">← Geri</button>';
-  asistanNodes.forEach(function(n){asD.appendChild(n);});
-  panel.appendChild(asD);
+  asistanNodes.forEach(function(n){n.remove();});
   if(medyum)medyum.style.display='none';
   if(ekstra)ekstra.style.display='none';
   window.fsaSayfaAc=function(id){
