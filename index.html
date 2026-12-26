@@ -39,7 +39,7 @@ function taraflar(ev){var c=ev.competitions[0],evT=null,depT=null,evG=0,depG=0;
 function saatStr(iso){var d=new Date(iso);return String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0')}
 function cevap(veri){return Promise.resolve(new Response(JSON.stringify(veri),{headers:{'Content-Type':'application/json'}}))}
 function canliProgram(){
- return tahta(0).then(function(liste){
+ return Promise.all([tahta(-1),tahta(0)]).then(function(parcalar){var liste=[].concat.apply([],parcalar);
   var canli=[],program=[],bugun=new Date().toDateString();
   liste.forEach(function(x){var ev=x.ev,t=taraflar(ev);if(!t.ev||!t.dep)return;
    var tip=(ev.status&&ev.status.type)||{},durum=tip.state;
@@ -272,10 +272,10 @@ window.fetch=function(u,o){
 };
 })();
 </script>
-<style>html{background:#05070F}html{overflow-anchor:none}html,body{overscroll-behavior-y:none}</style>
+<style>html{background:#05070F}html{overflow-anchor:none}</style>
 
 <style>
-body{display:flex;flex-direction:column}
+body{display:flex;flex-direction:column;height:auto!important;min-height:100%;overflow-y:auto!important}body>*{flex-shrink:0}
 #fsaTemaWrap{order:1}#fsaTopBul{order:2}#fsaDunku{order:3}
 #fsaCanliListe,#fsaDunkuListe,#fsaProgramListe,#fsaPuanListe{order:4}
 #fsaMonteBtn{order:5}#fsaEvetBtn{order:6}#fsaMotor{order:7}#fsaModWrap{order:8}
