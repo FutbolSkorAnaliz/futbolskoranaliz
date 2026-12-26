@@ -4,7 +4,7 @@
 
 <script>/* DIREKT ESPN: robot yok, tarayici ceker (GitHub surumu) */
 (function(){
-var LIGLER=[['tur.1','Süper Lig'],['eng.1','Premier League'],['esp.1','La Liga'],['ita.1','Serie A'],['ger.1','Bundesliga'],['fra.1','Ligue 1'],['uefa.champions','UEFA Şampiyonlar Ligi'],['uefa.europa','UEFA Avrupa Ligi'],['uefa.europa.conf','UEFA Konferans Ligi'],['eng.2','Championship'],['eng.3','League One'],['eng.4','League Two'],['eng.5','National League'],['sco.1','İskoçya Premiership'],['sco.2','İskoçya Championship'],['sco.3','İskoçya League One'],['sco.4','İskoçya League Two'],['esp.2','La Liga 2'],['ita.2','Serie B'],['ger.2','2. Bundesliga'],['bel.1','Belçika Pro League'],['ned.1','Eredivisie'],['fra.2','Ligue 2'],['por.1','Portekiz Primeira Liga'],['gre.1','Yunanistan Süper Lig'],['arg.1','Arjantin Primera'],['aut.1','Avusturya Bundesliga'],['bra.1','Brezilya Serie A'],['chn.1','Çin Süper Lig'],['den.1','Danimarka Süper Lig'],['fin.1','Finlandiya Veikkausliiga'],['irl.1','İrlanda Premier'],['jpn.1','Japonya J1'],['mex.1','Meksika Liga MX'],['nor.1','Norveç Eliteserien'],['pol.1','Polonya Ekstraklasa'],['rou.1','Romanya Liga 1'],['rus.1','Rusya Premier Lig'],['swe.1','İsveç Allsvenskan'],['sui.1','İsviçre Süper Lig'],['usa.1','ABD MLS']];
+var LIGLER=[['tur.1','Süper Lig'],['eng.1','Premier League'],['esp.1','La Liga'],['ita.1','Serie A'],['ger.1','Bundesliga'],['fra.1','Ligue 1'],['uefa.champions','UEFA Şampiyonlar Ligi'],['uefa.europa','UEFA Avrupa Ligi'],['uefa.europa.conf','UEFA Konferans Ligi'],['eng.2','Championship'],['eng.3','League One'],['eng.4','League Two'],['eng.5','National League'],['sco.1','İskoçya Premiership'],['sco.2','İskoçya Championship'],['sco.3','İskoçya League One'],['sco.4','İskoçya League Two'],['esp.2','La Liga 2'],['ita.2','Serie B'],['ger.2','2. Bundesliga'],['bel.1','Belçika Pro League'],['ned.1','Eredivisie'],['fra.2','Ligue 2'],['por.1','Portekiz Primeira Liga'],['gre.1','Yunanistan Süper Lig'],['arg.1','Arjantin Primera'],['aut.1','Avusturya Bundesliga'],['bra.1','Brezilya Serie A'],['chn.1','Çin Süper Lig'],['den.1','Danimarka Süper Lig'],['fin.1','Finlandiya Veikkausliiga'],['irl.1','İrlanda Premier'],['jpn.1','Japonya J1'],['mex.1','Meksika Liga MX'],['nor.1','Norveç Eliteserien'],['pol.1','Polonya Ekstraklasa'],['rou.1','Romanya Liga 1'],['rus.1','Rusya Premier Lig'],['swe.1','İsveç Allsvenskan'],['sui.1','İsviçre Süper Lig'],['usa.1','ABD MLS'],['aus.1','Avustralya A-League'],['qat.1','Katar Yıldızlar Ligi'],['ksa.1','Suudi Arabistan Pro Lig'],['kor.1','Güney Kore K League 1'],['cro.1','Hırvatistan HNL'],['cze.1','Çekya 1. Lig'],['ukr.1','Ukrayna Premier Lig'],['wal.1','Galler Premier Lig']];
 var __hamFetch=window.fetch.bind(window);function eskiFetch(u,o){if(typeof u==='string'&&/site\.api\.espn\.com|sports\.core\.api\.espn\.com|football-data\.co\.uk/.test(u)){return __hamFetch('https://espn-araci.turkmenibrahim3474.workers.dev/?u='+encodeURIComponent(u),o)}return __hamFetch(u,o)}
 function tarihStr(d){return d.getFullYear()+String(d.getMonth()+1).padStart(2,'0')+String(d.getDate()).padStart(2,'0')}
 var ESPN_KUYRUK=[],ESPN_AKTIF=0;
@@ -945,7 +945,7 @@ input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:30px;heigh
   .xg-kpi4{grid-template-columns:repeat(2,1fr)}
 }
 </style>
-</head>
+<style>.sut-satir{min-height:38px;position:relative}.sut-satir span{position:static!important;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.sut-liste{max-height:320px}</style></head>
 <body>
 
 <div id="ana">
@@ -1250,12 +1250,8 @@ function ensembleHesap(m,h){
 }
 
 function macCanliDurum(m,h){
-  var seed=(m.ev.length*13+m.dep.length*7+m.eloEv)%35;
-  var dk=52+seed;
-  var g1=h.lEv>=h.lDep+0.45?2:(h.lEv>=h.lDep?1:0);
-  var g2=h.lDep>=h.lEv+0.55?1:0;
-  if(g1===g2)g1+=1;
-  return {dk:dk,skor:g1+"–"+g2,g1:g1,g2:g2};
+  if(m.dakika>0)return {dk:m.dakika,skor:(m.canliEv||0)+"–"+(m.canliDep||0),g1:m.canliEv||0,g2:m.canliDep||0};
+  return {dk:0,skor:"0–0",g1:0,g2:0};
 }
 function kartZenginIcerik(i,b,m,h){
   var c=macCanliDurum(m,h);
@@ -2119,7 +2115,7 @@ function cizDakika(){
     if(!_yaz()){var _iv=setInterval(function(){if(_yaz()||_dn>60)clearInterval(_iv)},1000)}}
   if(m.dakika>0){(function(){
     var _get=function(u){return fetch(u).then(function(r){return r.json()})};
-    var kod=m.kod||(/yunan/i.test(m.lig)?'gre.1':(/süper/i.test(m.lig)?'tur.1':''));
+    var kod=m.kod||(/premier/i.test(m.lig)?'eng.1':(/la liga|ispanya/i.test(m.lig)?'esp.1':(/bundesliga|almanya/i.test(m.lig)?'ger.1':(/serie|italya/i.test(m.lig)?'ita.1':(/ligue|fransa/i.test(m.lig)?'fra.1':(/yunan/i.test(m.lig)?'gre.1':(/süper/i.test(m.lig)?'tur.1':(/hollanda|eredivisie/i.test(m.lig)?'ned.1':(/portekiz/i.test(m.lig)?'por.1':(/belçika/i.test(m.lig)?'bel.1':(/şampiyonlar/i.test(m.lig)?'uefa.champions':(/avrupa ligi/i.test(m.lig)?'uefa.europa':''))))))))))));
     var ozet=function(id){return _get('https://site.api.espn.com/apis/site/v2/sports/soccer/'+kod+'/summary?event='+id)};
     var is=(m.evId&&kod)?ozet(m.evId):(kod?_get('https://site.api.espn.com/apis/site/v2/sports/soccer/'+kod+'/scoreboard').then(function(sb){
       var ev=(sb.events||[]).find(function(e){var n=(e.name||'').toLowerCase();return n.indexOf(m.ev.toLowerCase().split(' ')[0])>-1&&n.indexOf(m.dep.toLowerCase().split(' ')[0])>-1});
@@ -2135,7 +2131,7 @@ function cizDakika(){
     barGuncelle('posEv','posDep','posEvB','posDepB',ist.pos,100-ist.pos,function(v){return '%'+v});
     barGuncelle('sutEv','sutDep','sutEvB','sutDepB',ist.sut[0],ist.sut[1]);
     barGuncelle('isEv','isDep','isEvB','isDepB',ist.isabet[0],ist.isabet[1]);
-    ist.xg=[ist.isabet[0]*0.18+Math.max(0,ist.sut[0]-ist.isabet[0])*0.05,ist.isabet[1]*0.18+Math.max(0,ist.sut[1]-ist.isabet[1])*0.05];barGuncelle('xgEvC','xgDepC','xgEvB','xgDepB',ist.xg[0],ist.xg[1],function(v){return v.toFixed(2)});
+    try{var _sh=sutHavuzuUret(m);var _xg=[0,0],_st=[0,0],_is=[0,0];_sh.forEach(function(x){_xg[x.taraf]+=x.xg;_st[x.taraf]++;if(x.durum==='gol'||x.durum==='kurtaris'||x.durum==='isabet')_is[x.taraf]++;});ist.xg=_xg;if(!ist.sut[0]&&!ist.sut[1]){ist.sut=_st;ist.isabet=_is;barGuncelle('sutEv','sutDep','sutEvB','sutDepB',ist.sut[0],ist.sut[1]);barGuncelle('isEv','isDep','isEvB','isDepB',ist.isabet[0],ist.isabet[1]);}}catch(e){ist.xg=[0,0];}barGuncelle('xgEvC','xgDepC','xgEvB','xgDepB',ist.xg[0],ist.xg[1],function(v){return v.toFixed(2)});
     barGuncelle('korEv','korDep','korEvB','korDepB',ist.kor[0],ist.kor[1]);
     barGuncelle('sariEv','sariDep','sariEvB','sariDepB',ist.sari[0],ist.sari[1]);
   }).catch(function(){});})();}
@@ -2157,6 +2153,7 @@ function cizDakika(){
     if(mb.children.length>32)mb.removeChild(mb.firstChild);
     if(md)md.textContent=taraf===0?m.ev+' baskısı':(taraf===1?m.dep+' baskısı':'Orta saha');
   }
+  try{sutHavuzuUret(m).forEach(function(x){momEkle(x.taraf,Math.min(1,x.xg*3));});}catch(e){}
   function yorumRender(){
     var y=document.getElementById('yorum');if(!y)return;
     var liste=gecmis.filter(function(o){
@@ -2411,7 +2408,7 @@ function cizSut(){
 
     var topXg=gosterilen.reduce(function(t,s){return t+s.xg},0);
     var isabetSay=gosterilen.filter(function(s){return s.durum==='gol'||s.durum==='kurtaris'||s.durum==='isabet'}).length;
-    var buyukSans=gosterilen.filter(function(s){return s.xg>=0.25}).length;
+    var buyukSans=gosterilen.filter(function(s){return s.xg>=0.15}).length;
     document.getElementById('xgKpi4').innerHTML=
       '<div class="xg-kpi"><small>TOPLAM xG</small><strong style="color:var(--emerald)">'+topXg.toFixed(2)+'</strong></div>'+
       '<div class="xg-kpi"><small>ŞUT</small><strong>'+gosterilen.length+'</strong></div>'+
