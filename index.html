@@ -494,10 +494,10 @@ setInterval(function(){
 </script>
 <script>
 (function(){
- var toplam=null;
+ var toplam=parseInt(localStorage.getItem('fsaGelecekSayi')||'0')||null;
  function cek(){fetch('odds.json').then(function(r){return r.json();}).then(function(veri){
   var simdi=Date.now();
-  toplam=(veri||[]).filter(function(m){return m.ev&&m.dep&&(!m.tarih||new Date(m.tarih).getTime()>simdi-3*3600000);}).length;
+  toplam=(veri||[]).filter(function(m){return m.ev&&m.dep&&(!m.tarih||new Date(m.tarih).getTime()>simdi-3*3600000);}).length;try{localStorage.setItem('fsaGelecekSayi',toplam);}catch(e){}
  }).catch(function(){});}
  cek();setInterval(cek,300000);
  setInterval(function(){var sayac=document.getElementById('fsaMotorSayac');if(!sayac)return;
@@ -627,7 +627,7 @@ function fsaTemaDegistir(){ var yeni = document.body.classList.contains('gunduz'
 </script>
 <div id="fsaModWrap"><div id="fsaModKutu"><button id="fsaModModel" onclick="fsaModSec('model')" aria-label="Model Analizi"><span class="fsaModBuyuk">☀️</span><span class="fsaModEtiket">MODEL</span></button><button id="fsaModPiyasa" onclick="fsaModSec('piyasa')" aria-label="Piyasa Analizi"><span class="fsaModBuyuk">🌙</span><span class="fsaModEtiket">PİYASA</span></button></div><div id="fsaModAciklama">☀️ Model: xG + Form + H2H &nbsp;|&nbsp; 🌙 Piyasa: Oranların dediği</div></div>
 <div id="fsaTopBul">
-  <button onclick="fsaTopYukleTik()" id="fsaTopYukleBtn" style="width:100%;padding:13px;border-radius:14px;border:0;background:linear-gradient(180deg,#DC2626,#991B1B);color:#fff;font-weight:900;font-size:15px;margin-bottom:8px;cursor:pointer">📥 MAÇLARI YÜKLE - 60 Dosya</button>
+  
   <input id="fsaTopBulAra" placeholder="🔍 Maç bul... Takım yaz — örn: Galatasaray, Liverpool, Real Madrid" autocomplete="off">
   <div id="fsaTopLigler">
     <button class="fsaTopLigBtn aktif" data-lig="" onclick="fsaTopLigSec(this,'')">Tümü</button>
@@ -655,7 +655,7 @@ function fsaTemaDegistir(){ var yeni = document.body.classList.contains('gunduz'
     <button class="fsaTopGunBtn" data-gun="bugun" onclick="fsaTopGunSec(this)">📅 Bugün</button>
     <button class="fsaTopGunBtn" data-gun="yarin" onclick="fsaTopGunSec(this)">📅 Yarın</button>
   </div>
-  <div id="fsaTopSonuc">11134 maç yüklendi — şimdi takım yaz</div>
+  <div id="fsaTopSonuc">Maçlar yükleniyor — şimdi takım yaz</div>
   <div id="fsaTopListe"></div>
   <button id="fsaTopKapat" onclick="fsaTopAcKapa()">🔍 Maç Ara ▼ — listeyi aç</button>
 </div>
@@ -828,7 +828,7 @@ function fsaTopCiz(){
       sonuc.textContent="En üstteki kırmızı 'YENI V10 - MACLARI YUKLE' butonuna bas, 2 sn bekle, sonra ara.";
       el.innerHTML="";
     } else {
-      sonuc.textContent="11134 maç yüklendi — şimdi takım yaz";
+      sonuc.textContent="Maçlar yükleniyor — şimdi takım yaz";
       el.innerHTML="";
     }
     return;
@@ -845,7 +845,7 @@ function fsaTopCiz(){
     return true;
   });
   if(!q && !lig && !gun){
-    sonuc.textContent="11134 maç yüklendi — şimdi takım yaz";
+    sonuc.textContent="Maçlar yükleniyor — şimdi takım yaz";
     el.innerHTML="";
     return;
   }
@@ -883,9 +883,8 @@ document.addEventListener('DOMContentLoaded', function(){
 <div id="fsaAsistanBalon" title="Asistan" onclick="if(window.__fsaBalonTikEngelle)return;var p=document.getElementById('fsaAsistanPanel');p.style.display=(p.style.display==='none'||!p.style.display)?'block':'none';if(p.style.display==='block'&&window.fsaSayfaAc)fsaSayfaAc(null)"><span id="fsaCanliRozet" onclick="event.stopPropagation();document.getElementById('fsaDunku').scrollIntoView({behavior:'smooth',block:'start'});if(document.getElementById('fsaCanliListe').style.display==='none')fsaSeritAcKapa('canli');" style="display:none;position:absolute;top:-4px;right:-4px;min-width:22px;height:22px;border-radius:999px;background:#DC2626;color:#fff;font-size:12px;font-weight:900;align-items:center;justify-content:center;padding:0 5px;border:2px solid #16060C;box-sizing:border-box;cursor:pointer;z-index:2"></span></div>
 <div id="fsaAsistanPanel" style="display:none">
   <div style="display:flex;justify-content:space-between;align-items:center"><b style="font-size:17px">🍒 Asistan <span style="font-size:10px;color:#FDA4AF">v85</span></b><button onclick="document.getElementById('fsaAsistanPanel').style.display='none'" style="width:30px;height:30px;min-width:30px;border-radius:50%;background:#DC2626;color:#fff;border:none;font-weight:900;cursor:pointer;line-height:1;padding:0">✕</button></div>
-  <div style="color:#94A3B8;font-size:12px;line-height:1.5;margin-top:6px">Takımları yaz, formatı düzgün <b style="color:#fff">boş blok</b> hazırlayayım. Oran + bilgiler uydurmam — gerçek blok için <b style="color:#fff">Bana Sor</b>'dan soruyu kopyala — soru artık <b style="color:#fff">20 oran + tüm bilgileri</b> istiyor — soru artık <b style="color:#fff">sadece kod ver</b> diye emrediyor, yazıyla anlatmıyor.</div>
-  <div style="display:flex;gap:8px;margin-top:10px"><input id="fsaAsistanEv" placeholder="Ev takımı"><input id="fsaAsistanDep" placeholder="Dep takımı"></div>
-  <div style="display:flex;gap:8px"><button class="fsaAsistanBtn" onclick="fsaAsistanBlok()" style="background:linear-gradient(180deg,#E11D48,#881337);color:#fff;margin-top:8px">📋 Blok Oluştur</button><button class="fsaAsistanBtn" onclick="fsaAsistanBlokTemizle()" style="background:linear-gradient(180deg,#475569,#1E293B);color:#fff;margin-top:8px">🧹 Blok Temizle</button></div>
+  <div style="color:#94A3B8;font-size:12px;line-height:1.5;margin-top:6px">AI'dan aldığın kodu buraya yapıştır, sonra Temizle + Motora Yapıştır'a bas.</div>
+  
   <textarea id="fsaAsistanBlok" rows="8" placeholder="Blok burada çıkacak... AI'dan aldığın kodu buraya yapıştır, sonra Temizle + Motora Yapıştır'a bas."></textarea>
   <button class="fsaAsistanBtn" onclick="fsaAsistanMotora()" style="background:linear-gradient(180deg,#22C55E,#15803D);color:#fff">🧹 Temizle + Motora Yapıştır</button>
   <button class="fsaAsistanBtn" onclick="fsaAsistanSor()" style="background:linear-gradient(180deg,#3B82F6,#1D4ED8);color:#fff">🍒 Bana Sor — Soruyu Kopyala</button>
@@ -951,9 +950,7 @@ setInterval(fsaStatsRender, 2000);
 
 </div>
 
-<div class="card" style="border:1px solid #10B981;background:linear-gradient(180deg,#06171A,#0A1022)">
-<b>⚙️ MODEL AYARI • UZMAN MODU 🔒</b><div class="small" style="margin-top:6px;line-height:1.6">Sen ayarlamana gerek yok, ben senin için en gerçekçi ayarı kilitledim:<br>• <b style="color:#fff">Ev Avantajı: 0.15</b> — Piyasa zaten saydığı için yarıya indirildi<br>• <b style="color:#fff">Form Etkisi: 0.09</b> — Piyasa zaten saydığı için yarıya indirildi<br>• <b style="color:#fff">Gol Temposu: 1.00</b> — Lig ortalaması 2.6 gol<br><span style="color:#10B981">✅ Ayarlar otomatik, sen sadece oran gir, gerisini model halletsin.</span></div>
-</div>
+
 
 
 <div class="card" id="kuponPanel" style="display:none;background:linear-gradient(180deg,#0A0A1F,#050816) padding-box,linear-gradient(135deg,#EF4444,#7C3AED,#3B82F6) border-box;border:2px solid transparent;border-radius:20px;box-shadow:0 0 24px rgba(239,68,68,.5),0 0 40px rgba(59,130,246,.35);overflow:hidden;box-sizing:border-box"><div style="display:flex;justify-content:space-between;align-items:center"><b style="font-size:22px;letter-spacing:1px;display:flex;align-items:center;gap:10px"><span style="display:inline-block;width:16px;height:16px;border-radius:50%;background:#EF4444;box-shadow:0 0 14px rgba(239,68,68,.9);flex:none"></span>KUPONUM</b><span style="display:flex;align-items:center;gap:6px;border:1.5px solid #38BDF8;color:#38BDF8;border-radius:999px;padding:5px 12px;font-size:12px;font-weight:800;box-shadow:0 0 12px rgba(56,189,248,.7)">🎫 <span id="kuponSayi">0 MAÇ</span></span></div><div id="kuponListe" style="margin:8px 0"></div><div id="kuponOzet" style="font-weight:800"></div><div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;min-width:0;box-sizing:border-box;margin-top:14px;background:#0B1226;border:1px solid rgba(148,163,184,.35);border-radius:999px;padding:10px 14px">💳 <span style="flex:1;font-size:14px">Kupon Tutarı:</span><span style="display:flex;align-items:center;gap:6px;background:#050816;border:1px solid rgba(148,163,184,.45);border-radius:999px;padding:6px 14px"><input id="kuponKasa" type="number" value="100" oninput="kuponRender()" style="width:70px;padding:0;border:none;background:transparent;color:#fff;font-weight:900;font-size:17px;text-align:right;outline:none"><span style="font-weight:800">₺</span></span></div><div style="margin-top:14px;box-sizing:border-box"><button onclick="kuponTemizle()" style="width:100%;box-sizing:border-box;padding:13px 10px;border:none;border-radius:999px;background:linear-gradient(180deg,#FF2D2D,#B91C1C);color:#fff;font-weight:900;font-size:16px;box-shadow:0 0 18px rgba(239,68,68,.7);cursor:pointer;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">≪ ⚡ Kuponu Temizle ≫</button></div><div style="display:flex;gap:8px;align-items:flex-start;margin-top:14px;background:rgba(56,189,248,.08);border:1px solid rgba(56,189,248,.3);border-radius:12px;padding:10px 12px;color:#94A3B8;font-size:12px;line-height:1.5"><span style="display:inline-flex;align-items:center;justify-content:center;width:22px;height:22px;flex:none;border-radius:50%;background:#1D4ED8;color:#fff;font-weight:900;font-size:13px">i</span><span style="flex:1">Model çıktısıdır; veri eksikleri ve belirsizlikler içerir, kesin sonuç değildir.</span><span style="flex:none">🛡️</span></div></div> <div id="liste"></div>
@@ -1915,7 +1912,7 @@ async function fsaTumYukle(){
   // V7: Maçlar yüklenince Yükle butonunu gizle
   try{ var _yb=document.getElementById('fsaTopYukleBtn'); if(_yb) _yb.style.display='none'; }catch(e){}
   try{ fsaTopCiz(); }catch(e){}
-  try{ var _s=document.getElementById('fsaTopSonuc'); if(_s) _s.textContent='11134 maç yüklendi — şimdi takım yaz'; }catch(e){}
+  try{ var _s=document.getElementById('fsaTopSonuc'); if(_s) _s.textContent='Maçlar yükleniyor — şimdi takım yaz'; }catch(e){}
   sayiEl.textContent='— '+hepsi.length+' maç • '+yuklenen+' dosya yüklendi';
   fsaTumFiltreDoldur();
   fsaTumCiz();
@@ -1975,7 +1972,7 @@ function fsaTumMacaTikla(idx){
   try{
     var topAra=document.getElementById('fsaTopBulAra'); if(topAra) topAra.value='';
     var topListe=document.getElementById('fsaTopListe'); if(topListe) topListe.innerHTML='';
-    var topSonuc=document.getElementById('fsaTopSonuc'); if(topSonuc) topSonuc.textContent='11134 maç yüklendi — şimdi takım yaz';
+    var topSonuc=document.getElementById('fsaTopSonuc'); if(topSonuc) topSonuc.textContent='Maçlar yükleniyor — şimdi takım yaz';
     var tumAra=document.getElementById('fsaTumAra'); if(tumAra) tumAra.value='';
     try{ fsaTumCiz(); }catch(e){}
     try{ fsaTopCiz(); }catch(e){}
