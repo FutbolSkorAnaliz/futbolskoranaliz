@@ -272,8 +272,15 @@ window.fetch=function(u,o){
 };
 })();
 </script>
-<style>html{background:#05070F}body{opacity:0;background:#05070F}body.fsaHazir{opacity:1}body:not(.fsaHazir) *{animation:none!important;transition:none!important}html{overflow-anchor:none}</style>
-<script>setTimeout(function(){if(document.body)document.body.classList.add('fsaHazir');},3000);</script>
+<style>html{background:#05070F}html{overflow-anchor:none}html,body{overscroll-behavior-y:none}</style>
+
+<style>
+body{display:flex;flex-direction:column}
+#fsaTemaWrap{order:1}#fsaTopBul{order:2}#fsaDunku{order:3}
+#fsaCanliListe,#fsaDunkuListe,#fsaProgramListe,#fsaPuanListe{order:4}
+#fsaMonteBtn{order:5}#fsaEvetBtn{order:6}#fsaMotor{order:7}#fsaModWrap{order:8}
+#liste{order:9}#fsaTopPanels{order:10}
+</style>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>FutbolSkorAnaliz - V37</title>
 <link rel="manifest" href="manifest.json">
 <meta name="theme-color" content="#070B18">
@@ -555,8 +562,7 @@ setInterval(function(){
 </script>
 
 <script>
-window.addEventListener('load',function(){setTimeout(function(){document.body.classList.add('fsaHazir');},900);});
-setTimeout(function(){document.body.classList.add('fsaHazir');},2500);
+
 </script>
 <script>
 (function(){function tasi(){var mod=document.getElementById('fsaModWrap'),motor=document.getElementById('fsaMotor');
