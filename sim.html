@@ -187,7 +187,7 @@ function fsaGercekDuzelt(maclar){
  });
 }
 function simProgram(){
- return Promise.all([0,1,2,3,4].map(function(g){return tahta(g)}).concat([puan().catch(function(){return []})])).then(function(parcalar){
+ return Promise.all([0,1,2,3,4,5,6,7,8,9,10,11,12,13].map(function(g){return tahta(g)}).concat([puan().catch(function(){return []})])).then(function(parcalar){
   var puanlar=parcalar.pop()||[];
   var liste=[].concat.apply([],parcalar),gorulen={},maclar=[],simdi=new Date();
   var norm=function(x){return String(x||'').toLowerCase().replace(/[^a-z0-9]/g,'')};
