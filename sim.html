@@ -2791,22 +2791,26 @@ function fsaOtomatikYukle(){
 fsaOtomatikYukle();
 </script>
 <script>
-setInterval(function(){
- if(typeof MACLAR==='undefined')return;
+function __canliYaz(){var m=MACLAR[secili];if(!m)return;var e1=document.getElementById('dk'),e2=document.getElementById('skor'),e3=document.getElementById('devre');
+ if(e1)e1.textContent=m.dakika+"'";if(e2)e2.textContent=m.canliEv+' – '+m.canliDep;if(e3)e3.textContent=m.dakika>45?'2. YARI':'1. YARI';}
+setInterval(function(){ /* dakika kendi ilerlesin */
+ MACLAR.forEach(function(m){if(m.dakika>0&&m.dakika<90)m.dakika++;});__canliYaz();
+ var h=document.getElementById('halka');if(h&&h.offsetParent&&window.halkaCiz)halkaCiz();
+},60000);
+setInterval(function(){ /* gercek skor/dakika + sut verisi */
  var kodlar={};MACLAR.forEach(function(m){if(m.dakika>0&&m.kod&&m.evId)kodlar[m.kod]=1;});
  Object.keys(kodlar).forEach(function(kod){
-  fetch('https://site.api.espn.com/apis/site/v2/sports/soccer/'+kod+'/scoreboard').then(function(r){return r.json()}).then(function(sb){
-   (sb.events||[]).forEach(function(ev){
-    MACLAR.forEach(function(m){if(String(m.evId)!==String(ev.id))return;
+  fetch('https://site.api.espn.com/apis/site/v2/sports/soccer/'+kod+'/scoreboard?dates='+new Date().toISOString().slice(0,10).replace(/-/g,'')).then(function(r){return r.json()}).then(function(sb){
+   (sb.events||[]).forEach(function(ev){MACLAR.forEach(function(m){if(String(m.evId)!==String(ev.id))return;
      (ev.competitions[0].competitors||[]).forEach(function(t){if(t.homeAway==='home')m.canliEv=parseInt(t.score||0);else m.canliDep=parseInt(t.score||0);});
-     var dk=parseInt(((ev.status||{}).displayClock||'').replace(/[^0-9]/g,''));if(dk)m.dakika=dk;});
-   });
-   var m=MACLAR[secili];var e1=document.getElementById('dk'),e2=document.getElementById('skor');
-   if(m&&e1)e1.textContent=m.dakika+"'";if(m&&e2)e2.textContent=m.canliEv+' – '+m.canliDep;
-   var h=document.getElementById('halka');if(h&&h.offsetParent&&window.halkaCiz)halkaCiz();
+     var dk=parseInt(((ev.status||{}).displayClock||'').replace(/[^0-9]/g,''));if(dk)m.dakika=dk;});});
+   __canliYaz();
   }).catch(function(){});
  });
-},30000);
+ fetch('macdetay.json?v='+Date.now()).then(function(r){return r.json()}).then(function(d){
+   if(d&&d.maclar){VERI.detay=d.maclar;if(document.getElementById('sutListe')&&window.cizSut)cizSut();}
+ }).catch(function(){});
+},45000);
 </script>
 </body>
 </html>
