@@ -248,7 +248,7 @@ window.fetch=function(u,o){
    if(ad==='standings.json')return puan().then(cevap);
    if(ad==='sim.json')return sezonSim().then(cevap);
    if(ad==='baloncuk-odds.json'||ad==='odds.json')return oddsListe().then(cevap);
-   if(ad==='macdetay.json')return macDetay().then(cevap);
+   if(ad==='macdetay.json'){if(!window.__mdOnbellek||Date.now()-window.__mdZaman>120000){window.__mdZaman=Date.now();window.__mdOnbellek=macDetay();}return window.__mdOnbellek.then(cevap);}
    if(!/^https?:\/\//.test(u)&&/\.csv$/.test(ad)&&ad!=='elo.csv'){
     return csvGet(ad).then(function(t){return new Response(t,{headers:{'Content-Type':'text/csv'}})});
    }
@@ -409,8 +409,8 @@ setInterval(function(){
  var maclar=[];
  function norm(x){return (x||'').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-z0-9]/g,'');}
  function btnKur(){var sayac=document.getElementById('fsaMotorSayac');if(!sayac||document.getElementById('fsaMacSecBtn'))return;
-  var b=document.createElement('button');b.id='fsaMacSecBtn';b.textContent='⚽ Maç Seç';
-  b.style.cssText='padding:5px 9px;border-radius:999px;border:1px solid rgba(255,120,150,.6);background:linear-gradient(90deg,rgba(180,10,45,.9),rgba(10,30,110,.9));color:#fff;font-weight:900;font-size:11px;cursor:pointer;white-space:nowrap;margin-right:6px;flex-shrink:0';
+  var b=document.createElement('button');b.id='fsaMacSecBtn';b.innerHTML='<span style="color:#fff!important;-webkit-text-fill-color:#fff!important;font-weight:900">⚽ Maç Seç</span>';
+  b.style.cssText='padding:5px 9px;border-radius:999px;border:1px solid rgba(255,120,150,.6);background:linear-gradient(90deg,rgba(180,10,45,.9),rgba(10,30,110,.9));color:#fff;font-weight:900;font-size:11px;cursor:pointer;white-space:nowrap;margin-right:6px;flex:0 0 auto;color:#fff!important;-webkit-text-fill-color:#fff!important';
   b.onclick=ac;sayac.parentNode.insertBefore(b,sayac);sayac.style.flexShrink='0';sayac.style.fontSize='11px';var bas=sayac.parentNode.querySelector('b');if(bas){bas.style.whiteSpace='nowrap';bas.style.fontSize='14px';bas.style.letterSpacing='0';}}
  setInterval(btnKur,800);btnKur();
  setTimeout(function(){fetch('odds.json').catch(function(){});},1500);
@@ -434,7 +434,7 @@ setInterval(function(){
   }).catch(function(){l.innerHTML='<div style="color:#94A3B8;text-align:center">Maçlar yüklenemedi.</div>';});}
  window.fsaMacSecTik=function(i){var m=maclar[i];if(!m)return;
   var yakin=m.tarih&&(new Date(m.tarih)-Date.now()<90*60000);
-  var detaySoz=yakin?Promise.race([fetch('macdetay.json').then(function(r){return r.json();}),new Promise(function(c){setTimeout(function(){c(null)},2500)})]).catch(function(){return null;}):Promise.resolve(null);
+  var detaySoz=yakin?Promise.race([fetch('macdetay.json').then(function(r){return r.json();}),new Promise(function(c){setTimeout(function(){c(null)},6000)})]).catch(function(){return null;}):Promise.resolve(null);
   detaySoz.then(function(detay){
    var d=null;if(detay&&detay.maclar)d=detay.maclar.find(function(x){return norm(x.ev)===norm(m.ev)&&norm(x.dep)===norm(m.dep);});
    var kgVar=0,kgYok=0;
@@ -515,7 +515,7 @@ setInterval(function(){var sayac=document.getElementById('fsaMotorSayac');if(!sa
   }
   // mac sec paneli acikken baloncugu gizle
   var panel=document.getElementById('fsaMacSecPanel'),balon=document.getElementById('fsaAsistanBalon');
-  if(panel&&balon)balon.style.visibility=(panel.style.display!=='none')?'hidden':'';
+  if(panel&&balon){if(panel.style.display!=='none')balon.style.setProperty('display','none','important');else balon.style.removeProperty('display');}
  },700);
  // kapsul butonu hangi kopyada olursa olsun calissin
  document.addEventListener('click',function(e){
@@ -2201,6 +2201,7 @@ html,body{overflow-anchor:none!important}
       }catch(e){}
     }
     function basla(csv){
+      document.querySelectorAll('.card[data-fsa-elo]').forEach(function(k){delete k.dataset.fsaElo;var e=k.querySelector('.fsaEloSatir');if(e)e.remove();});
       var satirlar=(csv||'').split(/\r?\n/);
       satirlar.slice(1).forEach(function(satir){
         var p=satir.split(','); if(p.length<2) return;
