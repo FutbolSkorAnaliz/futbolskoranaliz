@@ -461,9 +461,9 @@ setInterval(function(){
     var gun=d?d.toLocaleDateString('tr-TR',{day:'2-digit',month:'2-digit',weekday:'short'}):'';
     var saat=d?d.toLocaleTimeString('tr-TR',{hour:'2-digit',minute:'2-digit'}):'';
     if(gun!==sonGun){sonGun=gun;html+='<div style="color:#FDA4AF;font-weight:900;margin:14px 0 6px">'+gun+'</div>';}
-    html+='<div onclick="fsaMacSecTik('+i+')" style="display:flex;gap:10px;align-items:center;padding:12px;border-radius:14px;background:rgba(255,255,255,.05);border:1px solid rgba(255,120,150,.25);margin-bottom:8px;cursor:pointer">'
-     +'<b style="color:#FCA5A5;white-space:nowrap">'+saat+'</b><span style="color:#fff;font-weight:700;flex:1">'+m.ev+' - '+m.dep+'</span>'
-     +'<span style="color:#94A3B8;font-size:11px">'+(m.lig||'')+'</span></div>';});
+    html+='<div onclick="fsaMacSecTik('+i+')" style="display:grid;grid-template-columns:52px 1fr 104px;gap:10px;align-items:center;min-height:58px;box-sizing:border-box;padding:10px 12px;border-radius:14px;background:rgba(255,255,255,.05);border:1px solid rgba(255,120,150,.25);margin-bottom:8px;cursor:pointer">'
+     +'<b style="color:#FCA5A5;white-space:nowrap;text-align:center">'+saat+'</b><span style="color:#fff;font-weight:700;font-size:15px;line-height:1.25">'+m.ev+' - '+m.dep+'</span>'
+     +'<span style="color:#94A3B8;font-size:10px;text-align:right;line-height:1.25">'+(m.lig||'')+'</span></div>';});
    l.innerHTML=html;
   }).catch(function(){l.innerHTML='<div style="color:#94A3B8;text-align:center">Maçlar yüklenemedi.</div>';});}
  window.fsaMacSecTik=function(i){var m=maclar[i];if(!m)return;
@@ -593,6 +593,10 @@ setInterval(function(){
 (function(){function tasi(){var mod=document.getElementById('fsaModWrap'),motor=document.getElementById('fsaMotor');
  if(mod&&motor&&motor.parentNode&&mod.previousSibling!==motor)motor.parentNode.insertBefore(mod,motor.nextSibling);}
  tasi();setTimeout(tasi,100);setTimeout(tasi,500);})();
+</script>
+<script>
+setInterval(function(){var p=document.getElementById('fsaAsistanPanel');
+ if(p&&!document.getElementById('fsaAsistanBosluk')){var d=document.createElement('div');d.id='fsaAsistanBosluk';d.style.height='170px';p.appendChild(d);}},1000);
 </script>
 <nav id="fsaAltCubuk">
 <button class="fsaAltBtn aktif" onclick="fsaAltGit(this,'ana')"><svg viewBox="0 0 24 24"><path d="M4 11 12 4l8 7"/><path d="M6 10v10h12V10"/></svg>Ana Sayfa</button>
