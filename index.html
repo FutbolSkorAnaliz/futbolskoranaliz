@@ -411,7 +411,7 @@ setInterval(function(){
  function btnKur(){var sayac=document.getElementById('fsaMotorSayac');if(!sayac||document.getElementById('fsaMacSecBtn'))return;
   var b=document.createElement('button');b.id='fsaMacSecBtn';b.innerHTML='<span style="color:#fff!important;-webkit-text-fill-color:#fff!important;font-weight:900">⚽ Maç Seç</span>';
   b.style.cssText='padding:5px 9px;border-radius:999px;border:1px solid rgba(255,120,150,.6);background:linear-gradient(90deg,rgba(180,10,45,.9),rgba(10,30,110,.9));color:#fff;font-weight:900;font-size:11px;cursor:pointer;white-space:nowrap;margin-right:6px;flex:0 0 auto;color:#fff!important;-webkit-text-fill-color:#fff!important';
-  b.onclick=ac;sayac.parentNode.insertBefore(b,sayac);sayac.style.flexShrink='0';sayac.style.fontSize='11px';var bas=sayac.parentNode.querySelector('b');if(bas){bas.style.whiteSpace='nowrap';bas.style.fontSize='14px';bas.style.letterSpacing='0';}}
+  b.style.setProperty('width','auto','important');b.style.setProperty('max-width','110px','important');b.style.setProperty('text-align','center','important');b.style.setProperty('flex','0 0 auto','important');b.onclick=ac;sayac.parentNode.insertBefore(b,sayac);sayac.style.flexShrink='0';sayac.style.fontSize='11px';var bas=sayac.parentNode.querySelector('b');if(bas){bas.style.whiteSpace='nowrap';bas.style.fontSize='14px';bas.style.letterSpacing='0';}}
  setInterval(btnKur,800);btnKur();
  setTimeout(function(){fetch('odds.json').catch(function(){});},1500);
  function ac(){var p=document.getElementById('fsaMacSecPanel');p.style.display='block';p.scrollTop=0;
@@ -452,8 +452,8 @@ setInterval(function(){
     if(d.hava)satirlar.push('HAVA: '+d.hava);
     if(d.hakem)satirlar.push('HAKEM: '+d.hakem);
     if(d.h2h)satirlar.push('H2H: '+d.h2h);
-    var ke=d.kadro&&d.kadro.ev?d.kadro.ev.map(function(x){return x.ad||x;}).join(', '):'';
-    var kd=d.kadro&&d.kadro.dep?d.kadro.dep.map(function(x){return x.ad||x;}).join(', '):'';
+    var ke=d.kadro&&d.kadro.ev?d.kadro.ev.filter(function(x){return x.ilk11;}).slice(0,11).map(function(x){return x.ad||x;}).join(', '):'';if(ke.split(',').length<11&&d.kadro&&d.kadro.ev)ke=d.kadro.ev.slice(0,11).map(function(x){return x.ad||x;}).join(', ');
+    var kd=d.kadro&&d.kadro.dep?d.kadro.dep.filter(function(x){return x.ilk11;}).slice(0,11).map(function(x){return x.ad||x;}).join(', '):'';if(kd.split(',').length<11&&d.kadro&&d.kadro.dep)kd=d.kadro.dep.slice(0,11).map(function(x){return x.ad||x;}).join(', ');
     if(ke)satirlar.push('KADRO EV: '+ke);
     if(kd)satirlar.push('KADRO DEP: '+kd);
     if(d.eksik)satirlar.push('EKSİK: '+(Array.isArray(d.eksik)?d.eksik.join(', '):d.eksik));
@@ -530,6 +530,11 @@ setInterval(function(){var sayac=document.getElementById('fsaMotorSayac');if(!sa
   if(cevapEl)cevapEl.textContent='⏳ Kapsül kilitlendi: '+tahmin;
  },true);
 })();
+</script>
+<style>body{opacity:0;transition:opacity .25s}body.fsaHazir{opacity:1}</style>
+<script>
+window.addEventListener('load',function(){setTimeout(function(){document.body.classList.add('fsaHazir');},350);});
+setTimeout(function(){document.body.classList.add('fsaHazir');},2500);
 </script>
 <nav id="fsaAltCubuk">
 <button class="fsaAltBtn aktif" onclick="fsaAltGit(this,'ana')"><svg viewBox="0 0 24 24"><path d="M4 11 12 4l8 7"/><path d="M6 10v10h12V10"/></svg>Ana Sayfa</button>
