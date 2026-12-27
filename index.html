@@ -753,8 +753,8 @@ function fsaTemaDegistir(){ var yeni = document.body.classList.contains('gunduz'
 </script>
 <div id="fsaModWrap"><div id="fsaModKutu"><button id="fsaModModel" onclick="fsaModSec('model')" aria-label="Model Analizi"><span class="fsaModBuyuk">☀️</span><span class="fsaModEtiket">MODEL</span></button><button id="fsaModPiyasa" onclick="fsaModSec('piyasa')" aria-label="Piyasa Analizi"><span class="fsaModBuyuk">🌙</span><span class="fsaModEtiket">PİYASA</span></button></div><div id="fsaModAciklama">☀️ Model: xG + Form + H2H &nbsp;|&nbsp; 🌙 Piyasa: Oranların dediği</div></div>
 <div id="fsaTopBul">
-  
-  <input id="fsaTopBulAra" placeholder="🔍 Maç bul... Takım yaz — örn: Galatasaray, Liverpool, Real Madrid" autocomplete="off">
+  <div style="display:flex;align-items:center;gap:8px;margin:2px 2px 8px"><span style="background:linear-gradient(90deg,#92400E,#B45309);color:#FDE68A;font-weight:900;font-size:11px;letter-spacing:1px;border:1px solid rgba(245,197,66,.55);border-radius:999px;padding:4px 10px;box-shadow:0 0 12px rgba(245,197,66,.25)">🕰️ GEÇMİŞ MAÇ ARŞİVİ</span><span style="color:#94A3B8;font-size:11px">oynanmış maçları bul</span></div>
+  <input id="fsaTopBulAra" placeholder="🕰️ Geçmiş maç ara... Takım yaz — örn: Galatasaray" autocomplete="off">
   <div id="fsaTopLigler">
     <button class="fsaTopLigBtn aktif" data-lig="" onclick="fsaTopLigSec(this,'')">Tümü</button>
     <button class="fsaTopLigBtn" data-lig="T1" onclick="fsaTopLigSec(this,'T1')">Süper Lig</button>
@@ -783,7 +783,7 @@ function fsaTemaDegistir(){ var yeni = document.body.classList.contains('gunduz'
   </div>
   <div id="fsaTopSonuc">Maçlar yükleniyor — şimdi takım yaz</div>
   <div id="fsaTopListe"></div>
-  <button id="fsaTopKapat" onclick="fsaTopAcKapa()">🔍 Maç Ara ▼ — listeyi aç</button>
+  <button id="fsaTopKapat" onclick="fsaTopAcKapa()">🕰️ Geçmiş Maçlar ▼ — listeyi aç</button>
 </div>
 <!-- CANLI + DUNKU YAN YANA V57 -->
 <style>@keyframes fsaGolYan{0%,100%{filter:brightness(1);transform:scale(1)}50%{filter:brightness(1.9);transform:scale(1.14)}}.fsaGolYanipSon{animation:fsaGolYan .55s ease-in-out 18}</style>
@@ -917,8 +917,8 @@ function fsaDunkuYukle(){
 window.addEventListener('load',function(){ fsaCanliYukle(); setInterval(fsaCanliYukle,60000); });
 </script>
 <script>
-function fsaTopAcKapa(){ var b=document.getElementById('fsaTopBul'); b.classList.toggle('kivrildi'); document.getElementById('fsaTopKapat').textContent = b.classList.contains('kivrildi') ? '🔍 Maç Ara ▼ — listeyi aç' : '▲ Listeyi gizle — çekmeceyi kapat'; }
-window.addEventListener('scroll', function(){ var b=document.getElementById('fsaTopBul'); if(!b) return; if(window.scrollY>220 && !b.classList.contains('kivrildi')){ b.classList.add('kivrildi'); document.getElementById('fsaTopKapat').textContent='🔍 Maç Ara ▼ — listeyi aç'; } }, {passive:true});
+function fsaTopAcKapa(){ var b=document.getElementById('fsaTopBul'); b.classList.toggle('kivrildi'); document.getElementById('fsaTopKapat').textContent = b.classList.contains('kivrildi') ? '🕰️ Geçmiş Maçlar ▼ — listeyi aç' : '▲ Listeyi gizle — çekmeceyi kapat'; }
+window.addEventListener('scroll', function(){ var b=document.getElementById('fsaTopBul'); if(!b) return; if(window.scrollY>220 && !b.classList.contains('kivrildi')){ b.classList.add('kivrildi'); document.getElementById('fsaTopKapat').textContent='🕰️ Geçmiş Maçlar ▼ — listeyi aç'; } }, {passive:true});
 document.getElementById('fsaTopBulAra').addEventListener('focus', function(){ var b=document.getElementById('fsaTopBul'); b.classList.remove('kivrildi'); });
 </script>
 <script id="fsaTopBulJs">
@@ -2298,7 +2298,7 @@ html,body{overflow-anchor:none!important}
   try{
     var b=document.getElementById('fsaTopBul'); if(b){
       var k=document.getElementById('fsaTopKapat'); var kilitli=false;
-      var yaz=function(){ if(!k) return; k.textContent = b.classList.contains('kivrildi') ? '🔍 Maç Ara ▼ — listeyi aç' : '▲ Listeyi gizle — çekmeceyi kapat'; };
+      var yaz=function(){ if(!k) return; k.textContent = b.classList.contains('kivrildi') ? '🕰️ Geçmiş Maçlar ▼ — listeyi aç' : '▲ Listeyi gizle — çekmeceyi kapat'; };
       var kapat=function(kaydirma){ if(!b.classList.contains('kivrildi')) b.classList.add('kivrildi'); if(kaydirma) kilitli=true; yaz(); };
       if(k) k.addEventListener('click', function(){ kilitli=false; setTimeout(yaz,120); }, true);
       var araInp=document.getElementById('fsaTopBulAra'); if(araInp) araInp.addEventListener('focus', function(){ kilitli=false; }, true);
