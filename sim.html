@@ -28,11 +28,11 @@ function espn(url){
 }
 function tahta(gunOffset){
  var d=new Date();d.setDate(d.getDate()+(gunOffset||0));var kod=tarihStr(d);
- return Promise.all(LIGLER.map(function(L){
+ return Promise.race([fetch('https://espn-araci.turkmenibrahim3474.workers.dev/?tahta='+kod).then(function(r){if(!r.ok)throw 0;return r.json();}).then(function(x){if(!x||!x.length)throw 0;return x;}),new Promise(function(c,r){setTimeout(r,4000);})]).catch(function(){return Promise.all(LIGLER.map(function(L){
   return espn('https://site.api.espn.com/apis/site/v2/sports/soccer/'+L[0]+'/scoreboard?dates='+kod)
    .then(function(v){return (v.events||[]).map(function(ev){return {kod:L[0],lig:L[1],ev:ev}})})
    .catch(function(){return []});
- })).then(function(x){return [].concat.apply([],x)});
+ })).then(function(x){return [].concat.apply([],x)});});
 }
 function taraflar(ev){var c=ev.competitions[0],evT=null,depT=null,evG=0,depG=0;
  (c.competitors||[]).forEach(function(t){if(t.homeAway==='home'){evT=t.team.displayName;evG=parseInt(t.score||0)}else{depT=t.team.displayName;depG=parseInt(t.score||0)}});
