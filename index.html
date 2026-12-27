@@ -5182,4 +5182,100 @@ function evetModel(maclar,hid,aid,macTarih){
 </script>
 <script>var g=document.getElementById('fsaProgramGun');if(g)g.textContent=new Date().getDate();
 var pa=document.getElementById('fsaProgramAlt');if(pa)pa.textContent='• '+new Date().toLocaleDateString('tr-TR',{weekday:'long'}).toUpperCase();
-var da=document.getElementById('fsaDunkuAlt');if(da){var d=new Date();d.setDate(d.getDate()-1);da.textContent='• '+d.toLocaleDateString('tr-TR',{day:'2-digit',month:'2-digit'});}</script></body></html>
+var da=document.getElementById('fsaDunkuAlt');if(da){var d=new Date();d.setDate(d.getDate()-1);da.textContent='• '+d.toLocaleDateString('tr-TR',{day:'2-digit',month:'2-digit'});}</script>
+<style>
+#fsaAsistanPanel{overflow-y:auto!important;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;touch-action:pan-y}
+.fsaSayfa{padding-bottom:160px}
+.fsaBilet{position:relative;border-radius:18px;padding:16px;background:linear-gradient(160deg,#1e1b4b,#0b1026);border:1px solid rgba(245,197,66,.5);text-align:left}
+.fsaBiletMac{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:11px 2px;border-bottom:1px dashed rgba(255,255,255,.14)}
+.fsaRozet{background:rgba(74,222,128,.15);color:#4ADE80;border:1px solid rgba(74,222,128,.6);font-weight:900;border-radius:999px;padding:5px 12px;font-size:13px;white-space:nowrap}
+.fsaDefterKutu{position:relative;border-radius:18px;padding:16px 16px 16px 34px;background:repeating-linear-gradient(#141033 0 30px,#1d1850 30px 31px);border:1px solid rgba(167,139,250,.55);text-align:left;overflow:hidden}
+.fsaDefterKutu:before{content:"";position:absolute;left:22px;top:0;bottom:0;width:2px;background:rgba(248,113,113,.65)}
+.fsaEtiketler{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0}
+.fsaEtiket{background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.16);border-radius:12px;padding:8px 10px;font-size:12px;color:#CBD5E1;text-align:center;flex:1}
+.fsaEtiket b{display:block;font-size:16px;color:#fff}
+.fsaCubuk{height:10px;border-radius:99px;background:rgba(255,255,255,.12);overflow:hidden;margin:10px 0}
+.fsaCubuk i{display:block;height:100%;border-radius:99px}
+</style>
+<script>
+(function(){
+function kuponKayitlar(){var a=[];for(var i=0;i<localStorage.length;i++){var k=localStorage.key(i);if(k&&k.indexOf('fsaMedKupon_')===0){try{var v=JSON.parse(localStorage.getItem(k));if(v&&v.maclar)a.push({tarih:k.replace('fsaMedKupon_',''),kupon:v});}catch(e){}}}a.sort(function(x,y){return y.tarih<x.tarih?-1:1;});return a;}
+function norm(x){return (x||'').toLowerCase().replace(/[^a-z0-9]/g,'');}
+function durum(kupon){var arsiv=[];try{arsiv=JSON.parse(localStorage.getItem('fsaSonucArsiv')||'[]');}catch(e){}
+ var ds=kupon.maclar.map(function(leg){var s=arsiv.find(function(m){var a=norm(m.ev),b=norm(m.dep),x=norm(leg.ev),y=norm(leg.dep);return (a.indexOf(x)>-1||x.indexOf(a)>-1)&&(b.indexOf(y)>-1||y.indexOf(b)>-1);});
+  if(!s)return null;var top=s.evGol+s.depGol;
+  if(leg.tip==='MS 1')return s.evGol>s.depGol;if(leg.tip==='MS 2')return s.depGol>s.evGol;
+  if(leg.tip==='2.5 ÜST')return top>=3;if(leg.tip==='2.5 ALT')return top<=2;return null;});
+ if(ds.some(function(d){return d===null;}))return 'bekliyor';
+ return ds.every(function(d){return d;})?'tuttu':'yatti';}
+function kuponCiz(){var kayitlar=kuponKayitlar();var sayfa=document.getElementById('fsaSayfa_kupon');if(!sayfa)return;
+ var govde=sayfa.querySelector('.fsaKuponGovde');if(!govde){govde=document.createElement('div');govde.className='fsaKuponGovde';sayfa.appendChild(govde);}
+ if(!kayitlar.length){govde.innerHTML='<div class="fsaIcerikKutu">Henüz kupon oluşmadı, veri gelince burada bilet gibi çıkacak.</div>';return;}
+ var r=kayitlar[0],k=r.kupon;
+ var ihtimal=k.ihtimal||k.tutma||null;
+ govde.innerHTML='<div class="fsaBilet"><div style="display:flex;justify-content:space-between;color:#F5C542;font-weight:900;font-size:13px;letter-spacing:1px"><span>GÜNÜN KUPONU</span><span>'+r.tarih+'</span></div>'
+ +k.maclar.map(function(m){return '<div class="fsaBiletMac"><b style="font-size:15px">'+m.ev+' - '+m.dep+'</b><span class="fsaRozet">'+m.tip+' • '+(+m.oran).toFixed(2)+'</span></div>';}).join('')
+ +'<div style="border-top:2px dashed rgba(245,197,66,.55);margin:14px -16px 12px"></div>'
+ +'<div style="display:flex;justify-content:space-between;align-items:flex-end"><div><small style="color:#94A3B8">TOPLAM ORAN</small><div style="font-size:34px;font-weight:900;color:#F5C542;line-height:1">'+(k.toplamOran?(+k.toplamOran).toFixed(2):'-')+'</div></div>'
+ +(ihtimal?'<div style="text-align:right"><small style="color:#94A3B8">TUTMA İHTİMALİ</small><div style="font-size:22px;font-weight:900;color:#4ADE80">%'+Math.round(ihtimal)+'</div></div>':'')+'</div>'
+ +(ihtimal?'<div class="fsaCubuk"><i style="width:'+Math.min(100,ihtimal)+'%;background:linear-gradient(90deg,#22C55E,#4ADE80)"></i></div>':'')
+ +'<div style="text-align:center;color:#F87171;font-weight:900;font-size:11px;letter-spacing:1px;margin-top:10px">EĞLENCE AMAÇLIDIR</div></div>';}
+function defterCiz(){var kayitlar=kuponKayitlar();var sayfa=document.getElementById('fsaSayfa_defter');if(!sayfa)return;
+ Array.from(sayfa.children).forEach(function(n){if(!n.classList.contains('fsaGeri')&&!n.classList.contains('fsaSayfaBaslik'))n.style.display='none';});
+ var govde=sayfa.querySelector('.fsaDefterGovde');if(!govde){govde=document.createElement('div');govde.className='fsaDefterGovde';sayfa.appendChild(govde);}
+ var tutan=0,yatan=0,seri=0,efsane=null;
+ kayitlar.forEach(function(r){var d=durum(r.kupon);r.durum=d;if(d==='tuttu'){tutan++;if(!efsane||(r.kupon.toplamOran||0)>(efsane.kupon.toplamOran||0))efsane=r;}if(d==='yatti')yatan++;});
+ for(var i=0;i<kayitlar.length;i++){if(kayitlar[i].durum==='tuttu')seri++;else if(kayitlar[i].durum==='yatti')break;}
+ var unvan=kayitlar.length>=10?'Usta Medyum':(kayitlar.length>=4?'Kalfa Medyum':'Çırak Medyum');
+ var yuzde=Math.min(100,kayitlar.length*10);
+ govde.innerHTML='<div class="fsaDefterKutu"><div style="display:flex;justify-content:space-between;align-items:center"><b style="color:#C4B5FD;font-size:17px">🔮 '+unvan+'</b><span style="color:#94A3B8;font-size:12px">'+kayitlar.length+' kupon</span></div>'
+ +'<div class="fsaCubuk"><i style="width:'+yuzde+'%;background:linear-gradient(90deg,#7C3AED,#C4B5FD)"></i></div>'
+ +'<div class="fsaEtiketler"><div class="fsaEtiket"><b>'+kayitlar.length+'</b>Toplam</div><div class="fsaEtiket"><b style="color:#4ADE80">'+tutan+'</b>Tutan</div><div class="fsaEtiket"><b style="color:#F87171">'+yatan+'</b>Yatan</div><div class="fsaEtiket"><b>🔥 '+seri+'</b>Seri</div></div>'
+ +(kayitlar.length?kayitlar.slice(0,8).map(function(r){var d=r.durum;var damga=d==='tuttu'?'<span style="transform:rotate(-10deg);font-weight:900;font-size:11px;border:2px solid rgba(74,222,128,.8);color:#4ADE80;border-radius:7px;padding:3px 8px">TUTTU</span>':(d==='yatti'?'<span style="transform:rotate(-10deg);font-weight:900;font-size:11px;border:2px solid rgba(248,113,113,.8);color:#F87171;border-radius:7px;padding:3px 8px">YATTI</span>':'<span style="color:#94A3B8;font-size:12px">⏳ bekliyor</span>');
+   return '<div style="display:flex;justify-content:space-between;align-items:center;padding:10px 2px;border-bottom:1px dashed rgba(255,255,255,.12)"><div><b>'+r.tarih+' Kuponu</b><small style="display:block;color:#94A3B8;margin-top:2px">'+r.kupon.maclar.length+' maç'+(r.kupon.toplamOran?' • Oran '+(+r.kupon.toplamOran).toFixed(2):'')+'</small></div>'+damga+'</div>';}).join(''):'<div style="color:#94A3B8">Henüz kayıt yok, ilk kupon oluşunca buraya yazılacak.</div>')
+ +(efsane?'<div style="margin-top:14px;border:1px solid rgba(245,197,66,.7);border-radius:14px;padding:12px;background:rgba(245,197,66,.08)"><b style="color:#F5C542">🏆 En Efsane Kuponun</b><br><small style="color:#CBD5E1">'+efsane.tarih+' • '+efsane.kupon.maclar.length+' maç • '+(+efsane.kupon.toplamOran).toFixed(2)+' oranla tuttu</small></div>':'')
+ +'</div>';}
+var ekAnahtar={ruh:'Ruh Hali',dedektif:'Dedektif',firtina:'Fırtına',sur:'Sur Duvarı',asansor:'Asansör',seri:'Seri Bozucu'};
+function tazeVeri(id){
+ if(id==='kupon'){kuponCiz();return;}
+ if(id==='defter'){defterCiz();return;}
+ if(ekAnahtar[id]){var kutu=Array.from(document.querySelectorAll('.fsaEkKutu')).find(function(k){return k.textContent.indexOf(ekAnahtar[id])>-1;});
+  var sayfa=document.getElementById('fsaSayfa_'+id);if(kutu&&sayfa){var govde=sayfa.querySelector('.fsaTazeGovde');if(!govde){govde=document.createElement('div');govde.className='fsaTazeGovde';sayfa.appendChild(govde);}
+   Array.from(sayfa.children).forEach(function(n){if(!n.classList.contains('fsaGeri')&&!n.classList.contains('fsaSayfaBaslik')&&n!==govde)n.style.display='none';});
+   govde.innerHTML='<div class="fsaEkKutu" style="display:block">'+kutu.innerHTML+'</div>';}return;}
+ var anahtarlar={cirak:['burcu','aura'],burc:['burcu','günün sayısı'],ay:['şişkin','ay günü'],tarot:['tarot','arabası','ası','kule','kupa','kılıç','tılsım','değnek']};
+ if(anahtarlar[id]){var icerik=document.getElementById('fsaMedIcerik');if(!icerik)return;
+  var ham=icerik.innerHTML.replace(/<(input|select|button)[\s\S]*?(<\/\1>|>)/gi,'').replace(/<\/div>/gi,'<br>').split(/<br\s*\/?>/i);
+  var satirlar=ham.map(function(x){var d=document.createElement('div');d.innerHTML=x;return d.textContent.trim();}).filter(function(x){return x&&!/\d{8,}/.test(x);});
+  var bulunan=satirlar.filter(function(x){return anahtarlar[id].some(function(a){return x.toLowerCase().indexOf(a)>-1;});});
+  var sayfa2=document.getElementById('fsaSayfa_'+id);if(sayfa2&&bulunan.length){var g2=sayfa2.querySelector('.fsaTazeGovde');if(!g2){g2=document.createElement('div');g2.className='fsaTazeGovde';sayfa2.appendChild(g2);}
+   Array.from(sayfa2.children).forEach(function(n){if(!n.classList.contains('fsaGeri')&&!n.classList.contains('fsaSayfaBaslik')&&n!==g2)n.style.display='none';});
+   g2.innerHTML='<div class="fsaIcerikKutu">'+bulunan.join('<br>')+'</div>';}}
+}
+function duzenle(){
+ var izgara=document.getElementById('fsaIzgara');if(!izgara||izgara.dataset.fsaYeni)return;
+ var kutular={};Array.from(izgara.querySelectorAll('.fsaIkonKutu')).forEach(function(k){var m=(k.getAttribute('onclick')||'').match(/fsaSayfaAc\('([^']+)'\)/);if(m)kutular[m[1]]=k;});
+ if(!kutular.tarot||!kutular.kupon)return;
+ izgara.dataset.fsaYeni='1';
+ // Yapay Zeka bolumunu kaldir
+ Array.from(izgara.children).forEach(function(n){if(n.textContent.indexOf('YAPAY ZEKA')>-1){var sonraki=n.nextElementSibling;n.remove();if(sonraki&&sonraki.classList.contains('fsaIzgaraSatir'))sonraki.remove();}});
+ ['soru','kurucu','risk','koc'].forEach(function(id){var p=document.getElementById('fsaSayfa_'+id);if(p)p.remove();});
+ function satir(n,ids){var d=document.createElement('div');d.className='fsaIzgaraSatir';d.style.gridTemplateColumns='repeat('+n+',1fr)';ids.forEach(function(id){if(kutular[id])d.appendChild(kutular[id]);});return d;}
+ var basliklar=Array.from(izgara.querySelectorAll('.fsaBolumBaslik'));
+ var kahinBaslik=basliklar[0],panelBaslik=basliklar.find(function(b){return b.textContent.indexOf('Panel')>-1;});
+ var tarotSatir=satir(1,['tarot']);tarotSatir.firstChild.style.boxShadow='0 0 18px rgba(167,139,250,.45)';
+ var kuponSatir=satir(2,['kupon','defter']);
+ if(panelBaslik){izgara.insertBefore(tarotSatir,panelBaslik);izgara.insertBefore(kuponSatir,panelBaslik);}
+ // asansor+seri satirini simetrik 2 yap
+ var seriSatir=kutular.seri?kutular.seri.parentElement:null;
+ if(seriSatir)seriSatir.style.gridTemplateColumns='repeat(2,1fr)';
+ // bos satirlari temizle
+ Array.from(izgara.querySelectorAll('.fsaIzgaraSatir')).forEach(function(r){if(!r.children.length)r.remove();});
+ // sayfa acmayi tazele
+ var eskiAc=window.fsaSayfaAc;
+ window.fsaSayfaAc=function(id){eskiAc(id);if(id)setTimeout(function(){tazeVeri(id);},30);};
+}
+var deneme=0;var zaman=setInterval(function(){deneme++;duzenle();if(document.getElementById('fsaIzgara')&&document.getElementById('fsaIzgara').dataset.fsaYeni)clearInterval(zaman);if(deneme>80)clearInterval(zaman);},250);
+})();
+</script>
+</body></html>
