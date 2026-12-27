@@ -5319,4 +5319,24 @@ setInterval(function(){
  });
 },1500);
 </script>
+
+<script>
+/* TAKIM BURCU UYUMU: genel tiklama */
+document.addEventListener('click',function(e){
+ if(!e.target||e.target.id!=='fsaTbBtn')return;
+ var BURC=[['Oğlak',19,'Toprak'],['Kova',18,'Hava'],['Balık',20,'Su'],['Koç',19,'Ateş'],['Boğa',20,'Toprak'],['İkizler',20,'Hava'],['Yengeç',22,'Su'],['Aslan',22,'Ateş'],['Başak',22,'Toprak'],['Terazi',22,'Hava'],['Akrep',21,'Su'],['Yay',21,'Ateş'],['Oğlak',31,'Toprak']];
+ function burc(tarih){var p=tarih.split('-');var gun=+p[2],ay=+p[1];return gun<=BURC[ay-1][1]?BURC[ay-1]:BURC[ay];}
+ var evEl=document.getElementById('fsaTbEv'),depEl=document.getElementById('fsaTbDep'),c=document.getElementById('fsaTbCevap');
+ if(!evEl||!depEl||!c)return;
+ var ev=evEl.value,dep=depEl.value;
+ if(!ev||!dep){c.textContent='İki tarihi de girmen gerekiyor.';return;}
+ var bEv=burc(ev),bDep=burc(dep);
+ var satirlar='Ev takımı: '+bEv[0]+' ('+bEv[2]+')<br>Dep takımı: '+bDep[0]+' ('+bDep[2]+')<br>';
+ satirlar+=bEv[2]===bDep[2]?'Aynı element, dengeli ve sert bir çatışma beklenir.<br>':'Farklı elementler, maçın ritmi dalgalı olabilir.<br>';
+ var dogum=localStorage.getItem('fsaMedDogum');
+ if(dogum){var bSen=burc(dogum);satirlar+='Senin burcun: '+bSen[0]+' ('+bSen[2]+')<br>';
+  satirlar+=bSen[2]===bEv[2]?'Elementin ev sahibiyle uyumlu, yıldızlar ev tarafında.':(bSen[2]===bDep[2]?'Elementin deplasmanla uyumlu, yıldızlar dep tarafında.':'Elementin iki takımla da nötr, karar sahada verilir.');}
+ c.innerHTML=satirlar;
+},true);
+</script>
 </body></html>
