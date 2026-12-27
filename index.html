@@ -5094,10 +5094,21 @@ function evetModel(maclar,hid,aid,macTarih){
  function kur(){
   var bugun=document.getElementById('fsaBugun');if(!bugun||bugun.dataset.deste)return;bugun.dataset.deste='1';
   bugun.innerHTML='<div style="display:flex;justify-content:space-between;align-items:center"><b style="color:#fff;font-size:16px;letter-spacing:1px">📅 BUGÜNÜN MAÇLARI</b><span id="fsaBugunSayi" style="color:#FDA4AF;font-size:12px;font-weight:800"></span></div><div id="fsaDeste" style="color:#94A3B8;font-size:13px">Evet/Evet motoru hesaplıyor…</div><div class="fsaNokta" id="fsaDesteNokta"></div>';
-  fetch('odds.json?v='+Date.now(),{cache:'no-store'}).then(function(r){return r.json();}).then(function(veri){
+  var LIGKOD={'Süper Lig':'tur.1','Premier League':'eng.1','La Liga':'esp.1','Serie A':'ita.1','Bundesliga':'ger.1','Ligue 1':'fra.1','UEFA Şampiyonlar Ligi':'uefa.champions','UEFA Avrupa Ligi':'uefa.europa','UEFA Konferans Ligi':'uefa.europa.conf','Championship':'eng.2','League One':'eng.3','League Two':'eng.4','National League':'eng.5','İskoçya Premiership':'sco.1','İskoçya Championship':'sco.2','İskoçya League One':'sco.3','İskoçya League Two':'sco.4','La Liga 2':'esp.2','Serie B':'ita.2','2. Bundesliga':'ger.2','Belçika Pro League':'bel.1','Eredivisie':'ned.1','Ligue 2':'fra.2','Portekiz Primeira Liga':'por.1','Yunanistan Süper Lig':'gre.1','Arjantin Primera':'arg.1','Avusturya Bundesliga':'aut.1','Brezilya Serie A':'bra.1','Çin Süper Lig':'chn.1','Danimarka Süper Lig':'den.1','Finlandiya Veikkausliiga':'fin.1','İrlanda Premier':'irl.1','Japonya J1':'jpn.1','Meksika Liga MX':'mex.1','Norveç Eliteserien':'nor.1','Polonya Ekstraklasa':'pol.1','Romanya Liga 1':'rou.1','Rusya Premier Lig':'rus.1','İsveç Allsvenskan':'swe.1','İsviçre Süper Lig':'sui.1','ABD MLS':'usa.1','Türkiye Kupası':'tur.cup','FA Cup':'eng.fa','İngiltere Lig Kupası':'eng.league_cup','İspanya Kral Kupası':'esp.copa_del_rey','İtalya Kupası':'ita.coppa_italia','Almanya Kupası':'ger.dfb_pokal','Fransa Kupası':'fra.coupe_de_france'};
+  Promise.all([
+   fetch('odds.json?v='+Date.now(),{cache:'no-store'}).then(function(r){return r.json();}).catch(function(){return [];}),
+   fetch('today.json?v='+Date.now(),{cache:'no-store'}).then(function(r){return r.json();}).catch(function(){return {maclar:[]};})
+  ]).then(function(parcalar){
+   var veri=parcalar[0],program=(parcalar[1]&&parcalar[1].maclar)||[];
    var simdi=Date.now(),gunSonu=new Date(Date.now()+36*3600000);
    var adaylar=(veri||[]).filter(function(m){return m.ev&&m.dep&&m.kod&&m.tarih&&new Date(m.tarih).getTime()>simdi-3*3600000&&new Date(m.tarih)<=gunSonu;})
     .sort(function(a,b){return eskiYuzde(b)-eskiYuzde(a);}).slice(0,12);
+   var gorulen={};adaylar.forEach(function(m){gorulen[norm(m.ev)+'|'+norm(m.dep)]=1;});
+   program.forEach(function(m){
+    if(adaylar.length>=12||!LIGKOD[m.lig]||gorulen[norm(m.ev)+'|'+norm(m.dep)])return;
+    var t=new Date();var p=(m.saat||'23:59').split(':');t.setHours(+p[0]||23,+p[1]||59,0,0);
+    if(t.getTime()<simdi-3*3600000)return;
+    adaylar.push({ev:m.ev,dep:m.dep,lig:m.lig,kod:LIGKOD[m.lig],tarih:t.toISOString()});});
    if(!adaylar.length){document.getElementById('fsaDeste').textContent='Yaklaşan maç bulunamadı.';return;}
    var kodlar=[...new Set(adaylar.map(function(m){return m.kod;}))];
    return Promise.all(kodlar.map(function(k){return ligVeri(k).then(function(ev){return [k,ev];});})).then(function(parcalar){
