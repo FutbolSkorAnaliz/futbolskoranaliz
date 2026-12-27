@@ -8,7 +8,7 @@ var __hamFetch=window.fetch.bind(window);function eskiFetch(u,o){if(typeof u==='
 function tarihStr(d){return d.getFullYear()+String(d.getMonth()+1).padStart(2,'0')+String(d.getDate()).padStart(2,'0')}
 var ESPN_KUYRUK=[],ESPN_AKTIF=0;
 function espnCalistir(){
- while(ESPN_AKTIF<6&&ESPN_KUYRUK.length){
+ while(ESPN_AKTIF<12&&ESPN_KUYRUK.length){
   var is=ESPN_KUYRUK.shift();ESPN_AKTIF++;
   (function(is){
    var dene=function(kalan){
@@ -25,13 +25,17 @@ function espnCalistir(){
 function espn(url){
  return new Promise(function(coz,red){ESPN_KUYRUK.push({url:url,coz:coz,red:red});espnCalistir()});
 }
+var TAHTA_ONBELLEK={};
 function tahta(gunOffset){
  var d=new Date();d.setDate(d.getDate()+(gunOffset||0));var kod=tarihStr(d);
- return Promise.all(LIGLER.map(function(L){
+ if(TAHTA_ONBELLEK[kod]&&Date.now()-TAHTA_ONBELLEK[kod].zaman<60000)return TAHTA_ONBELLEK[kod].soz;
+ var soz=Promise.all(LIGLER.map(function(L){
   return espn('https://site.api.espn.com/apis/site/v2/sports/soccer/'+L[0]+'/scoreboard?dates='+kod)
    .then(function(v){return (v.events||[]).map(function(ev){return {kod:L[0],lig:L[1],ev:ev}})})
    .catch(function(){return []});
  })).then(function(x){return [].concat.apply([],x)});
+ TAHTA_ONBELLEK[kod]={zaman:Date.now(),soz:soz};
+ return soz;
 }
 function taraflar(ev){var c=ev.competitions[0],evT=null,depT=null,evG=0,depG=0,evL='',depL='';
  (c.competitors||[]).forEach(function(t){if(t.homeAway==='home'){evT=t.team.displayName;evG=parseInt(t.score||0);evL=t.team.logo||''}else{depT=t.team.displayName;depG=parseInt(t.score||0);depL=t.team.logo||''}});
