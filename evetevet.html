@@ -370,7 +370,7 @@ async function evetTara(){
  sonuc.sort((x,y)=>y.yuzde-x.yuzde||new Date(x.date)-new Date(y.date));
  evetCache=sonuc.slice(0,60);return evetCache}
 
-$('testBtn').onclick=async()=>{const el=$('testSonuc');el.innerHTML='<div class="bulunamadi">Bitmiş maçlarda motor geriye dönük çalışıyor, biraz bekle kanka…</div>';
+$('testBtn').onclick=async()=>{const el=$('testSonuc');el.innerHTML='<div class="bulunamadi">Bitmiş maçlarda motor geriye dönük çalışıyor, biraz bekleyin…</div>';
  if(!window.__ligVeri){try{await evetTara()}catch(e){}}
  const kovalar=[[0,3,'%3 altı'],[3,5,'%3-5'],[5,8,'%5-8 Bronz'],[8,12,'%8-12 Gümüş'],[12,101,'%12+ Altın']].map(k=>({alt:k[0],ust:k[1],ad:k[2],n:0,tahmin:0,tuttu:0}));
  const aday=[];const sinir=Date.now()-75*864e5;
@@ -380,14 +380,14 @@ $('testBtn').onclick=async()=>{const el=$('testSonuc');el.innerHTML='<div class=
   const M=evetModel(maclar,e.home.id,e.away.id,e.date);
   if(M&&M.H.n>=5&&M.A.n>=5){const y=M.final*100,tuttu=(e.home.h1>0&&e.away.h1>0&&(e.home.score-e.home.h1)>0&&(e.away.score-e.away.h1)>0)?1:0;
    const k=kovalar.find(k=>y>=k.alt&&y<k.ust);if(k){k.n++;k.tahmin+=y;k.tuttu+=tuttu;toplam++}}
-  if(idx%120===119){el.innerHTML='<div class="bulunamadi">Test sürüyor kanka… %'+Math.round(100*(idx+1)/aday.length)+'</div>';await new Promise(r=>setTimeout(r,10))}}
+  if(idx%120===119){el.innerHTML='<div class="bulunamadi">Test sürüyor… %'+Math.round(100*(idx+1)/aday.length)+'</div>';await new Promise(r=>setTimeout(r,10))}}
  el.innerHTML='<div style="margin-top:10px;display:grid;gap:6px">'+kovalar.map(k=>`<div style="display:flex;justify-content:space-between;gap:8px;padding:9px 12px;border:1px solid #ffffff2a;border-radius:12px;background:#00000055;font-size:13px"><span>${k.ad}<br><small style="color:#8b94b3">${k.n} maç</small></span><span style="text-align:right">tahmin <b>%${k.n?(k.tahmin/k.n).toFixed(1):'-'}</b><br>tuttu <b>%${k.n?(100*k.tuttu/k.n).toFixed(1):'-'}</b></span></div>`).join('')+`</div><div class="bulunamadi">Toplam ${toplam} bitmiş maçta test edildi (son 75 gün). Tahmin ile tutan yakınsa yüzdeler doğru demek.</div>`};
 $('evetBtn').onclick=async()=>{const p=$('evetPanel');p.classList.toggle('open');if(!p.classList.contains('open'))return;
- if(!evetCache){$('evetDurum').textContent='48 lig taranıyor, biraz bekle kanka…';$('evetDurum').style.display='block'}
+ if(!evetCache){$('evetDurum').textContent='48 lig taranıyor, biraz bekleyin…';$('evetDurum').style.display='block'}
  try{const liste=await evetTara();
   $('evetSonuc').innerHTML=liste.map(m=>`<button class="mrow" data-slug="${m.slug}" data-v="${m.v}"><span class="yuzde">%${m.yuzde}</span><span class="takimlar">${esc(m.ev)} - ${esc(m.dep)}<br><small style="color:#8b94b3">${new Date(m.date).toLocaleDateString('tr-TR')} · ${esc(m.lig)}</small></span></button>`).join('');
   $('evetDurum').textContent='Evet/Evet maçı bulunamadı';$('evetDurum').style.display=liste.length?'none':'block';
- }catch(e){$('evetDurum').textContent='Tarama olmadı, tekrar bas kanka';$('evetDurum').style.display='block'}};
+ }catch(e){$('evetDurum').textContent='Tarama olmadı, tekrar basın';$('evetDurum').style.display='block'}};
 $('evetSonuc').onclick=e=>{const b=e.target.closest('.mrow');if(!b)return;$('evetPanel').classList.remove('open');
  if(b.dataset.slug!==slug){bekleyenMac=b.dataset.v;const lr=document.querySelector(`.lrow[data-slug="${b.dataset.slug}"]`);if(lr){document.querySelectorAll('.lrow').forEach(c=>c.classList.remove('active'));lr.classList.add('active');$('leagueLogo').src=lr.querySelector('img').src;$('leagueName').textContent=lr.dataset.name}slug=b.dataset.slug;load()}
  else{const r=$('matchList').querySelector(`.mrow[data-v="${b.dataset.v}"]`);if(r)r.click()}};
