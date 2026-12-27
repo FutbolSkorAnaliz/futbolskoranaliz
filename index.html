@@ -5306,4 +5306,16 @@ setInterval(function(){
 },700);
 })();
 </script>
+
+<script>
+/* CIFT KATMAN TEMIZLEYICI */
+setInterval(function(){
+ var gorulen={};
+ document.querySelectorAll('[id]').forEach(function(el){
+  if(!el.id)return;
+  if(gorulen[el.id]){gorulen[el.id].remove();}
+  gorulen[el.id]=el;
+ });
+},1500);
+</script>
 </body></html>
