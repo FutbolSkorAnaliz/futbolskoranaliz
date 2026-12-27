@@ -466,7 +466,7 @@ setInterval(function(){
      +'<span style="color:#94A3B8;font-size:10px;text-align:right;line-height:1.25">'+(m.lig||'')+'</span></div>';});
    l.innerHTML=html;
   }).catch(function(){l.innerHTML='<div style="color:#94A3B8;text-align:center">Maçlar yüklenemedi.</div>';});}
- window.fsaMacSecTik=function(i){var m=maclar[i];if(!m)return;
+ window.__fsaMaclarSet=function(l){maclar=l;};window.fsaMacSecTik=function(i){var m=maclar[i];if(!m)return;
   var detaySoz=(m.id&&m.kod)?fetch('https://site.api.espn.com/apis/site/v2/sports/soccer/'+m.kod+'/summary?event='+m.id).then(function(r){return r.json();}).then(function(oz){
    var kadro={ev:[],dep:[]};
    (oz.rosters||[]).forEach(function(r){var taraf=r.homeAway==='home'?'ev':'dep';(r.roster||[]).forEach(function(o){kadro[taraf].push({ad:(o.athlete||{}).displayName||'',ilk11:!!o.starter,mevki:(o.position||{}).abbreviation||''});kadro[taraf+'Dizilis']=r.formation||'';});});
@@ -595,6 +595,38 @@ setInterval(function(){
  tasi();setTimeout(tasi,100);setTimeout(tasi,500);})();
 </script>
 
+<style>#fsaBugun{order:5;margin:10px 12px 0}#fsaMonteBtn{order:6}#fsaEvetBtn{order:7}#fsaMotor{order:8}#fsaModWrap{order:9}#liste{order:10}</style>
+<script>
+(function(){
+ function yuzde(m){try{var pU=1/(m.ust||2),lo=0.2,hi=6;for(var it=0;it<40;it++){var mid=(lo+hi)/2;var pAlt=Math.exp(-mid)*(1+mid+mid*mid/2);if(1-pAlt<pU)lo=mid;else hi=mid;}
+  var lam=(lo+hi)/2,p1=1/m.ms1,p2=1/m.ms2,pay=p1/(p1+p2),lEv=lam*(0.25+0.5*pay),lDep=lam-lEv;
+  var yari=(1-Math.exp(-lEv/2))*(1-Math.exp(-lDep/2));return Math.round(yari*yari*100);}catch(e){return 0;}}
+ function kur(){
+  if(document.getElementById('fsaBugun'))return;
+  var monte=document.getElementById('fsaMonteBtn');if(!monte)return;
+  var d=document.createElement('div');d.id='fsaBugun';
+  d.innerHTML='<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px"><b style="color:#fff;font-size:16px;letter-spacing:1px">📅 BUGÜNÜN MAÇLARI</b><span id="fsaBugunSayi" style="color:#FDA4AF;font-size:12px;font-weight:800"></span></div><div id="fsaBugunListe" style="color:#94A3B8;font-size:13px">Maçlar yükleniyor...</div>';
+  monte.parentNode.insertBefore(d,monte);
+  fetch('odds.json?v='+Date.now(),{cache:'no-store'}).then(function(r){return r.json();}).then(function(veri){
+   var simdi=Date.now(),bugun=new Date();bugun.setHours(23,59,59,999);
+   var liste=(veri||[]).filter(function(m){return m.ev&&m.dep&&m.tarih&&new Date(m.tarih).getTime()>simdi-3*3600000&&new Date(m.tarih)<=bugun;})
+    .sort(function(a,b){return yuzde(b)-yuzde(a);}).slice(0,5);
+   if(!liste.length){d.style.display='none';return;}
+   window.__fsaMaclarSet(liste);
+   document.getElementById('fsaBugunSayi').textContent=liste.length+' maç';
+   document.getElementById('fsaBugunListe').innerHTML=liste.map(function(m,i){
+    var saat=new Date(m.tarih).toLocaleTimeString('tr-TR',{hour:'2-digit',minute:'2-digit'});
+    var y=yuzde(m);
+    return '<div onclick="fsaMacSecTik('+i+')" style="display:grid;grid-template-columns:1fr auto;gap:10px;align-items:center;padding:12px;border-radius:16px;background:linear-gradient(90deg,rgba(120,10,40,.35),rgba(10,25,90,.35));border:1px solid rgba(255,120,150,.35);margin-bottom:8px;cursor:pointer">'
+    +'<div><div style="color:#fff;font-weight:800;font-size:15px;line-height:1.3">'+m.ev+' - '+m.dep+'</div>'
+    +'<div style="color:#94A3B8;font-size:11px;margin-top:2px">'+(m.lig||'')+' • '+saat+'</div></div>'
+    +'<div style="text-align:center"><div style="color:#4ADE80;font-weight:900;font-size:11px;border:1px solid rgba(74,222,128,.5);border-radius:999px;padding:3px 8px">✓ Evet/Evet ✓</div>'
+    +'<div style="color:#fff;font-weight:900;font-size:20px;margin-top:3px">%'+y+'</div></div></div>';}).join('');
+  }).catch(function(){d.style.display='none';});
+ }
+ setInterval(kur,1000);kur();
+})();
+</script>
 <nav id="fsaAltCubuk">
 <button class="fsaAltBtn aktif" onclick="fsaAltGit(this,'ana')"><svg viewBox="0 0 24 24"><path d="M4 11 12 4l8 7"/><path d="M6 10v10h12V10"/></svg>Ana Sayfa</button>
 <button class="fsaAltBtn" onclick="fsaAltGit(this,'canli')"><span class="fsaCanliIk"><span class="fsaCanliNokta"></span></span>Canlı</button>
