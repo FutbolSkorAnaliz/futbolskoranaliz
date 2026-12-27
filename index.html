@@ -5346,7 +5346,7 @@ function cachele(){Object.keys(ekAnahtar).forEach(function(id){
  if(kutu)window.__fsaEkCache[id]=kutu.innerHTML;});}
 function eskiSil(sayfa,govde){Array.from(sayfa.children).forEach(function(n){
  if(!n.classList.contains('fsaGeri')&&!n.classList.contains('fsaSayfaBaslik')&&n!==govde)n.remove();});}
-function temizle(id){var sayfa=document.getElementById('fsaSayfa_'+id);if(!sayfa)return;
+function temizle(id){if(['sezon','paralel','kapsul'].indexOf(id)>-1)return;var sayfa=document.getElementById('fsaSayfa_'+id);if(!sayfa)return;
  var govdeler=Array.from(sayfa.querySelectorAll('.fsaTazeGovde,.fsaKuponGovde,.fsaDefterGovde'));
  var govde=govdeler[govdeler.length-1]||null;
  govdeler.slice(0,-1).forEach(function(g){g.remove();});
