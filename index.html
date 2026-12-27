@@ -633,7 +633,7 @@ setInterval(function(){
     return '<div onclick="fsaMacSecTik('+i+')" style="display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:8px;align-items:center;padding:12px;border-radius:16px;background:linear-gradient(90deg,rgba(120,10,40,.35),rgba(10,25,90,.35));border:1px solid rgba(255,120,150,.35);margin-bottom:8px;cursor:pointer">'
     +'<div style="min-width:0"><div style="display:flex;align-items:center;gap:8px;color:#fff;font-weight:800;font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">'+logo(m.ev)+'<span style="overflow:hidden;text-overflow:ellipsis">'+m.ev+'</span></div>'
     +'<div style="display:flex;align-items:center;gap:8px;color:#fff;font-weight:800;font-size:14px;margin-top:4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">'+logo(m.dep)+'<span style="overflow:hidden;text-overflow:ellipsis">'+m.dep+'</span></div>'
-    +'<div style="color:#94A3B8;font-size:11px;margin-top:5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">🕐 '+(m.lig||'')+' • '+saat+'</div></div>'
+    +'<div style="color:#94A3B8;font-size:11px;margin-top:5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">🕐 '+saat+' • '+(m.lig||'')+'</div></div>'
     +'<div style="text-align:center"><div style="color:#4ADE80;font-weight:900;font-size:12px;border:1px solid rgba(74,222,128,.5);background:rgba(20,80,40,.35);border-radius:999px;padding:5px 10px;white-space:nowrap">✓ Evet / Evet ✓</div>'
     +'<div style="color:#94A3B8;font-size:10px;margin-top:4px">Her İki Yarı Gol</div></div>'
     +'<div style="text-align:center">'+halka+'<div style="color:#94A3B8;font-size:9px">Olasılık</div></div></div>';}).join('');
@@ -753,7 +753,7 @@ function fsaTemaDegistir(){ var yeni = document.body.classList.contains('gunduz'
 </script>
 <div id="fsaModWrap"><div id="fsaModKutu"><button id="fsaModModel" onclick="fsaModSec('model')" aria-label="Model Analizi"><span class="fsaModBuyuk">☀️</span><span class="fsaModEtiket">MODEL</span></button><button id="fsaModPiyasa" onclick="fsaModSec('piyasa')" aria-label="Piyasa Analizi"><span class="fsaModBuyuk">🌙</span><span class="fsaModEtiket">PİYASA</span></button></div><div id="fsaModAciklama">☀️ Model: xG + Form + H2H &nbsp;|&nbsp; 🌙 Piyasa: Oranların dediği</div></div>
 <div id="fsaTopBul">
-  <div style="display:flex;align-items:center;gap:8px;margin:2px 2px 8px"><span style="background:linear-gradient(90deg,#92400E,#B45309);color:#FDE68A;font-weight:900;font-size:11px;letter-spacing:1px;border:1px solid rgba(245,197,66,.55);border-radius:999px;padding:4px 10px;box-shadow:0 0 12px rgba(245,197,66,.25)">🕰️ GEÇMİŞ MAÇ ARŞİVİ</span><span style="color:#94A3B8;font-size:11px">oynanmış maçları bul</span></div>
+  <div style="display:flex;align-items:center;gap:8px;margin:2px 2px 8px"><span style="background:linear-gradient(90deg,#92400E,#B45309);color:#FDE68A;font-weight:900;font-size:11px;letter-spacing:1px;border:1px solid rgba(245,197,66,.55);border-radius:999px;padding:4px 10px;box-shadow:0 0 12px rgba(245,197,66,.25)">🕰️ GEÇMİŞ MAÇ ARŞİVİ</span><span style="color:#94A3B8;font-size:11px">Oynanmış maçları bul...</span></div>
   <input id="fsaTopBulAra" placeholder="🕰️ Geçmiş maç ara... Takım yaz — örn: Galatasaray" autocomplete="off">
   <div id="fsaTopLigler">
     <button class="fsaTopLigBtn aktif" data-lig="" onclick="fsaTopLigSec(this,'')">Tümü</button>
@@ -5156,7 +5156,7 @@ function evetModel(maclar,hid,aid,macTarih){
       return '<div class="fsaDKart" data-i="'+i+'" style="display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:8px;align-items:center;padding:14px;border-radius:18px;background:linear-gradient(90deg,#2B0A1E,#0A1440);border:1px solid rgba(255,120,150,.45);box-shadow:0 14px 30px rgba(0,0,0,.45)">'
       +'<div style="min-width:0"><div style="display:flex;align-items:center;gap:8px;color:#fff;font-weight:800;font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">'+logo(x.evLogo)+'<span style="overflow:hidden;text-overflow:ellipsis">'+m.ev+'</span></div>'
       +'<div style="display:flex;align-items:center;gap:8px;color:#fff;font-weight:800;font-size:15px;margin-top:5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">'+logo(x.depLogo)+'<span style="overflow:hidden;text-overflow:ellipsis">'+m.dep+'</span></div>'
-      +'<div style="color:#94A3B8;font-size:11px;margin-top:6px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">🕐 '+(m.lig||'')+' • '+saat+'</div></div>'
+      +'<div style="color:#94A3B8;font-size:11px;margin-top:6px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">🕐 '+saat+' • '+(m.lig||'')+'</div></div>'
       +'<div style="text-align:center"><div style="color:#4ADE80;font-weight:900;font-size:11px;border:1px solid rgba(74,222,128,.5);background:rgba(20,80,40,.35);border-radius:999px;padding:4px 8px;white-space:nowrap">✓ Evet / Evet ✓</div><div style="color:#94A3B8;font-size:10px;margin-top:4px">Her İki Yarı Gol</div></div>'
       +'<div style="text-align:center">'+halka+'<div style="color:#94A3B8;font-size:10px">Olasılık</div></div></div>';}).join('');
      var sira=0,kilit=false;
