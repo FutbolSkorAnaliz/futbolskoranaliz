@@ -769,10 +769,18 @@ function fsaTemaDegistir(){ var yeni = document.body.classList.contains('gunduz'
 
 <div id="fsaDunku" style="margin:8px 12px 0 12px">
   <div style="display:flex;gap:6px">
-    <button id="fsaCanliBtn" onclick="fsaSeritAcKapa('canli')" style="flex:1;padding:7px 2px 8px;border-radius:12px;border:1px solid #7F1D2D;background:linear-gradient(180deg,#2A0A12,#16060C);color:#FECDD3;font-weight:800;font-size:12px;line-height:1.25;cursor:pointer;opacity:.55"><span style="display:block;font-size:15px;line-height:1.2"><span id="fsaCanliSimge">⚪</span></span>Canlı<br><span id="fsaCanliAlt">Skorlar</span></button>
-    <button id="fsaProgramBtn" onclick="fsaSeritAcKapa('program')" style="flex:1;padding:7px 2px 8px;border-radius:12px;border:1px solid #7F1D2D;background:linear-gradient(180deg,#2A0A12,#16060C);color:#FECDD3;font-weight:800;font-size:12px;line-height:1.25;cursor:pointer"><span style="display:block;font-size:15px;line-height:1.2">📅</span>Günün<br>Programı</button>
-    <button id="fsaDunkuBtn" onclick="fsaSeritAcKapa('dunku')" style="flex:1;padding:7px 2px 8px;border-radius:12px;border:1px solid #7F1D2D;background:linear-gradient(180deg,#2A0A12,#16060C);color:#FECDD3;font-weight:800;font-size:12px;line-height:1.25;cursor:pointer"><span style="display:block;font-size:15px;line-height:1.2">📋</span>Dünkü<br>Sonuçlar</button>
-    <button id="fsaPuanBtn" onclick="fsaSeritAcKapa('puan')" style="flex:1;padding:7px 2px 8px;border-radius:12px;border:1px solid #7F1D2D;background:linear-gradient(180deg,#2A0A12,#16060C);color:#FECDD3;font-weight:800;font-size:12px;line-height:1.25;cursor:pointer"><span style="display:block;font-size:15px;line-height:1.2">📊</span>Puan<br>Durumu</button>
+    <button id="fsaCanliBtn" onclick="fsaSeritAcKapa('canli')" style="flex:1;padding:7px 2px 6px;border-radius:14px;border:1px solid rgba(255,45,85,.75);background:radial-gradient(120% 140% at 20% 0,rgba(190,18,60,.55),#070D1F 65%);color:#fff;font-weight:800;font-size:12px;line-height:1.25;cursor:pointer;box-shadow:inset 0 1px 0 rgba(255,255,255,.14),0 8px 18px rgba(0,0,0,.45);opacity:.55">
+<svg viewBox="0 0 64 40" style="width:44px;height:27px;display:block;margin:0 auto 2px;filter:drop-shadow(0 0 6px rgba(255,45,85,.8))"><polyline points="2,22 10,22 14,12 19,30 23,18 26,22 33,22" fill="none" stroke="#FF3355" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/><circle cx="46" cy="20" r="12" fill="none" stroke="#fff" stroke-width="2.2"/><path d="M46 14l4.5 3.3-1.7 5.2h-5.6l-1.7-5.2z" fill="#fff"/><path d="M46 8v6M57 15l-6.5 2.3M53 29l-4.2-6.5M39 29l4.2-6.5M35 15l6.5 2.3" stroke="#fff" stroke-width="1.6"/><circle id="fsaCanliSimge" cx="59" cy="6" r="3.4" fill="#FF2222"/></svg>
+Canlı<br>Skorlar<br><span id="fsaCanliAlt" style="color:#FF4D6D;font-size:11px;font-weight:900">• CANLI YOK</span></button>
+    <button id="fsaProgramBtn" onclick="fsaSeritAcKapa('program')" style="flex:1;padding:7px 2px 6px;border-radius:14px;border:1px solid rgba(56,150,255,.55);background:radial-gradient(120% 140% at 20% 0,rgba(20,70,160,.4),#070D1F 65%);color:#fff;font-weight:800;font-size:12px;line-height:1.25;cursor:pointer;box-shadow:inset 0 1px 0 rgba(255,255,255,.14),0 8px 18px rgba(0,0,0,.45)">
+<svg viewBox="0 0 48 40" style="width:44px;height:27px;display:block;margin:0 auto 2px;filter:drop-shadow(0 0 6px rgba(56,150,255,.7))"><rect x="8" y="9" width="30" height="27" rx="5" fill="none" stroke="#38BDF8" stroke-width="2.4"/><path d="M8 17h30" stroke="#38BDF8" stroke-width="2.4"/><path d="M15 5v8M31 5v8" stroke="#38BDF8" stroke-width="3" stroke-linecap="round"/><text id="fsaProgramGun" x="23" y="31" text-anchor="middle" font-size="13" font-weight="900" fill="#BAE6FD">17</text><circle cx="41" cy="33" r="1.8" fill="#38BDF8"/><circle cx="45" cy="29" r="1.4" fill="#38BDF8" opacity=".7"/></svg>
+Günün<br>Programı<br><span id="fsaProgramAlt" style="color:#38BDF8;font-size:11px;font-weight:900">• BUGÜN</span></button>
+    <button id="fsaDunkuBtn" onclick="fsaSeritAcKapa('dunku')" style="flex:1;padding:7px 2px 6px;border-radius:14px;border:1px solid rgba(148,180,255,.45);background:radial-gradient(120% 140% at 20% 0,rgba(50,80,150,.35),#070D1F 65%);color:#fff;font-weight:800;font-size:12px;line-height:1.25;cursor:pointer;box-shadow:inset 0 1px 0 rgba(255,255,255,.14),0 8px 18px rgba(0,0,0,.45)">
+<svg viewBox="0 0 48 40" style="width:44px;height:27px;display:block;margin:0 auto 2px;filter:drop-shadow(0 0 6px rgba(148,180,255,.6))"><path d="M38 20a15 15 0 1 1-4.4-10.6" fill="none" stroke="#AFC6F5" stroke-width="2.6" stroke-linecap="round"/><path d="M34 3v8h-8" fill="none" stroke="#AFC6F5" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/><path d="M24 13v8l6 4" fill="none" stroke="#DCE8FF" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+Dünkü<br>Sonuçlar<br><span id="fsaDunkuAlt" style="color:#AFC6F5;font-size:11px;font-weight:900">• DÜN</span></button>
+    <button id="fsaPuanBtn" onclick="fsaSeritAcKapa('puan')" style="flex:1;padding:7px 2px 6px;border-radius:14px;border:1px solid rgba(245,197,66,.55);background:radial-gradient(120% 140% at 20% 0,rgba(140,95,10,.35),#070D1F 65%);color:#fff;font-weight:800;font-size:12px;line-height:1.25;cursor:pointer;box-shadow:inset 0 1px 0 rgba(255,255,255,.14),0 8px 18px rgba(0,0,0,.45)">
+<svg viewBox="0 0 48 40" style="width:44px;height:27px;display:block;margin:0 auto 2px;filter:drop-shadow(0 0 7px rgba(245,197,66,.65))"><path d="M15 5h18v8a9 9 0 0 1-18 0z" fill="url(#fsaAltin)"/><path d="M15 7H9a6 6 0 0 0 7 7M33 7h6a6 6 0 0 1-7 7" fill="none" stroke="#F5C542" stroke-width="2.6"/><rect x="22" y="21" width="4" height="6" fill="#D97706"/><rect x="16" y="27" width="16" height="4.5" rx="1.5" fill="#F5C542"/><defs><linearGradient id="fsaAltin" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FDE68A"/><stop offset="1" stop-color="#D97706"/></linearGradient></defs></svg>
+Puan<br>Durumu<br><span style="color:#F5C542;font-size:11px;font-weight:900">• LİGLER</span></button>
   </div>
   
   <div id="fsaCanliListe" style="display:none;max-height:225px;overflow-y:auto;margin-top:6px;border:1px solid #3F1220;border-radius:12px;background:#0B0714;padding:8px 10px;font-size:13px;color:#E5E7EB"></div>
@@ -842,8 +850,8 @@ function fsaCanliYukle(){
     fsaCanliSayi=maclar.length;
     var btn=document.getElementById('fsaCanliBtn');
     btn.style.opacity = maclar.length ? '1' : '.55';
-    document.getElementById('fsaCanliSimge').textContent=maclar.length?'🔴':'⚪';
-    document.getElementById('fsaCanliAlt').textContent=maclar.length?'Skorlar ('+maclar.length+')':'Skorlar';
+    document.getElementById('fsaCanliSimge').setAttribute('fill',maclar.length?'#FF2222':'#64748B');
+    document.getElementById('fsaCanliAlt').textContent=maclar.length?'• '+maclar.length+' CANLI':'• CANLI YOK';
     var yeniSkorlar={};
     maclar.forEach(function(m){ yeniSkorlar[m.ev+'|'+m.dep]=m.evGol+m.depGol; });
     if(fsaOncekiSkorlar){
@@ -1496,7 +1504,7 @@ function ekle(){let hava=document.getElementById('hava').value;let ev=temizIsim(
 .fsaToastItem{pointer-events:auto;display:flex;gap:10px;align-items:flex-start;background:#1E2536;border:1px solid #2A3550;border-radius:12px;padding:12px;box-shadow:0 10px 30px rgba(0,0,0,.45);animation:fsaToastIn .3s ease}
 .fsaToastIcon{width:26px;height:26px;min-width:26px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:900;color:#fff;flex-shrink:0}
 .fsaToastBody{flex:1;min-width:0}
-.fsaToastTitle{font-weight:800;font-size:13px;line-height:1.3}
+.fsaToastTitle{font-weight:800;font-size:12px;line-height:1.25}
 .fsaToastDesc{font-size:12px;color:#CBD5E1;line-height:1.45;margin-top:2px;word-break:break-word}
 .fsaToastClose{background:none;border:none;color:#94A3B8;font-weight:900;border-radius:50%;width:22px;height:22px;min-width:22px;cursor:pointer;flex-shrink:0;font-size:12px;line-height:1;padding:0}
 .fsaToast-info .fsaToastIcon{background:#3B82F6}.fsaToast-info .fsaToastTitle{color:#60A5FA}
@@ -5137,4 +5145,6 @@ function evetModel(maclar,hid,aid,macTarih){
  setInterval(kur,800);kur();
 })();
 </script>
-</body></html>
+<script>var g=document.getElementById('fsaProgramGun');if(g)g.textContent=new Date().getDate();
+var pa=document.getElementById('fsaProgramAlt');if(pa)pa.textContent='• '+new Date().toLocaleDateString('tr-TR',{weekday:'long'}).toUpperCase();
+var da=document.getElementById('fsaDunkuAlt');if(da){var d=new Date();d.setDate(d.getDate()-1);da.textContent='• '+d.toLocaleDateString('tr-TR',{day:'2-digit',month:'2-digit'});}</script></body></html>
