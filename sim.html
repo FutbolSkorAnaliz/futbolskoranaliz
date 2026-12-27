@@ -945,7 +945,20 @@ input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:30px;heigh
   .xg-kpi4{grid-template-columns:repeat(2,1fr)}
 }
 </style>
-<style>.sut-satir{min-height:38px;position:relative}.sut-satir span{position:static!important;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.sut-liste{max-height:320px}</style></head>
+<style>.sut-satir{min-height:38px;position:relative}.sut-satir span{position:static!important;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.sut-liste{max-height:320px}</style><link rel="preconnect" href="https://espn-araci.turkmenibrahim3474.workers.dev" crossorigin>
+<link rel="preconnect" href="https://site.api.espn.com" crossorigin>
+<link rel="dns-prefetch" href="https://a.espncdn.com">
+<script>
+(function(){
+ document.addEventListener('pointerdown',function(e){
+  var a=e.target.closest&&e.target.closest('a[href$=".html"]');if(!a)return;
+  if(document.querySelector('link[rel="prefetch"][href="'+a.getAttribute('href')+'"]'))return;
+  var l=document.createElement('link');l.rel='prefetch';l.href=a.getAttribute('href');document.head.appendChild(l);
+ },true);
+ document.querySelectorAll('img').forEach(function(im){if(!im.loading)im.loading='lazy';});
+})();
+</script>
+</head>
 <body>
 
 <div id="ana">
@@ -2126,7 +2139,7 @@ function cizDakika(){
     }).catch(function(){});
   },30000);}
   if(m.dakika>0){(function(){
-    var _get=function(u){return fetch(u).then(function(r){return r.json()})};
+    var _get=function(u){return fetch('https://espn-araci.turkmenibrahim3474.workers.dev/?u='+encodeURIComponent(u)).then(function(r){return r.json()}).catch(function(){return fetch(u).then(function(r){return r.json()})})};
     var kod=m.kod||(/iskoçya|iskocya/i.test(m.lig)?'sco.1':(/championship/i.test(m.lig)?'eng.2':(/premier/i.test(m.lig)?'eng.1':(/la liga|ispanya/i.test(m.lig)?'esp.1':(/bundesliga|almanya/i.test(m.lig)?'ger.1':(/serie|italya/i.test(m.lig)?'ita.1':(/ligue|fransa/i.test(m.lig)?'fra.1':(/yunan/i.test(m.lig)?'gre.1':(/süper/i.test(m.lig)?'tur.1':(/hollanda|eredivisie/i.test(m.lig)?'ned.1':(/portekiz/i.test(m.lig)?'por.1':(/belçika/i.test(m.lig)?'bel.1':(/şampiyonlar/i.test(m.lig)?'uefa.champions':(/avrupa ligi/i.test(m.lig)?'uefa.europa':''))))))))))))));
     var ozet=function(id){return _get('https://site.api.espn.com/apis/site/v2/sports/soccer/'+kod+'/summary?event='+id)};
     var is=(m.evId&&kod)?ozet(m.evId):(kod?_get('https://site.api.espn.com/apis/site/v2/sports/soccer/'+kod+'/scoreboard').then(function(sb){
