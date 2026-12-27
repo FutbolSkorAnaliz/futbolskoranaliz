@@ -5278,4 +5278,91 @@ function duzenle(){
 var deneme=0;var zaman=setInterval(function(){deneme++;duzenle();if(document.getElementById('fsaIzgara')&&document.getElementById('fsaIzgara').dataset.fsaYeni)clearInterval(zaman);if(deneme>80)clearInterval(zaman);},250);
 })();
 </script>
+
+<script>
+(function(){
+function norm(x){return (x||'').toLowerCase().replace(/[^a-z0-9]/g,'');}
+function govdeYaz(id,html){var sayfa=document.getElementById('fsaSayfa_'+id);if(!sayfa)return;
+ var g=sayfa.querySelector('.fsaTazeGovde');if(!g){g=document.createElement('div');g.className='fsaTazeGovde';sayfa.appendChild(g);}
+ Array.from(sayfa.children).forEach(function(n){if(!n.classList.contains('fsaGeri')&&!n.classList.contains('fsaSayfaBaslik')&&n!==g)n.style.display='none';});
+ g.style.display='block';g.innerHTML=html;}
+function medKutu(anahtar){return Array.from(document.querySelectorAll('#fsaMedIcerik .fsaMedKutu')).find(function(k){return k.textContent.indexOf(anahtar)>-1;});}
+function oddsGetir(cb){fetch('baloncuk-odds.json?v='+Date.now(),{cache:'no-store'}).then(function(r){return r.json();}).then(cb).catch(function(){cb([]);});}
+function duzelt(id){
+ if(id==='ay'){var k=medKutu('Günün sayısı');if(k)govdeYaz('ay','<div class="fsaIcerikKutu">'+k.innerHTML+'</div>');}
+ if(id==='burc'){var k2=medKutu('burcu')||medKutu('Doğum');var k3=medKutu('Günün sayısı');
+  govdeYaz('burc','<div class="fsaIcerikKutu">'+(k2?k2.innerHTML:'Doğum tarihini girince burcun burada çıkar.')+(k3?'<br>'+k3.innerHTML:'')+'</div>');}
+ if(id==='tarot'){var k4=medKutu('Tarot');if(k4)govdeYaz('tarot','<div class="fsaIcerikKutu">'+k4.innerHTML+'</div>');}
+ if(id==='cirak'){var k5=medKutu('aura');if(k5)govdeYaz('cirak','<div class="fsaIcerikKutu">🔮<br>'+k5.innerHTML+'</div>');}
+ if(id==='firtina'){oddsGetir(function(odds){var simdi=Date.now();
+  var liste=odds.filter(function(m){return m.ust&&new Date(m.tarih).getTime()>simdi;}).sort(function(a,b){return a.ust-b.ust;}).slice(0,3);
+  govdeYaz('firtina','<div class="fsaEkKutu" style="display:block"><b>🌪️ Fırtına Uyarısı</b><br>'+(liste.length?liste.map(function(m){return m.ev+' - '+m.dep+' • 2.5 ÜST '+(+m.ust).toFixed(2)+(m.lig?' • '+m.lig:'');}).join('<br>'):'Yaklaşan maç verisi yok')+'</div>');});}
+ if(id==='asansor'){oddsGetir(function(odds){var simdi=Date.now();
+  var liste=odds.filter(function(m){return m.ms1&&m.ms2&&new Date(m.tarih).getTime()>simdi;})
+   .sort(function(a,b){return Math.abs(a.ms1-a.ms2)-Math.abs(b.ms1-b.ms2);}).slice(0,3);
+  govdeYaz('asansor','<div class="fsaEkKutu" style="display:block"><b>🎢 Asansör</b> (tüm ligler, en dengeli maçlar)<br>'+(liste.length?liste.map(function(m){return m.ev+' - '+m.dep+' • '+ (+m.ms1).toFixed(2)+' / '+(+m.ms2).toFixed(2)+(m.lig?' • '+m.lig:'');}).join('<br>'):'Yaklaşan maç verisi yok')+'</div>');});}
+ if(id==='seri'){var arsiv=[];try{arsiv=JSON.parse(localStorage.getItem('fsaSonucArsiv')||'[]');}catch(e){}
+  var takimlar={};arsiv.forEach(function(m){if(m.evGol==null)return;
+   (takimlar[m.ev]=takimlar[m.ev]||[]).push(m.evGol>m.depGol?'G':(m.evGol<m.depGol?'M':'B'));
+   (takimlar[m.dep]=takimlar[m.dep]||[]).push(m.depGol>m.evGol?'G':(m.depGol<m.evGol?'M':'B'));});
+  var seriler=Object.keys(takimlar).map(function(t){var a=takimlar[t],s=0;for(var i=a.length-1;i>=0;i--){if(a[i]==='G')s++;else break;}return[t,s];})
+   .filter(function(x){return x[1]>=2;}).sort(function(a,b){return b[1]-a[1];}).slice(0,5);
+  govdeYaz('seri','<div class="fsaEkKutu" style="display:block"><b>🧲 Seri Bozucu</b><br>'+(seriler.length?seriler.map(function(x){return x[0]+' • '+x[1]+' maçlık galibiyet serisi';}).join('<br>'):'Sonuç arşivinde 2+ galibiyet serisi yok, arşiv doldukça çıkar')+'</div>');}
+ if(id==='defter'){var sayac=0;var z=setInterval(function(){sayac++;
+   var sayfa=document.getElementById('fsaSayfa_defter');
+   if(sayfa&&sayfa.style.display!=='none'){sayfa.style.display='block';
+    var g=sayfa.querySelector('.fsaDefterGovde');if(g)g.style.display='block';
+    if(g&&!g.querySelector('.fsaMacIstatistik')){
+     var arsiv=[];try{arsiv=JSON.parse(localStorage.getItem('fsaSonucArsiv')||'[]');}catch(e){}
+     var bildi=0,bilemedi=0,bekleyen=0;
+     for(var i=0;i<localStorage.length;i++){var kk=localStorage.key(i);if(!kk||kk.indexOf('fsaMedKupon_')!==0)continue;
+      var kupon=null;try{kupon=JSON.parse(localStorage.getItem(kk));}catch(e){}if(!kupon||!kupon.maclar)continue;
+      kupon.maclar.forEach(function(leg){var s=arsiv.find(function(m){var a=norm(m.ev),b=norm(m.dep),x=norm(leg.ev),y=norm(leg.dep);return (a.indexOf(x)>-1||x.indexOf(a)>-1)&&(b.indexOf(y)>-1||y.indexOf(b)>-1);});
+       if(!s){bekleyen++;return;}var top=s.evGol+s.depGol,t=null;
+       if(leg.tip==='MS 1')t=s.evGol>s.depGol;else if(leg.tip==='MS 2')t=s.depGol>s.evGol;
+       else if(leg.tip==='2.5 ÜST')t=top>=3;else if(leg.tip==='2.5 ALT')t=top<=2;
+       if(t===null)bekleyen++;else if(t)bildi++;else bilemedi++;});}
+     var d=document.createElement('div');d.className='fsaMacIstatistik';
+     d.innerHTML='<div class="fsaEtiketler"><div class="fsaEtiket"><b style="color:#4ADE80">'+bildi+'</b>Maç Bildi</div><div class="fsaEtiket"><b style="color:#F87171">'+bilemedi+'</b>Maç Bilemedi</div><div class="fsaEtiket"><b>'+bekleyen+'</b>Bekleyen Maç</div></div>';
+     var kutu=g.querySelector('.fsaDefterKutu');if(kutu){var et=kutu.querySelector('.fsaEtiketler');if(et)et.after(d);else kutu.appendChild(d);}
+    }}
+   if(sayac>10)clearInterval(z);},500);}
+}
+var deneme=0;var zaman=setInterval(function(){deneme++;
+ var izgara=document.getElementById('fsaIzgara');
+ if(izgara&&izgara.dataset.fsaYeni&&!izgara.dataset.fsaYeni2){izgara.dataset.fsaYeni2='1';
+  var eski=window.fsaSayfaAc;window.fsaSayfaAc=function(id){eski(id);if(id)setTimeout(function(){duzelt(id);},80);};}
+ if(deneme>80)clearInterval(zaman);},250);
+})();
+</script>
+
+<script>
+(function(){
+window.__fsaEkCache=window.__fsaEkCache||{};
+var ekAnahtar={ruh:'Ruh Hali',dedektif:'Dedektif',sur:'Sur Duvarı'};
+function cachele(){Object.keys(ekAnahtar).forEach(function(id){
+ if(window.__fsaEkCache[id])return;
+ var kutu=Array.from(document.querySelectorAll('.fsaEkKutu')).find(function(k){return k.textContent.indexOf(ekAnahtar[id])>-1&&k.textContent.length>ekAnahtar[id].length+3;});
+ if(kutu)window.__fsaEkCache[id]=kutu.innerHTML;});}
+function eskiSil(sayfa,govde){Array.from(sayfa.children).forEach(function(n){
+ if(!n.classList.contains('fsaGeri')&&!n.classList.contains('fsaSayfaBaslik')&&n!==govde)n.remove();});}
+function temizle(id){var sayfa=document.getElementById('fsaSayfa_'+id);if(!sayfa)return;
+ var govdeler=Array.from(sayfa.querySelectorAll('.fsaTazeGovde,.fsaKuponGovde,.fsaDefterGovde'));
+ var govde=govdeler[govdeler.length-1]||null;
+ govdeler.slice(0,-1).forEach(function(g){g.remove();});
+ eskiSil(sayfa,govde);
+ if(ekAnahtar[id]&&window.__fsaEkCache[id]){
+  if(!govde){govde=document.createElement('div');govde.className='fsaTazeGovde';sayfa.appendChild(govde);}
+  govde.style.display='block';
+  govde.innerHTML='<div class="fsaEkKutu" style="display:block">'+window.__fsaEkCache[id]+'</div>';
+ }}
+var deneme=0;var zaman=setInterval(function(){deneme++;cachele();
+ var izgara=document.getElementById('fsaIzgara');
+ if(izgara&&izgara.dataset.fsaYeni2&&!izgara.dataset.fsaYeni3){izgara.dataset.fsaYeni3='1';
+  var eski=window.fsaSayfaAc;
+  window.fsaSayfaAc=function(id){cachele();eski(id);if(id){setTimeout(function(){temizle(id);},160);setTimeout(function(){temizle(id);},600);}};}
+ if(deneme>120)clearInterval(zaman);},250);
+setInterval(cachele,2000);
+})();
+</script>
 </body></html>
