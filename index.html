@@ -33,9 +33,9 @@ function tahta(gunOffset){
    .catch(function(){return []});
  })).then(function(x){return [].concat.apply([],x)});
 }
-function taraflar(ev){var c=ev.competitions[0],evT=null,depT=null,evG=0,depG=0;
- (c.competitors||[]).forEach(function(t){if(t.homeAway==='home'){evT=t.team.displayName;evG=parseInt(t.score||0)}else{depT=t.team.displayName;depG=parseInt(t.score||0)}});
- return {ev:evT,dep:depT,evGol:evG,depGol:depG};}
+function taraflar(ev){var c=ev.competitions[0],evT=null,depT=null,evG=0,depG=0,evL='',depL='';
+ (c.competitors||[]).forEach(function(t){if(t.homeAway==='home'){evT=t.team.displayName;evG=parseInt(t.score||0);evL=t.team.logo||''}else{depT=t.team.displayName;depG=parseInt(t.score||0);depL=t.team.logo||''}});
+ return {ev:evT,dep:depT,evGol:evG,depGol:depG,evLogo:evL,depLogo:depL};}
 function saatStr(iso){var d=new Date(iso);return String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0')}
 function cevap(veri){return Promise.resolve(new Response(JSON.stringify(veri),{headers:{'Content-Type':'application/json'}}))}
 function canliProgram(){
@@ -44,7 +44,7 @@ function canliProgram(){
   liste.forEach(function(x){var ev=x.ev,t=taraflar(ev);if(!t.ev||!t.dep)return;
    var tip=(ev.status&&ev.status.type)||{},durum=tip.state;
    if(durum==='in'){var dk=tip.name==='STATUS_HALFTIME'?'IY':((ev.status&&ev.status.displayClock)||tip.shortDetail||'');
-    canli.push({lig:x.lig,ev:t.ev,dep:t.dep,evGol:t.evGol,depGol:t.depGol,dakika:dk});}
+    canli.push({lig:x.lig,ev:t.ev,dep:t.dep,evGol:t.evGol,depGol:t.depGol,dakika:dk,evLogo:t.evLogo,depLogo:t.depLogo});}
    else if(durum==='pre'&&new Date(ev.date).toDateString()===bugun){
     program.push({lig:x.lig,saat:saatStr(ev.date),ev:t.ev,dep:t.dep});}});
   var simdi=new Date();
@@ -461,10 +461,17 @@ setInterval(function(){
     var gun=d?d.toLocaleDateString('tr-TR',{day:'2-digit',month:'2-digit',weekday:'short'}):'';
     var saat=d?d.toLocaleTimeString('tr-TR',{hour:'2-digit',minute:'2-digit'}):'';
     if(gun!==sonGun){sonGun=gun;html+='<div style="color:#FDA4AF;font-weight:900;margin:14px 0 6px">'+gun+'</div>';}
-    html+='<div onclick="fsaMacSecTik('+i+')" style="display:grid;grid-template-columns:52px 1fr 104px;gap:10px;align-items:center;min-height:58px;box-sizing:border-box;padding:10px 12px;border-radius:14px;background:rgba(255,255,255,.05);border:1px solid rgba(255,120,150,.25);margin-bottom:8px;cursor:pointer">'
+    html+='<div onclick="fsaMacSecTik('+i+')" style="display:grid;grid-template-columns:48px 1fr 104px;gap:10px;align-items:center;min-height:64px;box-sizing:border-box;padding:10px 12px;border-radius:14px;background:rgba(255,255,255,.05);border:1px solid rgba(255,120,150,.25);margin-bottom:8px;cursor:pointer">'
      +'<b style="color:#FCA5A5;white-space:nowrap;text-align:center">'+saat+'</b><span style="color:#fff;font-weight:700;font-size:15px;line-height:1.25">'+m.ev+' - '+m.dep+'</span>'
      +'<span style="color:#94A3B8;font-size:10px;text-align:right;line-height:1.25">'+(m.lig||'')+'</span></div>';});
    l.innerHTML=html;
+   (function(){var kodlar=[...new Set(maclar.map(function(m){return m.kod;}).filter(Boolean))];
+    var gunler=[...new Set(maclar.map(function(m){return m.tarih?new Date(m.tarih).toISOString().slice(0,10).replace(/-/g,''):'';}).filter(Boolean))].slice(0,3);
+    var isler=[];kodlar.forEach(function(k){gunler.forEach(function(g){isler.push(fetch('https://site.api.espn.com/apis/site/v2/sports/soccer/'+k+'/scoreboard?dates='+g).then(function(r){return r.json();}).catch(function(){return {};}));});});
+    Promise.all(isler).then(function(sonuclar){var logolar={};
+     sonuclar.forEach(function(sb){(sb.events||[]).forEach(function(e){var c=(e.competitions||[])[0];if(c)(c.competitors||[]).forEach(function(cc){if(cc.team&&cc.team.logo)logolar[(cc.team.displayName||'').toLowerCase()]=cc.team.logo;});});});
+     l.querySelectorAll('[data-arma]').forEach(function(el){var u=logolar[(el.dataset.arma||'').toLowerCase()];el.innerHTML=u?'<img src="'+u+'" style="width:22px;height:22px;object-fit:contain;vertical-align:-6px;margin-right:7px" onerror="this.remove()">':'<span style="display:inline-block;width:22px;text-align:center;margin-right:7px">⚽</span>';});
+    });})();
   }).catch(function(){l.innerHTML='<div style="color:#94A3B8;text-align:center">Maçlar yüklenemedi.</div>';});}
  window.__fsaMaclarSet=function(l){maclar=l;};window.fsaMacSecTik=function(i){var m=maclar[i];if(!m)return;
   var detaySoz=(m.id&&m.kod)?fetch('https://site.api.espn.com/apis/site/v2/sports/soccer/'+m.kod+'/summary?event='+m.id).then(function(r){return r.json();}).then(function(oz){
@@ -600,7 +607,7 @@ setInterval(function(){
 (function(){
  function yuzde(m){try{var pU=1/(m.ust||2),lo=0.2,hi=6;for(var it=0;it<40;it++){var mid=(lo+hi)/2;var pAlt=Math.exp(-mid)*(1+mid+mid*mid/2);if(1-pAlt<pU)lo=mid;else hi=mid;}
   var lam=(lo+hi)/2,p1=1/m.ms1,p2=1/m.ms2,pay=p1/(p1+p2),lEv=lam*(0.25+0.5*pay),lDep=lam-lEv;
-  var yari=(1-Math.exp(-lEv/2))*(1-Math.exp(-lDep/2));return Math.round(yari*yari*100);}catch(e){return 0;}}
+  var yari=1-Math.exp(-lam/2);return Math.round(yari*yari*100);}catch(e){return 0;}}
  function kur(){
   if(document.getElementById('fsaBugun'))return;
   var monte=document.getElementById('fsaMonteBtn');if(!monte)return;
@@ -614,15 +621,56 @@ setInterval(function(){
    if(!liste.length){d.style.display='none';return;}
    window.__fsaMaclarSet(liste);
    document.getElementById('fsaBugunSayi').textContent=liste.length+' maç';
-   document.getElementById('fsaBugunListe').innerHTML=liste.map(function(m,i){
+   var kodlar=[...new Set(liste.map(function(m){return m.kod;}).filter(Boolean))];
+   var bugunStr=new Date().toISOString().slice(0,10).replace(/-/g,'');
+   Promise.all(kodlar.map(function(k){return fetch('https://site.api.espn.com/apis/site/v2/sports/soccer/'+k+'/scoreboard?dates='+bugunStr).then(function(r){return r.json();}).catch(function(){return {};});})).then(function(sonuclar){
+    var logolar={};
+    sonuclar.forEach(function(sb){(sb.events||[]).forEach(function(e){((e.competitions||[])[0]||{}).competitors&&e.competitions[0].competitors.forEach(function(c){if(c.team&&c.team.logo)logolar[(c.team.displayName||'').toLowerCase()]=c.team.logo;});});});
+    function logo(ad){var u=logolar[(ad||'').toLowerCase()];return u?'<img src="'+u+'" style="width:26px;height:26px;object-fit:contain;flex-shrink:0" onerror="this.style.display=\'none\'">':'<span style="width:26px;text-align:center;flex-shrink:0">⚽</span>';}
+    document.getElementById('fsaBugunListe').innerHTML=liste.map(function(m,i){
     var saat=new Date(m.tarih).toLocaleTimeString('tr-TR',{hour:'2-digit',minute:'2-digit'});
-    var y=yuzde(m);
-    return '<div onclick="fsaMacSecTik('+i+')" style="display:grid;grid-template-columns:1fr auto;gap:10px;align-items:center;padding:12px;border-radius:16px;background:linear-gradient(90deg,rgba(120,10,40,.35),rgba(10,25,90,.35));border:1px solid rgba(255,120,150,.35);margin-bottom:8px;cursor:pointer">'
-    +'<div><div style="color:#fff;font-weight:800;font-size:15px;line-height:1.3">'+m.ev+' - '+m.dep+'</div>'
-    +'<div style="color:#94A3B8;font-size:11px;margin-top:2px">'+(m.lig||'')+' • '+saat+'</div></div>'
-    +'<div style="text-align:center"><div style="color:#4ADE80;font-weight:900;font-size:11px;border:1px solid rgba(74,222,128,.5);border-radius:999px;padding:3px 8px">✓ Evet/Evet ✓</div>'
-    +'<div style="color:#fff;font-weight:900;font-size:20px;margin-top:3px">%'+y+'</div></div></div>';}).join('');
+    var y=yuzde(m),renk=y>=60?'#4ADE80':(y>=50?'#38BDF8':'#FBBF24');
+    var halka='<svg width="62" height="62" viewBox="0 0 62 62"><circle cx="31" cy="31" r="26" fill="none" stroke="rgba(255,255,255,.12)" stroke-width="6"/><circle cx="31" cy="31" r="26" fill="none" stroke="'+renk+'" stroke-width="6" stroke-linecap="round" stroke-dasharray="'+(163*y/100)+' 163" transform="rotate(-90 31 31)"/><text x="31" y="37" text-anchor="middle" fill="#fff" font-size="16" font-weight="900">%'+y+'</text></svg>';
+    return '<div onclick="fsaMacSecTik('+i+')" style="display:grid;grid-template-columns:1fr auto auto;gap:10px;align-items:center;padding:12px;border-radius:16px;background:linear-gradient(90deg,rgba(120,10,40,.35),rgba(10,25,90,.35));border:1px solid rgba(255,120,150,.35);margin-bottom:8px;cursor:pointer">'
+    +'<div><div style="display:flex;align-items:center;gap:8px;color:#fff;font-weight:800;font-size:15px">'+logo(m.ev)+m.ev+'</div>'
+    +'<div style="display:flex;align-items:center;gap:8px;color:#fff;font-weight:800;font-size:15px;margin-top:4px">'+logo(m.dep)+m.dep+'</div>'
+    +'<div style="color:#94A3B8;font-size:11px;margin-top:5px">🕐 '+(m.lig||'')+' • '+saat+'</div></div>'
+    +'<div style="text-align:center"><div style="color:#4ADE80;font-weight:900;font-size:12px;border:1px solid rgba(74,222,128,.5);background:rgba(20,80,40,.35);border-radius:999px;padding:5px 10px;white-space:nowrap">✓ Evet / Evet ✓</div>'
+    +'<div style="color:#94A3B8;font-size:10px;margin-top:4px">Her İki Yarı Gol</div></div>'
+    +'<div style="text-align:center">'+halka+'<div style="color:#94A3B8;font-size:9px">Olasılık</div></div></div>';}).join('');
+   });
   }).catch(function(){d.style.display='none';});
+ }
+ setInterval(kur,1000);kur();
+})();
+</script>
+<style>#fsaCanliKartlar{order:5;margin:10px 12px 0}#fsaBugun{order:6}#fsaMonteBtn{order:7}#fsaEvetBtn{order:8}#fsaMotor{order:9}#fsaModWrap{order:10}#liste{order:11}
+#fsaCanliSerit{display:flex;gap:10px;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;padding-bottom:4px}#fsaCanliSerit::-webkit-scrollbar{display:none}
+.fsaCanliKart{flex:0 0 100%;scroll-snap-align:center;box-sizing:border-box;border-radius:18px;padding:14px;background:linear-gradient(90deg,rgba(140,10,45,.45),rgba(8,20,80,.45));border:1px solid rgba(255,90,120,.55);cursor:pointer}</style>
+<script>
+(function(){
+ function arma(u,ad){return '<div style="flex:1;text-align:center">'+(u?'<img src="'+u+'" style="width:52px;height:52px;object-fit:contain" onerror="this.outerHTML=\'⚽\'">':'<div style="font-size:40px">⚽</div>')+'<div style="color:#fff;font-weight:800;font-size:14px;margin-top:4px;line-height:1.2">'+ad+'</div></div>';}
+ function kur(){
+  var bugun=document.getElementById('fsaBugun');if(!bugun||document.getElementById('fsaCanliKartlar'))return;
+  var d=document.createElement('div');d.id='fsaCanliKartlar';d.style.display='none';
+  d.innerHTML='<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px"><b style="color:#F87171;font-size:16px;letter-spacing:1px">🔴 CANLI</b><span style="color:#94A3B8;font-size:12px">Tümünü Gör ›</span></div><div id="fsaCanliSerit"></div><div id="fsaCanliNoktalar" style="text-align:center;margin-top:4px"></div>';
+  bugun.parentNode.insertBefore(d,bugun);
+  function yukle(){
+   fetch('live.json?v='+Date.now()).then(function(r){return r.json();}).then(function(veri){
+    var maclar=(veri&&veri.maclar)||[];
+    if(!maclar.length){d.style.display='none';return;}
+    d.style.display='block';
+    document.getElementById('fsaCanliSerit').innerHTML=maclar.map(function(m){
+     return '<div class="fsaCanliKart" onclick="document.getElementById(\'fsaDunku\').scrollIntoView({behavior:\'smooth\'});if(document.getElementById(\'fsaCanliListe\').style.display===\'none\')fsaSeritAcKapa(\'canli\')">'
+     +'<div style="color:#FDA4AF;font-size:11px;font-weight:800;margin-bottom:8px">🔴 CANLI • '+(m.lig||'')+'</div>'
+     +'<div style="display:flex;align-items:center;gap:8px">'+arma(m.evLogo,m.ev)
+     +'<div style="text-align:center"><span style="color:#fff;font-weight:900;font-size:34px">'+m.evGol+' - '+m.depGol+'</span>'
+     +'<span style="display:inline-block;vertical-align:8px;margin-left:8px;background:#BE123C;color:#fff;font-weight:900;border-radius:8px;padding:4px 8px;font-size:14px">'+(m.dakika||'')+'</span></div>'
+     +arma(m.depLogo,m.dep)+'</div></div>';}).join('');
+    document.getElementById('fsaCanliNoktalar').innerHTML=maclar.map(function(){return '<span style="display:inline-block;width:7px;height:7px;border-radius:50%;background:#F87171;margin:0 3px"></span>';}).join('');
+   }).catch(function(){});
+  }
+  yukle();setInterval(yukle,60000);
  }
  setInterval(kur,1000);kur();
 })();
