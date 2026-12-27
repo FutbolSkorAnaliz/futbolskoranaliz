@@ -5338,4 +5338,20 @@ setInterval(function(){
 @keyframes fsaDakikaYanip{0%,100%{opacity:1}50%{opacity:.35}}
 .fsaDakikaYanip{animation:fsaDakikaYanip 1s ease-in-out infinite}
 </style>
+
+<style>
+@keyframes fsaIsik{0%{background-position:-120px 0}100%{background-position:220px 0}}
+.fsaCanliRozet{display:inline-block;background:linear-gradient(110deg,#BE123C 35%,#FB7185 50%,#BE123C 65%);background-size:220px 100%;animation:fsaIsik 2.4s linear infinite;color:#fff;font-weight:900;font-size:10px;letter-spacing:1.5px;border-radius:999px;padding:3px 10px;box-shadow:0 0 12px rgba(244,63,94,.55);vertical-align:1px}
+</style>
+<script>
+(function(){
+setInterval(function(){
+ document.querySelectorAll('.fsaCanliKart>div:first-child').forEach(function(d){
+  if(d.querySelector('.fsaCanliRozet'))return;
+  var lig=d.textContent.replace(/^[^A-ZÇĞİÖŞÜa-zçğıöşü]*CANLI\s*•\s*/,'').trim();
+  d.innerHTML='<span class="fsaCanliRozet">● CANLI</span> <span style="color:#FDA4AF">'+lig+'</span>';
+ });
+},700);
+})();
+</script>
 </body></html>
