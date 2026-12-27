@@ -3003,7 +3003,7 @@ window.addEventListener('load',function(){ fsaModMotorAltina(); setTimeout(fsaMo
     if(!kupon){
       html+='<div class="fsaMedKutu"><b>🎟️ '+(gece?'Gece okuması':'Günün kuponu')+'</b><br>Küre bugün kupon vermiyor. Uygun gerçek maç bulunamadı, uydurma yapılmaz.'+(window.__fsaMedTeshis?'<br><span style="color:#94A3B8;font-size:11px">Taranan: '+window.__fsaMedTeshis.taranan+' • O gün: '+window.__fsaMedTeshis.gelecek+' • ÜST oranlı: '+window.__fsaMedTeshis.ustlu+' • Aday: '+window.__fsaMedTeshis.aday+'</span>':'')+'</div>';
     }else{
-      var ihtimal=kupon.maclar.reduce(function(s,x){return s*x.ihtimal;},1);
+      var ihtimal=kupon.maclar.reduce(function(s,x){return s*(x.ihtimal||(x.oran?1/x.oran:0));},1);
       var aura=ihtimal>0.09?'🟡 Altın aura':(ihtimal>0.06?'🟣 Mor aura':'🌫️ Dumanlı aura');
       html+='<div class="fsaMedKutu"><b>🎟️ '+(gece?'🌙 Gece okuması — yarının kuponu':'Günün kuponu')+'</b> • '+aura+'<br>';
       kupon.maclar.forEach(function(m){
@@ -5228,13 +5228,35 @@ setInterval(cachele,2000);
 <style>
 .fsaSayfa:not(#fsaSayfa_sezon):not(#fsaSayfa_paralel):not(#fsaSayfa_kapsul)>*:not(.fsaGeri):not(.fsaSayfaBaslik):not(.fsaTazeGovde):not(.fsaKuponGovde):not(.fsaDefterGovde){display:none!important}
 </style>
+
+
 <script>
 (function(){
-function duzeltNaN(){document.querySelectorAll('.fsaTazeGovde,.fsaIcerikKutu').forEach(function(k){
- if(k.innerHTML.indexOf('NaN')>-1)k.innerHTML=k.innerHTML.replace(/[^<]*NaN[^<]*/g,'');
- var satirlar=k.innerHTML.split('<br>');var gorulen={};
- k.innerHTML=satirlar.filter(function(x){var t=x.replace(/<[^>]+>/g,'').trim();if(!t)return true;if(gorulen[t])return false;gorulen[t]=1;return true;}).join('<br>');});}
-setInterval(duzeltNaN,800);
+document.addEventListener('click',function(e){
+ var b=e.target.closest?e.target.closest('#fsaParBtn'):null;if(!b)return;
+ var sayfa=document.getElementById('fsaSayfa_paralel');
+ var c=sayfa?sayfa.querySelector('#fsaParCevap'):document.getElementById('fsaParCevap');
+ if(!c)return;
+ c.textContent='🪐 Evrenler açılıyor...';
+ function oynat(mac){
+  var p1=1/mac.o1,p2=1/mac.o2,pUst=mac.oust?1/mac.oust:0.55;
+  var toplam=1.8+pUst*1.9,pay=p1/(p1+p2);
+  var evX=toplam*(0.15+0.75*pay),depX=Math.max(0.25,toplam-evX);
+  function poisson(l){var L=Math.exp(-l),k=0,p=1;do{k++;p*=Math.random();}while(p>L);return k-1;}
+  var skorlar={},ev=0,ber=0,dep=0;
+  for(var i=0;i<1000;i++){var a=poisson(evX),bb=poisson(depX);var sk=a+'-'+bb;skorlar[sk]=(skorlar[sk]||0)+1;if(a>bb)ev++;else if(a===bb)ber++;else dep++;}
+  var en=Object.keys(skorlar).sort(function(x,y){return skorlar[y]-skorlar[x];}).slice(0,5);
+  c.innerHTML='<b>'+mac.ev+' ⚽ '+mac.dep+'</b><br>Beklenen gol: '+evX.toFixed(2)+' - '+depX.toFixed(2)+'<br>Ev %'+Math.round(ev/10)+' • Beraberlik %'+Math.round(ber/10)+' • Dep %'+Math.round(dep/10)+'<br>'+en.map(function(x){return x+': '+skorlar[x]+' evren';}).join('<br>');
+ }
+ var liste=(typeof maclar!=='undefined'?maclar:[]).filter(function(m){return m&&m.ev&&m.o1&&m.o2;});
+ if(liste.length){oynat(liste[0]);return;}
+ fetch('baloncuk-odds.json?v='+Date.now(),{cache:'no-store'}).then(function(r){return r.json();}).then(function(odds){
+  var simdi=Date.now();
+  var m=odds.find(function(x){return x.ms1&&x.ms2&&new Date(x.tarih).getTime()>simdi;});
+  if(!m){c.textContent='Yaklaşan maç verisi yok.';return;}
+  oynat({ev:m.ev,dep:m.dep,o1:m.ms1,o2:m.ms2,oust:m.ust});
+ }).catch(function(){c.textContent='Veriye ulaşılamadı, tekrar bas kanka.';});
+});
 })();
 </script>
 </body></html>
