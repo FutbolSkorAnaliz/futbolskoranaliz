@@ -5140,7 +5140,7 @@ function duzenle(){
  Array.from(izgara.querySelectorAll('.fsaIzgaraSatir')).forEach(function(r){if(!r.children.length)r.remove();});
  // sayfa acmayi tazele
  var eskiAc=window.fsaSayfaAc;
- window.fsaSayfaAc=function(id){eskiAc(id);if(id)setTimeout(function(){tazeVeri(id);},30);};
+ window.fsaSayfaAc=function(id){eskiAc(id);if(id)tazeVeri(id);};
 }
 var deneme=0;var zaman=setInterval(function(){deneme++;duzenle();if(document.getElementById('fsaIzgara')&&document.getElementById('fsaIzgara').dataset.fsaYeni)clearInterval(zaman);if(deneme>80)clearInterval(zaman);},250);
 })();
@@ -5198,7 +5198,7 @@ function duzelt(id){
 var deneme=0;var zaman=setInterval(function(){deneme++;
  var izgara=document.getElementById('fsaIzgara');
  if(izgara&&izgara.dataset.fsaYeni&&!izgara.dataset.fsaYeni2){izgara.dataset.fsaYeni2='1';
-  var eski=window.fsaSayfaAc;window.fsaSayfaAc=function(id){eski(id);if(id)setTimeout(function(){duzelt(id);},80);};}
+  var eski=window.fsaSayfaAc;window.fsaSayfaAc=function(id){eski(id);if(id)duzelt(id);};}
  if(deneme>80)clearInterval(zaman);},250);
 })();
 </script>
@@ -5208,8 +5208,7 @@ var deneme=0;var zaman=setInterval(function(){deneme++;
 window.__fsaEkCache=window.__fsaEkCache||{};
 var ekAnahtar={ruh:'Ruh Hali',dedektif:'Dedektif',sur:'Sur Duvarı'};
 function cachele(){Object.keys(ekAnahtar).forEach(function(id){
- if(window.__fsaEkCache[id])return;
- var kutu=Array.from(document.querySelectorAll('.fsaEkKutu')).find(function(k){return k.textContent.indexOf(ekAnahtar[id])>-1&&k.textContent.length>ekAnahtar[id].length+3;});
+  var kutu=Array.from(document.querySelectorAll('.fsaEkKutu')).find(function(k){return k.textContent.indexOf(ekAnahtar[id])>-1&&k.textContent.length>ekAnahtar[id].length+3;});
  if(kutu)window.__fsaEkCache[id]=kutu.innerHTML;});}
 function eskiSil(sayfa,govde){Array.from(sayfa.children).forEach(function(n){
  if(!n.classList.contains('fsaGeri')&&!n.classList.contains('fsaSayfaBaslik')&&n!==govde)n.remove();});}
@@ -5227,9 +5226,22 @@ var deneme=0;var zaman=setInterval(function(){deneme++;cachele();
  var izgara=document.getElementById('fsaIzgara');
  if(izgara&&izgara.dataset.fsaYeni2&&!izgara.dataset.fsaYeni3){izgara.dataset.fsaYeni3='1';
   var eski=window.fsaSayfaAc;
-  window.fsaSayfaAc=function(id){cachele();eski(id);if(id){setTimeout(function(){temizle(id);},160);setTimeout(function(){temizle(id);},600);}};}
+  window.fsaSayfaAc=function(id){cachele();eski(id);if(id){temizle(id);}};}
  if(deneme>120)clearInterval(zaman);},250);
 setInterval(cachele,2000);
+})();
+</script>
+
+<style>
+.fsaSayfa:not(#fsaSayfa_sezon):not(#fsaSayfa_paralel):not(#fsaSayfa_kapsul)>*:not(.fsaGeri):not(.fsaSayfaBaslik):not(.fsaTazeGovde):not(.fsaKuponGovde):not(.fsaDefterGovde){display:none!important}
+</style>
+<script>
+(function(){
+function duzeltNaN(){document.querySelectorAll('.fsaTazeGovde,.fsaIcerikKutu').forEach(function(k){
+ if(k.innerHTML.indexOf('NaN')>-1)k.innerHTML=k.innerHTML.replace(/[^<]*NaN[^<]*/g,'');
+ var satirlar=k.innerHTML.split('<br>');var gorulen={};
+ k.innerHTML=satirlar.filter(function(x){var t=x.replace(/<[^>]+>/g,'').trim();if(!t)return true;if(gorulen[t])return false;gorulen[t]=1;return true;}).join('<br>');});}
+setInterval(duzeltNaN,800);
 })();
 </script>
 </body></html>
