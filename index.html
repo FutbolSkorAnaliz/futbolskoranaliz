@@ -3965,13 +3965,6 @@ window.fsaKartPaylas=function(ev,dep){
       seri.innerHTML='<b>🧲 Seri Bozucu</b><br>'+(satirlar.length?satirlar.slice(0,4).join('<br>'):(arsiv.length?'Şu an 3+ maçlık serisi olan takım yok':'Sonuç arşivi doldukça seriler burada çıkacak'));
       seri.setAttribute('data-v158','1');
     }
-    // --- Asansor: 14 gun Championship ---
-    var asansor=kutuBul('Asansör');
-    if(asansor&&asansor.getAttribute('data-v158')!=='1'){
-      var champ=gelecek.filter(function(m){return (m.lig||'').indexOf('champ')>-1;}).slice(0,3);
-      asansor.innerHTML='<b>🎢 Asansör</b> (Championship)<br>'+(champ.length?champ.map(function(m){return m.ev+' - '+m.dep+(m.ms1?' • MS 1 '+m.ms1.toFixed(2):'');}).join('<br>'):'Önümüzdeki 14 gün oran dosyasında Championship maçı yok, oranlar güncellenince çıkar.');
-      asansor.setAttribute('data-v158','1');
-    }
   },1000);
 })();
 </script>
@@ -5152,7 +5145,7 @@ function norm(x){return (x||'').toLowerCase().replace(/[^a-z0-9]/g,'');}
 function govdeYaz(id,html){var sayfa=document.getElementById('fsaSayfa_'+id);if(!sayfa)return;
  var g=sayfa.querySelector('.fsaTazeGovde');if(!g){g=document.createElement('div');g.className='fsaTazeGovde';sayfa.appendChild(g);}
  Array.from(sayfa.children).forEach(function(n){if(!n.classList.contains('fsaGeri')&&!n.classList.contains('fsaSayfaBaslik')&&n!==g)n.style.display='none';});
- g.style.display='block';g.innerHTML=html;}
+ g.style.display='block';g.innerHTML=html;g.querySelectorAll('.fsaEkKutu').forEach(function(k){k.setAttribute('data-v158','1');});}
 function medKutu(anahtar){return Array.from(document.querySelectorAll('#fsaMedIcerik .fsaMedKutu')).find(function(k){return k.textContent.indexOf(anahtar)>-1;});}
 function oddsGetir(cb){fetch('baloncuk-odds.json?v='+Date.now(),{cache:'no-store'}).then(function(r){return r.json();}).then(cb).catch(function(){cb([]);});}
 function duzelt(id){
@@ -5220,7 +5213,7 @@ function temizle(id){if(['sezon','paralel','kapsul'].indexOf(id)>-1)return;var s
  if(ekAnahtar[id]&&window.__fsaEkCache[id]){
   if(!govde){govde=document.createElement('div');govde.className='fsaTazeGovde';sayfa.appendChild(govde);}
   govde.style.display='block';
-  govde.innerHTML='<div class="fsaEkKutu" style="display:block">'+window.__fsaEkCache[id]+'</div>';
+  govde.innerHTML='<div class="fsaEkKutu" data-v158="1" style="display:block">'+window.__fsaEkCache[id]+'</div>';
  }}
 var deneme=0;var zaman=setInterval(function(){deneme++;cachele();
  var izgara=document.getElementById('fsaIzgara');
