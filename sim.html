@@ -2147,12 +2147,13 @@ function cizDakika(){
       if(!ev)throw 0;return ozet(ev.id)}):Promise.reject(0));
     is.then(function(oz){
     (((oz.boxscore||{}).teams)||[]).forEach(function(tm){var taraf=tm.homeAway==='home'?0:1;
-      (tm.statistics||[]).forEach(function(st){var v=parseFloat(st.displayValue)||0;
+      (tm.statistics||[]).forEach(function(st){var v=parseFloat(st.displayValue!=null?st.displayValue:st.value)||0;
         if(st.name==='possessionPct'&&taraf===0)ist.pos=Math.round(v);
         if(st.name==='totalShots')ist.sut[taraf]=v;
         if(st.name==='shotsOnTarget')ist.isabet[taraf]=v;
         if(st.name==='wonCorners')ist.kor[taraf]=v;
         if(st.name==='yellowCards')ist.sari[taraf]=v;});});
+    try{var hc=(((oz.header||{}).competitions||[])[0]||{}).competitors||[];hc.forEach(function(tm){var taraf=tm.homeAway==='home'?0:1;(tm.statistics||[]).forEach(function(st){var v=parseFloat(st.displayValue!=null?st.displayValue:st.value)||0;if(st.name==='possessionPct'&&taraf===0&&v)ist.pos=Math.round(v);if(st.name==='totalShots'&&v)ist.sut[taraf]=v;if(st.name==='shotsOnTarget'&&v)ist.isabet[taraf]=v;if(st.name==='wonCorners'&&v)ist.kor[taraf]=v;if(st.name==='yellowCards'&&v)ist.sari[taraf]=v;});});}catch(e){}
     barGuncelle('posEv','posDep','posEvB','posDepB',ist.pos,100-ist.pos,function(v){return '%'+v});
     barGuncelle('sutEv','sutDep','sutEvB','sutDepB',ist.sut[0],ist.sut[1]);
     barGuncelle('isEv','isDep','isEvB','isDepB',ist.isabet[0],ist.isabet[1]);
@@ -2824,6 +2825,18 @@ setInterval(function(){ /* gercek skor/dakika + sut verisi */
    if(d&&d.maclar){VERI.detay=d.maclar;if(document.getElementById('sutListe')&&window.cizSut)cizSut();}
  }).catch(function(){});
 },45000);
+</script>
+
+<script>
+/* CIFT KATMAN TEMIZLEYICI */
+setInterval(function(){
+ var gorulen={};
+ document.querySelectorAll('[id]').forEach(function(el){
+  if(!el.id)return;
+  if(gorulen[el.id]){gorulen[el.id].remove();}
+  gorulen[el.id]=el;
+ });
+},1500);
 </script>
 </body>
 </html>
