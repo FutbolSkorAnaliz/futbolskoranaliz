@@ -462,7 +462,7 @@ setInterval(function(){
     var saat=d?d.toLocaleTimeString('tr-TR',{hour:'2-digit',minute:'2-digit'}):'';
     if(gun!==sonGun){sonGun=gun;html+='<div style="color:#FDA4AF;font-weight:900;margin:14px 0 6px">'+gun+'</div>';}
     html+='<div onclick="fsaMacSecTik('+i+')" style="display:grid;grid-template-columns:48px 1fr 104px;gap:10px;align-items:center;min-height:64px;box-sizing:border-box;padding:10px 12px;border-radius:14px;background:rgba(255,255,255,.05);border:1px solid rgba(255,120,150,.25);margin-bottom:8px;cursor:pointer">'
-     +'<b style="color:#FCA5A5;white-space:nowrap;text-align:center">'+saat+'</b><span style="color:#fff;font-weight:700;font-size:15px;line-height:1.25">'+m.ev+' - '+m.dep+'</span>'
+     +'<b style="color:#FCA5A5;white-space:nowrap;text-align:center">'+saat+'</b><span style="color:#fff;font-weight:700;font-size:15px;line-height:1.7;min-width:0"><span data-arma="'+m.ev+'"></span>'+m.ev+'<br><span data-arma="'+m.dep+'"></span>'+m.dep+'</span>'
      +'<span style="color:#94A3B8;font-size:10px;text-align:right;line-height:1.25">'+(m.lig||'')+'</span></div>';});
    l.innerHTML=html;
    (function(){var kodlar=[...new Set(maclar.map(function(m){return m.kod;}).filter(Boolean))];
@@ -631,10 +631,10 @@ setInterval(function(){
     var saat=new Date(m.tarih).toLocaleTimeString('tr-TR',{hour:'2-digit',minute:'2-digit'});
     var y=yuzde(m),renk=y>=60?'#4ADE80':(y>=50?'#38BDF8':'#FBBF24');
     var halka='<svg width="62" height="62" viewBox="0 0 62 62"><circle cx="31" cy="31" r="26" fill="none" stroke="rgba(255,255,255,.12)" stroke-width="6"/><circle cx="31" cy="31" r="26" fill="none" stroke="'+renk+'" stroke-width="6" stroke-linecap="round" stroke-dasharray="'+(163*y/100)+' 163" transform="rotate(-90 31 31)"/><text x="31" y="37" text-anchor="middle" fill="#fff" font-size="16" font-weight="900">%'+y+'</text></svg>';
-    return '<div onclick="fsaMacSecTik('+i+')" style="display:grid;grid-template-columns:1fr auto auto;gap:10px;align-items:center;padding:12px;border-radius:16px;background:linear-gradient(90deg,rgba(120,10,40,.35),rgba(10,25,90,.35));border:1px solid rgba(255,120,150,.35);margin-bottom:8px;cursor:pointer">'
-    +'<div><div style="display:flex;align-items:center;gap:8px;color:#fff;font-weight:800;font-size:15px">'+logo(m.ev)+m.ev+'</div>'
-    +'<div style="display:flex;align-items:center;gap:8px;color:#fff;font-weight:800;font-size:15px;margin-top:4px">'+logo(m.dep)+m.dep+'</div>'
-    +'<div style="color:#94A3B8;font-size:11px;margin-top:5px">🕐 '+(m.lig||'')+' • '+saat+'</div></div>'
+    return '<div onclick="fsaMacSecTik('+i+')" style="display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:8px;align-items:center;padding:12px;border-radius:16px;background:linear-gradient(90deg,rgba(120,10,40,.35),rgba(10,25,90,.35));border:1px solid rgba(255,120,150,.35);margin-bottom:8px;cursor:pointer">'
+    +'<div style="min-width:0"><div style="display:flex;align-items:center;gap:8px;color:#fff;font-weight:800;font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">'+logo(m.ev)+'<span style="overflow:hidden;text-overflow:ellipsis">'+m.ev+'</span></div>'
+    +'<div style="display:flex;align-items:center;gap:8px;color:#fff;font-weight:800;font-size:14px;margin-top:4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">'+logo(m.dep)+'<span style="overflow:hidden;text-overflow:ellipsis">'+m.dep+'</span></div>'
+    +'<div style="color:#94A3B8;font-size:11px;margin-top:5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">🕐 '+(m.lig||'')+' • '+saat+'</div></div>'
     +'<div style="text-align:center"><div style="color:#4ADE80;font-weight:900;font-size:12px;border:1px solid rgba(74,222,128,.5);background:rgba(20,80,40,.35);border-radius:999px;padding:5px 10px;white-space:nowrap">✓ Evet / Evet ✓</div>'
     +'<div style="color:#94A3B8;font-size:10px;margin-top:4px">Her İki Yarı Gol</div></div>'
     +'<div style="text-align:center">'+halka+'<div style="color:#94A3B8;font-size:9px">Olasılık</div></div></div>';}).join('');
