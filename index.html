@@ -5321,7 +5321,7 @@ setInterval(function(){
  document.querySelectorAll('.fsaCanliKart').forEach(function(kart){
   kart.querySelectorAll('span').forEach(function(sp){
    var m=sp.textContent.trim().match(/^(\d{1,3}(?:\+\d+)?)'(?::\d{2})?$/);
-   if(m)sp.textContent=m[1]+':'+saniye;
+   if(m){sp.textContent=m[1]+"'";sp.classList.add('fsaDakikaYanip');}
    var sk=sp.textContent.trim().match(/^(\d+) - (\d+)$/);
    if(sk){var anahtar=kart.textContent.replace(/\d+ - \d+/,'').slice(0,60);
     if(onceki[anahtar]&&onceki[anahtar]!==sp.textContent.trim()){
@@ -5333,4 +5333,9 @@ setInterval(function(){
 },1000);
 })();
 </script>
+
+<style>
+@keyframes fsaDakikaYanip{0%,100%{opacity:1}50%{opacity:.35}}
+.fsaDakikaYanip{animation:fsaDakikaYanip 1s ease-in-out infinite}
+</style>
 </body></html>
