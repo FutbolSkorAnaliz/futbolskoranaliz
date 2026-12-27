@@ -4966,8 +4966,8 @@ setInterval(function(){
 #fsaDeste{position:relative;height:122px;margin-top:22px;touch-action:pan-y}
 #fsaDeste .fsaDKart{position:absolute;inset:0;transition:transform .55s cubic-bezier(.2,.8,.25,1),opacity .55s;will-change:transform;cursor:pointer}
 #fsaDeste .s0{transform:none;z-index:5;opacity:1}
-#fsaDeste .s1{transform:translate(10px,-11px) scale(.965);z-index:4;opacity:.75}
-#fsaDeste .s2{transform:translate(20px,-22px) scale(.93);z-index:3;opacity:.45}
+#fsaDeste .s1{transform:translate(10px,-11px) scale(.965);z-index:4;opacity:.55}
+#fsaDeste .s2{transform:translate(20px,-22px) scale(.93);z-index:3;opacity:.3}
 #fsaDeste .s3,#fsaDeste .s4{transform:translate(20px,-22px) scale(.93);z-index:2;opacity:0;pointer-events:none}
 #fsaDeste .gidiyor{transform:translateX(-115%) rotate(-5deg)!important;opacity:0!important;z-index:6}
 .fsaNokta{text-align:center;margin-top:10px}.fsaNokta i{display:inline-block;width:7px;height:7px;border-radius:50%;background:rgba(255,255,255,.25);margin:0 3px;transition:.3s}.fsaNokta i.aktif{background:#F87171;transform:scale(1.35)}
@@ -5110,7 +5110,7 @@ function evetModel(maclar,hid,aid,macTarih){
      deste.innerHTML=liste.map(function(x,i){var m=x.m,saat=new Date(m.tarih).toLocaleTimeString('tr-TR',{hour:'2-digit',minute:'2-digit'});
       var renk=x.y>=12?'#4ADE80':(x.y>=8?'#38BDF8':'#FBBF24');
       var halka='<svg width="58" height="58" viewBox="0 0 58 58"><circle cx="29" cy="29" r="24" fill="none" stroke="rgba(255,255,255,.12)" stroke-width="6"/><circle cx="29" cy="29" r="24" fill="none" stroke="'+renk+'" stroke-width="6" stroke-linecap="round" stroke-dasharray="'+(151*Math.min(100,x.y*4)/100)+' 151" transform="rotate(-90 29 29)"/><text x="29" y="35" text-anchor="middle" fill="#fff" font-size="15" font-weight="900">%'+x.y+'</text></svg>';
-      return '<div class="fsaDKart" data-i="'+i+'" style="display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:8px;align-items:center;padding:14px;border-radius:18px;background:linear-gradient(90deg,rgba(120,10,40,.45),rgba(10,25,90,.45));border:1px solid rgba(255,120,150,.45);box-shadow:0 14px 30px rgba(0,0,0,.45)">'
+      return '<div class="fsaDKart" data-i="'+i+'" style="display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:8px;align-items:center;padding:14px;border-radius:18px;background:linear-gradient(90deg,#2B0A1E,#0A1440);border:1px solid rgba(255,120,150,.45);box-shadow:0 14px 30px rgba(0,0,0,.45)">'
       +'<div style="min-width:0"><div style="display:flex;align-items:center;gap:8px;color:#fff;font-weight:800;font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">'+logo(x.evLogo)+'<span style="overflow:hidden;text-overflow:ellipsis">'+m.ev+'</span></div>'
       +'<div style="display:flex;align-items:center;gap:8px;color:#fff;font-weight:800;font-size:15px;margin-top:5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">'+logo(x.depLogo)+'<span style="overflow:hidden;text-overflow:ellipsis">'+m.dep+'</span></div>'
       +'<div style="color:#94A3B8;font-size:11px;margin-top:6px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">🕐 '+(m.lig||'')+' • '+saat+'</div></div>'
@@ -5121,10 +5121,14 @@ function evetModel(maclar,hid,aid,macTarih){
       document.getElementById('fsaDesteNokta').innerHTML=liste.map(function(_,i){return '<i class="'+(i===sira?'aktif':'')+'"></i>';}).join('');}
      function ileri(){if(kilit||liste.length<2)return;kilit=true;deste.children[sira].classList.add('gidiyor');
       setTimeout(function(){sira=(sira+1)%liste.length;ciz();kilit=false;},430);}
-     ciz();var zaman=setInterval(ileri,4000);
+     ciz();var zaman=null;
+     function baslat(){clearTimeout(zaman);zaman=setTimeout(function dongu(){ileri();zaman=setTimeout(dongu,4000);},4000);}
+     baslat();
      var basX=null,suruklendi=false;
-     deste.addEventListener('pointerdown',function(e){basX=e.clientX;suruklendi=false;clearInterval(zaman);});
-     deste.addEventListener('pointerup',function(e){if(basX!==null&&Math.abs(e.clientX-basX)>40){suruklendi=true;ileri();}basX=null;zaman=setInterval(ileri,4000);});
+     deste.addEventListener('pointerdown',function(e){basX=e.clientX;suruklendi=false;clearTimeout(zaman);});
+     deste.addEventListener('pointerup',function(e){if(basX!==null&&Math.abs(e.clientX-basX)>40){suruklendi=true;ileri();}basX=null;baslat();});
+     deste.addEventListener('pointercancel',function(){basX=null;baslat();});
+     document.addEventListener('visibilitychange',function(){if(!document.hidden)baslat();});
      deste.addEventListener('click',function(e){if(suruklendi){suruklendi=false;return;}
       var kart=e.target.closest('.fsaDKart');if(kart&&kart.classList.contains('s0'))fsaMacSecTik(Number(kart.dataset.i));});
     });});
