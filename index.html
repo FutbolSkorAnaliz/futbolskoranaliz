@@ -5339,4 +5339,15 @@ document.addEventListener('click',function(e){
  c.innerHTML=satirlar;
 },true);
 </script>
+
+<script>
+/* TAKIM BURCU ICERIK BEKCISI */
+setInterval(function(){
+ var sayfa=document.getElementById('fsaSayfa_takimburcu');
+ if(!sayfa||document.getElementById('fsaTbBtn'))return;
+ var d=document.createElement('div');d.className='fsaIcerikKutu';
+ d.innerHTML='Takımların kuruluş tarihini gir, burçlarını ve senin burcunla uyumunu çıkarayım.<br><br>Ev takımı kuruluşu<input class="fsaAIInput" type="date" id="fsaTbEv">Dep takımı kuruluşu<input class="fsaAIInput" type="date" id="fsaTbDep"><button class="fsaAIBtn" id="fsaTbBtn">♈ Uyumu Hesapla</button><div class="fsaAICevap" id="fsaTbCevap"></div>';
+ sayfa.appendChild(d);
+},1000);
+</script>
 </body></html>
