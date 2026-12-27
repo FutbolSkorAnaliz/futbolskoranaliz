@@ -5259,4 +5259,23 @@ document.addEventListener('click',function(e){
 });
 })();
 </script>
+
+<script>
+(function(){
+function medKutu(a){return Array.from(document.querySelectorAll('#fsaMedIcerik .fsaMedKutu')).find(function(k){return k.textContent.indexOf(a)>-1;});}
+function yaz(id,html){var sayfa=document.getElementById('fsaSayfa_'+id);if(!sayfa||sayfa.style.display==='none')return;
+ var g=sayfa.querySelector('.fsaTazeGovde');if(!g){g=document.createElement('div');g.className='fsaTazeGovde';sayfa.appendChild(g);}
+ if(g.dataset.dolu==='1')return;
+ g.style.display='block';g.innerHTML=html;g.dataset.dolu='1';}
+setInterval(function(){
+ var c=medKutu('aura');if(c)yaz('cirak','<div class="fsaIcerikKutu">🔮<br>'+c.innerHTML+'</div>');
+ var a=medKutu('Günün sayısı');if(a)yaz('ay','<div class="fsaIcerikKutu">'+a.innerHTML+'</div>');
+ var t=medKutu('Tarot');if(t)yaz('tarot','<div class="fsaIcerikKutu">'+t.innerHTML+'</div>');
+ var b=medKutu('burcu');if(b&&a)yaz('burc','<div class="fsaIcerikKutu">'+b.innerHTML+'<br>'+a.innerHTML+'</div>');
+ ['cirak','ay','tarot'].forEach(function(id){var sayfa=document.getElementById('fsaSayfa_'+id);
+  if(sayfa&&sayfa.style.display!=='none'){var g=sayfa.querySelector('.fsaTazeGovde');
+   if(!g||!g.textContent.trim())yaz(id,'<div class="fsaIcerikKutu">🔮 Veri geliyor, bir saniye...</div>');}});
+},1000);
+})();
+</script>
 </body></html>
