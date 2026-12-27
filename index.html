@@ -637,7 +637,7 @@ document.addEventListener('click',function(e){
    document.getElementById('fsaBugunSayi').textContent=liste.length+' maç';
    var kodlar=[...new Set(liste.map(function(m){return m.kod;}).filter(Boolean))];
    var bugunStr=new Date().toISOString().slice(0,10).replace(/-/g,'');
-   Promise.all(kodlar.map(function(k){return fetch('https://site.api.espn.com/apis/site/v2/sports/soccer/'+k+'/scoreboard?dates='+bugunStr).then(function(r){return r.json();}).catch(function(){return {};});})).then(function(sonuclar){
+   Promise.race([Promise.all(kodlar.map(function(k){return fetch('https://site.api.espn.com/apis/site/v2/sports/soccer/'+k+'/scoreboard?dates='+bugunStr).then(function(r){return r.json();}).catch(function(){return {};});})),new Promise(function(coz){setTimeout(function(){coz([]);},1200);})]).then(function(sonuclar){
     var logolar={};
     sonuclar.forEach(function(sb){(sb.events||[]).forEach(function(e){((e.competitions||[])[0]||{}).competitors&&e.competitions[0].competitors.forEach(function(c){if(c.team&&c.team.logo)logolar[(c.team.displayName||'').toLowerCase()]=c.team.logo;});});});
     function logo(ad){var u=logolar[(ad||'').toLowerCase()];return u?'<img src="'+u+'" style="width:26px;height:26px;object-fit:contain;flex-shrink:0" onerror="this.style.display=\'none\'">':'<span style="width:26px;text-align:center;flex-shrink:0">⚽</span>';}
