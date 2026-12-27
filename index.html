@@ -29,11 +29,11 @@ var TAHTA_ONBELLEK={};
 function tahta(gunOffset){
  var d=new Date();d.setDate(d.getDate()+(gunOffset||0));var kod=tarihStr(d);
  if(TAHTA_ONBELLEK[kod]&&Date.now()-TAHTA_ONBELLEK[kod].zaman<60000)return TAHTA_ONBELLEK[kod].soz;
- var soz=Promise.all(LIGLER.map(function(L){
+ var soz=Promise.race([fetch('https://espn-araci.turkmenibrahim3474.workers.dev/?tahta='+kod).then(function(r){if(!r.ok)throw 0;return r.json();}).then(function(x){if(!x||!x.length)throw 0;return x;}),new Promise(function(c,r){setTimeout(r,4000);})]).catch(function(){return Promise.all(LIGLER.map(function(L){
   return espn('https://site.api.espn.com/apis/site/v2/sports/soccer/'+L[0]+'/scoreboard?dates='+kod)
    .then(function(v){return (v.events||[]).map(function(ev){return {kod:L[0],lig:L[1],ev:ev}})})
    .catch(function(){return []});
- })).then(function(x){return [].concat.apply([],x)});
+ })).then(function(x){return [].concat.apply([],x)});});
  TAHTA_ONBELLEK[kod]={zaman:Date.now(),soz:soz};
  return soz;
 }
