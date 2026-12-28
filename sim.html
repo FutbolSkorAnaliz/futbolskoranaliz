@@ -40,9 +40,9 @@ function taraflar(ev){var c=ev.competitions[0],evT=null,depT=null,evG=0,depG=0;
 function saatStr(iso){var d=new Date(iso);return String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0')}
 function cevap(veri){return Promise.resolve(new Response(JSON.stringify(veri),{headers:{'Content-Type':'application/json'}}))}
 function canliProgram(){
- return tahta(0).then(function(liste){
-  var canli=[],program=[],bugun=new Date().toDateString();
-  liste.forEach(function(x){var ev=x.ev,t=taraflar(ev);if(!t.ev||!t.dep)return;
+ return Promise.all([tahta(-1),tahta(0)]).then(function(parcalar){var liste=[].concat.apply([],parcalar);
+  var canli=[],program=[],bugun=new Date().toDateString(),gorulen={};
+  liste.forEach(function(x){var ev=x.ev;if(gorulen[ev.id])return;gorulen[ev.id]=1;var t=taraflar(ev);if(!t.ev||!t.dep)return;
    var tip=(ev.status&&ev.status.type)||{},durum=tip.state;
    if(durum==='in'){var dk=tip.name==='STATUS_HALFTIME'?'IY':((ev.status&&ev.status.displayClock)||tip.shortDetail||'');
     canli.push({lig:x.lig,ev:t.ev,dep:t.dep,evGol:t.evGol,depGol:t.depGol,dakika:dk});}
@@ -97,7 +97,7 @@ function havaGetir(sehir,tarih){
  }).catch(function(){return {faktor:1,metin:''}});
 }
 function macDetay(){
- return tahta(0).then(function(liste){
+ return Promise.all([tahta(-1),tahta(0)]).then(function(parcalar){var liste=[].concat.apply([],parcalar);
   var simdi=new Date();
   var aday=liste.filter(function(x){var ev=x.ev,durum=ev.status&&ev.status.type&&ev.status.type.state;
    var bas=new Date(ev.date);
@@ -187,7 +187,7 @@ function fsaGercekDuzelt(maclar){
  });
 }
 function simProgram(){
- return Promise.all([0,1,2,3,4,5,6,7,8,9,10,11,12,13].map(function(g){return tahta(g)}).concat([puan().catch(function(){return []})])).then(function(parcalar){
+ return Promise.all([-1,0,1,2,3,4,5,6,7,8,9,10,11,12,13].map(function(g){return tahta(g)}).concat([puan().catch(function(){return []})])).then(function(parcalar){
   var puanlar=parcalar.pop()||[];
   var liste=[].concat.apply([],parcalar),gorulen={},maclar=[],simdi=new Date();
   var norm=function(x){return String(x||'').toLowerCase().replace(/[^a-z0-9]/g,'')};
