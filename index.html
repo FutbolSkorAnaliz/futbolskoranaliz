@@ -505,9 +505,9 @@ document.addEventListener('click',function(e){
     if(d.h2h)satirlar.push('H2H: '+d.h2h);
     function kadroSatir(liste,takim,dizilis){if(!liste||!liste.length)return '';
     var ilk=liste.filter(function(x){return x.ilk11;}).slice(0,11);if(ilk.length<11)ilk=liste.slice(0,11);
-    function grup(harfler){var set={G:['GK','G'],D:['LB','CB','RB','LWB','RWB','WB','D','LCB','RCB'],M:['DM','CM','AM','LM','RM','M','CDM','CAM','LCM','RCM'],F:['ST','LW','RW','CF','F','LF','RF','SS']};
-     return ilk.filter(function(x){return set[harfler].indexOf((x.mevki||'').toUpperCase())>-1;}).map(function(x){return x.ad;}).join(', ');}
-    var hatlar=[grup('G'),grup('D'),grup('M'),grup('F')].filter(Boolean);
+    function mv(x){return (x.mevki||'').toUpperCase().split('-')[0];} function grup(harfler){var set={G:['GK','G'],D:['LB','CB','RB','LWB','RWB','WB','D','LCB','RCB','CD','SW','LWB','RWB'],M:['DM','CM','AM','LM','RM','M','CDM','CAM','LCM','RCM','LDM','RDM','LAM','RAM','LM','RM'],F:['ST','LW','RW','CF','F','LF','RF','SS','LWF','RWF','FW']};
+     return ilk.filter(function(x){return set[harfler].indexOf(mv(x))>-1;}).map(function(x){return x.ad;}).join(', ');}
+    var _tum=['GK','G','LB','CB','RB','LWB','RWB','WB','D','LCB','RCB','CD','SW','DM','CM','AM','LM','RM','M','CDM','CAM','LCM','RCM','LDM','RDM','LAM','RAM','ST','LW','RW','CF','F','LF','RF','SS','LWF','RWF','FW']; var _kalan=ilk.filter(function(x){return _tum.indexOf(mv(x))<0;}).map(function(x){return x.ad;}).join(', '); var hatlar=[grup('G'),grup('D'),grup('M'),grup('F'),_kalan].filter(Boolean);
     if(hatlar.length<2)return ilk.map(function(x){return x.ad;}).join(', ');
     return takim+(dizilis?' - '+dizilis:'')+' - '+hatlar.join('; ');}
    var ke=d.kadro?kadroSatir(d.kadro.ev,m.ev,d.kadro.evDizilis):'';
@@ -522,7 +522,7 @@ document.addEventListener('click',function(e){
    document.getElementById('fsaMacSecPanel').style.display='none';
    var ta=document.getElementById('tekKalem');if(ta)ta.value=satirlar.join('\n');
    var motor=document.getElementById('fsaMotor');if(motor)motor.scrollIntoView({behavior:'smooth'});
-   if(window.tekKalemdeEkle)tekKalemdeEkle();
+   window.__fsaMacSecSessiz=1; if(window.tekKalemdeEkle)tekKalemdeEkle();
    setTimeout(function(){var liste=document.getElementById('liste');if(liste)liste.scrollIntoView({behavior:'smooth'});},350);
   });};
 })();
@@ -1408,7 +1408,7 @@ function tekKalemdeEkle(){
   });
   try{ fsaKaydet(); }catch(e){}
   if(ta) ta.value='';
-  render(); var _toast=(ok==1&&sonMac ? '✅ '+sonMac+' eklendi' : ok+' maç tek kalemde eklendi ✅'); if(_eksikRapor.length) _toast+=' — Eksik kalan: '+_eksikRapor[0]; showLiveToast(_toast);
+  render(); var _toast=(ok==1&&sonMac ? '✅ '+sonMac+' eklendi' : ok+' maç tek kalemde eklendi ✅'); if(_eksikRapor.length&&!window.__fsaMacSecSessiz) _toast+=' — Eksik kalan: '+_eksikRapor[0]; window.__fsaMacSecSessiz=0; showLiveToast(_toast);
 }
 function tekKalemOrnek(){
   var ta=document.getElementById('tekKalem');
@@ -2320,8 +2320,8 @@ html,body{overflow-anchor:none!important}
     var ALIAS={'hajduksplit':'hajduk','cskasofya':'cskasofia','sportingcp':'sporting','sportinglisbon':'sporting','atleticocp':'atleticocp','iberia1999':'iberia1999','manchestercity':'mancity','parissaintgermain':'parissg','psg':'parissg','inter':'internazionale','atleticomadrid':'atletico','bayernmunich':'bayernmunchen','borussiadortmund':'dortmund','rbLeipzig':'rbleipzig'};
     function norm(s){return (s||'').toLowerCase().replace(/ı/g,'i').replace(/ş/g,'s').replace(/ğ/g,'g').replace(/ü/g,'u').replace(/ö/g,'o').replace(/ç/g,'c').replace(/ł/g,'l').replace(/đ/g,'d').replace(/ø/g,'o').replace(/æ/g,'ae').replace(/ß/g,'ss').replace(/þ/g,'th').replace(/ð/g,'d').normalize('NFKD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-z0-9]/g,'');}
     var MAP={}; window.fsaEloBul=function(ad){return bul(ad);};
-    function katla(x){return x.replace(/ph/g,'f').replace(/c/g,'k').replace(/y/g,'i').replace(/z/g,'s').replace(/(fc|sc|cf|athens|piraeus|istanbul|city|united|athletic|real|deportivo)$/,'');}
-    function bul(ad){var k=norm(ad); if(ALIAS[k])k=ALIAS[k]; if(MAP[k])return MAP[k];
+    function katla(x){x=x.replace(/^man(?=city|united)/,'manchester').replace(/^parissg$/,'parissaintgermain').replace(/^sportingcp$/,'sporting').replace(/^sportinglisbon$/,'sporting');return x.replace(/ph/g,'f').replace(/c/g,'k').replace(/y/g,'i').replace(/z/g,'s').replace(/(fc|sc|cf|athens|piraeus|istanbul|athletic|real|deportivo)$/,'');}
+    function bul(ad){var k=norm(ad); if(MAP[k])return MAP[k]; if(ALIAS[k]&&MAP[ALIAS[k]])return MAP[ALIAS[k]]; var _rk=null; Object.keys(ALIAS).forEach(function(a){if(ALIAS[a]===k)_rk=a;}); if(_rk&&MAP[_rk])return MAP[_rk]; if(ALIAS[k])k=ALIAS[k];
       var kk=katla(k), enIyi=null, enPuan=0;
       Object.keys(MAP).forEach(function(anahtar){
         var a=katla(anahtar), puan=0;
@@ -2377,7 +2377,7 @@ html,body{overflow-anchor:none!important}
         else if(p.length>=4 && !isNaN(parseInt(p[p.length-1],10)) && isNaN(parseInt(p[p.length-2],10))){ hfa=parseInt(p[p.length-1],10); kaynak=p[p.length-2]||'ELO'; elo=parseInt(p[p.length-3],10); ad=p.slice(0,p.length-3).join(','); }
         else { elo=parseInt(p[p.length-1],10); ad=p.slice(0,p.length-1).join(','); }
         if(isNaN(elo)||!ad) return;
-        var k=norm(ad); if(k&&!MAP[k]) MAP[k]={elo:elo,kaynak:kaynak,hfa:isNaN(hfa)?50:hfa};
+        var k=norm(ad); if(k&&!MAP[k]){MAP[k]={elo:elo,kaynak:kaynak,hfa:isNaN(hfa)?50:hfa}; if(ALIAS[k]&&!MAP[ALIAS[k]])MAP[ALIAS[k]]=MAP[k]; Object.keys(ALIAS).forEach(function(a){if(ALIAS[a]===k&&!MAP[a])MAP[a]=MAP[k];});}
       });
       var liste=document.getElementById('liste');
       if(liste){ new MutationObserver(isle).observe(liste,{childList:true}); }
