@@ -474,7 +474,7 @@ document.addEventListener('click',function(e){
      +'<b style="color:#FCA5A5;white-space:nowrap;text-align:center">'+saat+'</b><span style="display:block;color:#fff;font-weight:700;font-size:15px;min-width:0"><span style="display:flex;align-items:center;gap:7px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis"><span data-arma="'+m.ev+'"></span><span style="overflow:hidden;text-overflow:ellipsis">'+m.ev+'</span></span><span style="display:flex;align-items:center;gap:7px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-top:5px"><span data-arma="'+m.dep+'"></span><span style="overflow:hidden;text-overflow:ellipsis">'+m.dep+'</span></span></span>'
      +'<span style="color:#94A3B8;font-size:10px;text-align:right;line-height:1.25">'+(m.lig||'')+'</span></div>';});
    l.innerHTML=html;
-   (function(){fetch('https://espn-araci.turkmenibrahim3474.workers.dev/puan').then(function(r){return r.json();}).then(function(veri){var logolar={};(veri||[]).forEach(function(x){(x.takimlar||[]).forEach(function(t){if(t.logo)logolar[norm(t.takim)]=t.logo;});});function bul(ad){var k=norm(ad);if(logolar[k])return logolar[k];for(var a in logolar){if(a.length>4&&(k.indexOf(a)>=0||a.indexOf(k)>=0))return logolar[a];}return '';}l.querySelectorAll('[data-arma]').forEach(function(el){var u=bul(el.dataset.arma||'');el.innerHTML=u?'<img src="'+u+'" style="width:22px;height:22px;object-fit:contain;display:block" onerror="this.remove()">':'<span style="display:block;width:22px;text-align:center">⚽</span>';});}).catch(function(){});})();
+   (function(){fetch('https://espn-araci.turkmenibrahim3474.workers.dev/armalar?tarih='+[...new Set(maclar.map(function(m){return m.tarih?new Date(m.tarih).toISOString().slice(0,10).replace(/-/g,''):''}).filter(Boolean))].join(',')).then(function(r){return r.json();}).then(function(veri){var logolar={};Object.keys(veri||{}).forEach(function(k){logolar[norm(k)]=veri[k];});function bul(ad){var k=norm(ad);if(logolar[k])return logolar[k];for(var a in logolar){if(a.length>4&&(k.indexOf(a)>=0||a.indexOf(k)>=0))return logolar[a];}return '';}l.querySelectorAll('[data-arma]').forEach(function(el){var u=bul(el.dataset.arma||'');el.innerHTML=u?'<img src="'+u+'" style="width:22px;height:22px;object-fit:contain;display:block" onerror="this.remove()">':'<span style="display:block;width:22px;text-align:center">⚽</span>';});}).catch(function(){});})();
   }).catch(function(){l.innerHTML='<div style="color:#94A3B8;text-align:center">Maçlar yüklenemedi.</div>';});}
  window.__fsaMaclarSet=function(l){maclar=l;};window.fsaMacSecTik=function(i){var m=maclar[i];if(!m)return;
   var detaySoz=(m.id&&m.kod)?fetch('https://site.api.espn.com/apis/site/v2/sports/soccer/'+m.kod+'/summary?event='+m.id).then(function(r){return r.json();}).then(function(oz){
@@ -854,7 +854,7 @@ function fsaPuanYukle(){
     fsaPuanYuklendi=true; fsaPuanVeri=veri||[];
     if(!fsaPuanVeri.length){l.innerHTML='Puan durumu bulunamadı.';return;}
     var html='<div style="color:#FECDD3;font-weight:800;font-size:13px;margin:2px 0 6px 0">📊 Puan Durumu</div><div style="display:flex;flex-wrap:wrap;gap:5px">';
-    fsaPuanVeri.forEach(function(x,i){html+='<button onclick="fsaPuanGoster('+i+')" style="width:calc(50% - 3px)!important;flex:0 0 calc(50% - 3px);padding:7px 4px;border-radius:999px;border:1px solid #7F1D2D;background:#1F0A12;color:#FECDD3;font-weight:700;font-size:11px;cursor:pointer;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">'+((window.__ligLogo&&window.__ligLogo[x.lig])?'<img src="'+window.__ligLogo[x.lig]+'" style="width:22px!important;height:22px!important;object-fit:contain!important;background:transparent!important;border:none!important;border-radius:4px;vertical-align:-5px;margin-right:5px" onerror="this.remove()">':'')+fsaLigBayrak(x.lig)+'</button>';});
+    fsaPuanVeri.forEach(function(x,i){html+='<button onclick="fsaPuanGoster('+i+')" style="width:calc(50% - 3px)!important;flex:0 0 calc(50% - 3px);padding:7px 4px;border-radius:999px;border:1px solid #7F1D2D;background:#1F0A12;color:#FECDD3;font-weight:700;font-size:11px;cursor:pointer;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">'+((window.__ligLogo&&window.__ligLogo[x.lig])?'<img src="'+window.__ligLogo[x.lig]+'" style="width:22px!important;height:22px!important;object-fit:contain!important;background:#fff!important;border:none!important;border-radius:6px;padding:2px;vertical-align:-7px;margin-right:5px" onerror="this.remove()">':'')+fsaLigBayrak(x.lig)+'</button>';});
     l.innerHTML=html+'</div><div id="fsaPuanTablo" style="margin-top:8px"></div>';
     fsaPuanGoster(0);
   }).catch(function(){l.innerHTML='Puan durumu yüklenemedi. Botun bir kez çalışması lazım.';});
@@ -4772,7 +4772,7 @@ window.addEventListener('error',function(e){window.__fdTeshis.hata=String(e.mess
  R['Şampiyonlar Ligi']=R['UEFA Şampiyonlar Ligi'];R['Avrupa Ligi']=R['UEFA Avrupa Ligi'];R['Konferans Ligi']=R['UEFA Konferans Ligi'];
 function susle(){
   document.querySelectorAll('button').forEach(function(b){
-   if(b.dataset.logoTamam)return;
+   if(b.dataset.logoTamam||b.querySelector('img'))return;
    var ad=b.textContent.replace(/^[^A-Za-zÀ-ÿĞğİıÖöŞşÜü0-9★]+/,'').trim();
    var u=R[ad];if(!u)return;
    b.dataset.logoTamam='1';
