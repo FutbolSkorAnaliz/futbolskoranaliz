@@ -2140,7 +2140,7 @@ function cizDakika(){
       if(e3)e3.textContent=m.dakika>45?'2. YARI':'1. YARI';
     }).catch(function(){});
   },30000);}
-  if(m.dakika>0){(function(){
+  if(m.dakika>0){var __istCek=function(){
     var _get=function(u){return fetch('https://espn-araci.turkmenibrahim3474.workers.dev/?u='+encodeURIComponent(u)).then(function(r){return r.json()}).catch(function(){return fetch(u).then(function(r){return r.json()})})};
     var kod=m.kod||(/iskoçya|iskocya/i.test(m.lig)?'sco.1':(/championship/i.test(m.lig)?'eng.2':(/premier/i.test(m.lig)?'eng.1':(/la liga|ispanya/i.test(m.lig)?'esp.1':(/bundesliga|almanya/i.test(m.lig)?'ger.1':(/serie|italya/i.test(m.lig)?'ita.1':(/ligue|fransa/i.test(m.lig)?'fra.1':(/yunan/i.test(m.lig)?'gre.1':(/süper/i.test(m.lig)?'tur.1':(/hollanda|eredivisie/i.test(m.lig)?'ned.1':(/portekiz/i.test(m.lig)?'por.1':(/belçika/i.test(m.lig)?'bel.1':(/şampiyonlar/i.test(m.lig)?'uefa.champions':(/avrupa ligi/i.test(m.lig)?'uefa.europa':''))))))))))))));
     var ozet=function(id){return _get('https://site.api.espn.com/apis/site/v2/sports/soccer/'+kod+'/summary?event='+id)};
@@ -2164,7 +2164,7 @@ function cizDakika(){
     try{var _sh=sutHavuzuUret(m);var _xg=[0,0],_st=[0,0],_is=[0,0];_sh.forEach(function(x){_xg[x.taraf]+=x.xg;_st[x.taraf]++;if(x.durum==='gol'||x.durum==='kurtaris'||x.durum==='isabet')_is[x.taraf]++;});ist.xg=_xg;if(!ist.sut[0]&&!ist.sut[1]){ist.sut=_st;ist.isabet=_is;barGuncelle('sutEv','sutDep','sutEvB','sutDepB',ist.sut[0],ist.sut[1]);barGuncelle('isEv','isDep','isEvB','isDepB',ist.isabet[0],ist.isabet[1]);}}catch(e){ist.xg=[0,0];}barGuncelle('xgEvC','xgDepC','xgEvB','xgDepB',ist.xg[0],ist.xg[1],function(v){return v.toFixed(2)});
     barGuncelle('korEv','korDep','korEvB','korDepB',ist.kor[0],ist.kor[1]);
     barGuncelle('sariEv','sariDep','sariEvB','sariDepB',ist.sari[0],ist.sari[1]);
-  }).catch(function(){});})();}
+  }).catch(function(){});};__istCek();if(window.__istTimer)clearInterval(window.__istTimer);window.__istTimer=setInterval(__istCek,20000);}
 
   function barGuncelle(idE,idD,idEB,idDB,v1,v2,fmt){
     var e1=document.getElementById(idE),e2=document.getElementById(idD);
