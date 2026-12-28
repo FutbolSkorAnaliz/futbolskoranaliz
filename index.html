@@ -791,7 +791,7 @@ else if(hedef==='arsiv'){var pp2=document.getElementById('fsaAsistanPanel');if(p
     <button class="fsaTopLigBtn" data-lig="SC3" onclick="fsaTopLigSec(this,'SC3')">League Two</button>
     <button class="fsaTopGunBtn" data-gun="bugun" onclick="fsaTopGunSec(this)">📅 Bugün</button>
     <button class="fsaTopGunBtn" data-gun="yarin" onclick="fsaTopGunSec(this)">📅 Yarın</button>
-  </div>
+   <button class="fsaTopLigBtn" data-lig="ARG" onclick="fsaTopLigSec(this,'ARG')">Arjantin</button> <button class="fsaTopLigBtn" data-lig="AUT" onclick="fsaTopLigSec(this,'AUT')">Avusturya</button> <button class="fsaTopLigBtn" data-lig="BRA" onclick="fsaTopLigSec(this,'BRA')">Brezilya</button> <button class="fsaTopLigBtn" data-lig="CHN" onclick="fsaTopLigSec(this,'CHN')">Çin</button> <button class="fsaTopLigBtn" data-lig="DNK" onclick="fsaTopLigSec(this,'DNK')">Danimarka</button> <button class="fsaTopLigBtn" data-lig="FIN" onclick="fsaTopLigSec(this,'FIN')">Finlandiya</button> <button class="fsaTopLigBtn" data-lig="IRL" onclick="fsaTopLigSec(this,'IRL')">İrlanda</button> <button class="fsaTopLigBtn" data-lig="JPN" onclick="fsaTopLigSec(this,'JPN')">Japonya</button> <button class="fsaTopLigBtn" data-lig="MEX" onclick="fsaTopLigSec(this,'MEX')">Meksika</button> <button class="fsaTopLigBtn" data-lig="NOR" onclick="fsaTopLigSec(this,'NOR')">Norveç</button> <button class="fsaTopLigBtn" data-lig="POL" onclick="fsaTopLigSec(this,'POL')">Polonya</button> <button class="fsaTopLigBtn" data-lig="ROU" onclick="fsaTopLigSec(this,'ROU')">Romanya</button> <button class="fsaTopLigBtn" data-lig="RUS" onclick="fsaTopLigSec(this,'RUS')">Rusya</button> <button class="fsaTopLigBtn" data-lig="SWE" onclick="fsaTopLigSec(this,'SWE')">İsveç</button> <button class="fsaTopLigBtn" data-lig="SWZ" onclick="fsaTopLigSec(this,'SWZ')">İsviçre</button> <button class="fsaTopLigBtn" data-lig="USA" onclick="fsaTopLigSec(this,'USA')">ABD MLS</button> <button class="fsaTopLigBtn" data-lig="EC" onclick="fsaTopLigSec(this,'EC')">İngiltere Konferans</button></div>
   <div id="fsaTopSonuc">Maçlar yükleniyor — şimdi takım yaz</div>
   <div id="fsaTopListe"></div>
   <button id="fsaTopKapat" onclick="fsaTopAcKapa()">🕰️ Geçmiş Maçlar ▼ — listeyi aç</button>
@@ -869,9 +869,9 @@ function fsaPuanESPN(l){
       });
       return takimlar;
     }).catch(function(){return [];});}
-    return cek('').then(function(tk){return tk.length?tk:cek('?season=2025');}).then(function(tk){return tk.length?tk:cek('?season=2026');}).then(function(tk){return tk.length?{lig:L[1],takimlar:tk}:null;});
+    return cek('').then(function(tk){return tk.length?tk:cek('?season=2025');}).then(function(tk){return tk.length?tk:cek('?season=2026');}).then(function(tk){return {lig:L[1],takimlar:tk};});
   })).then(function(liste){
-    fsaPuanVeri=liste.filter(Boolean);fsaPuanYuklendi=true;
+    fsaPuanVeri=liste;fsaPuanYuklendi=true;
     if(!fsaPuanVeri.length){fsaPuanESPN(l);return;}
     var html='<div style="color:#FECDD3;font-weight:800;font-size:13px;margin:2px 0 6px 0">📊 Puan Durumu</div><div style="display:flex;flex-wrap:wrap;gap:5px">';
     fsaPuanVeri.forEach(function(x,i){html+='<button onclick="fsaPuanGoster('+i+')" style="width:calc(50% - 3px)!important;flex:0 0 calc(50% - 3px);padding:7px 4px;border-radius:999px;border:1px solid #7F1D2D;background:#1F0A12;color:#FECDD3;font-weight:700;font-size:11px;cursor:pointer;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">'+fsaLigBayrak(x.lig)+'</button>';});
@@ -2031,7 +2031,7 @@ async function fsaTumYukle(){
   window.__fsaYukleniyor=(async function(){
   var listeEl=document.getElementById('fsaTumListe');
   var sayiEl=document.getElementById('fsaTumSayi');
-  try{var _ob=JSON.parse(localStorage.getItem('fsaMacOnbellek')||'null');
+  try{var _ob=JSON.parse(localStorage.getItem('fsaMacOnbellek2')||'null');
    if(_ob&&_ob.hepsi&&_ob.hepsi.length>17000){
     window.FSA_TUM_MACLAR=_ob.hepsi;
     try{var _yb2=document.getElementById('fsaTopYukleBtn');if(_yb2)_yb2.style.display='none';}catch(e){}
@@ -2059,11 +2059,14 @@ async function fsaTumYukle(){
       if(rows.length<2) return;
       var head=rows[0].map(function(h){return (h||'').trim();});
       var iDiv=head.indexOf('Div'), iDate=head.indexOf('Date'), iTime=head.indexOf('Time'), iHome=head.indexOf('HomeTeam'), iAway=head.indexOf('AwayTeam'), iHG=head.indexOf('FTHG'), iAG=head.indexOf('FTAG');
+      if(iHome<0)iHome=head.indexOf('Home'); if(iAway<0)iAway=head.indexOf('Away');
+      if(iHG<0)iHG=head.indexOf('HG'); if(iAG<0)iAG=head.indexOf('AG');
+      var dosyaDiv=fname.replace(/.*\//,'').replace(/-\d+\.csv$/,'').replace(/\.csv$/,'');
       for(var r=1;r<rows.length;r++){
         var row=rows[r]; if(!row || row.length<5) continue;
         var home=(row[iHome]||'').trim(), away=(row[iAway]||'').trim();
         if(!home||!away) continue;
-        hepsi.push({dosya:fname, div:row[iDiv]||'', date:row[iDate]||'', time:row[iTime]||'', home:home, away:away, hg:row[iHG]||'', ag:row[iAG]||''});
+        hepsi.push({dosya:fname, div:(iDiv>=0?row[iDiv]:'')||dosyaDiv, date:row[iDate]||'', time:row[iTime]||'', home:home, away:away, hg:row[iHG]||'', ag:row[iAG]||''});
       }
       yuklenen++; basarili[fname]=1;
     }catch(e){}
@@ -2071,7 +2074,7 @@ async function fsaTumYukle(){
   }
   }
   window.FSA_TUM_MACLAR=hepsi;
-  try{if(hepsi.length>17000)localStorage.setItem('fsaMacOnbellek',JSON.stringify({gun:new Date().toDateString(),hepsi:hepsi,yuklenen:yuklenen}));}catch(e){}
+  try{if(hepsi.length>17000)localStorage.setItem('fsaMacOnbellek2',JSON.stringify({gun:new Date().toDateString(),hepsi:hepsi,yuklenen:yuklenen}));}catch(e){}
   // V7: Maçlar yüklenince Yükle butonunu gizle
   try{ var _yb=document.getElementById('fsaTopYukleBtn'); if(_yb) _yb.style.display='none'; }catch(e){}
   try{ fsaTopCiz(); }catch(e){}
