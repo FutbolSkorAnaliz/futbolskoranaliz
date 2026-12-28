@@ -2954,7 +2954,7 @@ window.addEventListener('load',function(){ fsaModMotorAltina(); setTimeout(fsaMo
   }
   var GEZEGEN=['☀️ Güneş','♀️ Venüs','☿ Merkür','🌙 Ay','♄ Satürn','♃ Jüpiter','♂️ Mars'];
   var GEZ_YORUM=['favori parlar','gollü ve keyifli maç','hızlı tempo, erken gol','ev sahibi duygusal güç alır','sert ve kontrollü oyun','bol gol ve cömert skor','sert mücadele, kartlar havada'];
-  var TAROT=[['☀️ Güneş','açıklık ve güç, favori net'],['⭐ Yıldız','umut ve akış, gollü maç'],['🌙 Ay','belirsizlik, sürprize açık'],['⚡ Kule','ani kırılma, erken gol'],['🎡 Kader Çarkı','dönüşüm, maç içinde yön değişir'],['🏆 Zafer Arabası','kontrol ve hız, favori baskın'],['⚖️ Adalet','denge, beraberlik kokusu'],['🔥 Asa Ası','ateş ve hücum, üst sinyali'],['💧 Kupa Ası','akışkan oyun, iki taraf da atar'],['🗡️ Kılıç Ası','keskin başlangıç, erken gol'],['🪙 Tılsım Ası','sağlamlık, kontrollü favori'],['🌍 Dünya','tamamlanma, net sonuç']];
+  
   function tohum(s){var h=0;for(var i=0;i<s.length;i++)h=(h*31+s.charCodeAt(i))>>>0;return h;}
   function gunAnahtar(t){return t.getFullYear()+'-'+String(t.getMonth()+1).padStart(2,'0')+'-'+String(t.getDate()).padStart(2,'0');}
   function norm(s){return (s||'').toLowerCase().replace(/[^a-z0-9]/g,'');}
@@ -3009,8 +3009,7 @@ window.addEventListener('load',function(){ fsaModMotorAltina(); setTimeout(fsaMo
     var gezIdx=(hedef.getDay()*3+20)%7;
     var sayi=(anahtar.replace(/-/g,'').split('').reduce(function(s,x){return s+ +x;},0)-1)%9+1;
     html+='<div class="fsaMedKutu"><b>'+ay[0]+'</b> — '+ay[1]+'<br><b>'+GEZEGEN[gezIdx]+' günü</b> — '+GEZ_YORUM[gezIdx]+'<br><b>🔢 Günün sayısı: '+sayi+'</b></div>';
-    var h=tohum(anahtar); var k1=h%12,k2=(h>>4)%12,k3=(h>>8)%12; if(k2===k1)k2=(k2+5)%12; if(k3===k1||k3===k2)k3=(k3+7)%12; var kartlar=[TAROT[k1],TAROT[k2],TAROT[k3]];
-    html+='<div class="fsaMedKutu"><b>🃏 Tarot</b><br>'+kartlar.map(function(k){return k[0]+' — '+k[1];}).join('<br>')+'</div>';
+    var h=tohum(anahtar); 
 
     // bozuk kayit temizligi: mac tarihi kupon gunune uymayan eski kayit silinir
     for(var ci=localStorage.length-1;ci>=0;ci--){var ck=localStorage.key(ci);if(ck&&ck.indexOf('fsaMedKupon_')===0){try{var ckupon=JSON.parse(localStorage.getItem(ck));var cgun=ck.replace('fsaMedKupon_','');if(ckupon&&ckupon.maclar&&ckupon.maclar.some(function(m){return gunAnahtar(new Date(m.tarih))!==cgun;}))localStorage.removeItem(ck);}catch(e){}}}
@@ -3327,7 +3326,7 @@ html,body{overflow-x:hidden!important}
 
 
 <script>
-/* V97: Sezon Simulasyonu + Paralel Evren + Zaman Kapsulu */
+/* V97: Sezon Simulasyonu + Zaman Kapsulu */
 var fsaSimDeneme=0; var fsaSimTimer=setInterval(function(){ fsaSimDeneme++; if(!document.getElementById('fsaSayfa_sezon')&&fsaSimDeneme<30) return; clearInterval(fsaSimTimer);
   function sayfaIcerik(id,html){
     var s=document.getElementById('fsaSayfa_'+id); if(!s)return;
