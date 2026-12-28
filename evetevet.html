@@ -295,12 +295,12 @@ async function eksikPuan(mac,hid,aid){
    toplam+=Math.min(2,puan)});
   return toplam;
  }catch(e){return 0}}
-async function calc(){
+let _eloMap=null;async function eloAl(){if(_eloMap)return _eloMap;_eloMap=new Map();try{const r=await fetch('https://espn-araci.turkmenibrahim3474.workers.dev/elo.csv',{cache:'no-store'});const t=await r.text();t.split(/\r?\n/).slice(1).forEach(x=>{const p=x.split(',');if(p[0]&&p[1])_eloMap.set(norm(p[0]).replace(/[^a-z0-9]/g,''),parseFloat(p[1]))})}catch(e){}return _eloMap}function eloBul(m,ad){const k=norm(ad).replace(/[^a-z0-9]/g,'');if(m.has(k))return m.get(k);for(const[a,v]of m){if(a.length>4&&(k.includes(a)||a.includes(k)))return v}return null}async function eloDuzelt(hAd,aAd){const m=await eloAl();const eh=eloBul(m,hAd),ea=eloBul(m,aAd);if(eh===null||ea===null)return 1;const fark=Math.abs(eh+50-ea);return Math.exp(-.00035*fark)}async function calc(){
  const v=seciliMac;if(!v)return;const[hid,aid]=v.split('|');const h=teams.get(hid),a=teams.get(aid);if(!h||!a)return;
  const mac=events.find(e=>!e.done&&e.home.id===hid&&e.away.id===aid);
  const M=evetModel(events,hid,aid,mac?mac.date:null);
  if(!M){$('result').innerHTML='<p class="muted">Bu maç için yeterli gol verisi bulunamadı.</p>';return}
- const KGK=kgKalibre(M,h.name,a.name);let{p1,p2,final}=KGK;const eksik=await eksikPuan(mac,hid,aid);if(eksik>0){const f=Math.exp(-.10*eksik);final*=f;p1*=Math.sqrt(f);p2*=Math.sqrt(f)}const{l1,l2}=M,kgOlur=Math.round(M.kg*100);
+ const KGK=kgKalibre(M,h.name,a.name);let{p1,p2,final}=KGK;const eksik=await eksikPuan(mac,hid,aid);if(eksik>0){const f=Math.exp(-.10*eksik);final*=f;p1*=Math.sqrt(f);p2*=Math.sqrt(f)}const _ef=await eloDuzelt(h.name,a.name);final*=_ef;p1*=Math.sqrt(_ef);p2*=Math.sqrt(_ef);const{l1,l2}=M,kgOlur=Math.round(M.kg*100);
  const hAtt=M.H.att,hDef=M.H.def,aAtt=M.A.att,aDef=M.A.def,hs={n:M.H.vn},as={n:M.A.vn};
  const fh=M.H.form,fa=M.A.form;let formTxt='Veri yok';
  if(M.formOran!==null)formTxt=`%${Math.round(M.formOran*100)} (${fh.kg}/${fh.n} · ${fa.kg}/${fa.n})`;
