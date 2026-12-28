@@ -470,11 +470,11 @@ document.addEventListener('click',function(e){
     var gun=d?d.toLocaleDateString('tr-TR',{day:'2-digit',month:'2-digit',weekday:'short'}):'';
     var saat=d?d.toLocaleTimeString('tr-TR',{hour:'2-digit',minute:'2-digit'}):'';
     if(gun!==sonGun){sonGun=gun;html+='<div style="color:#FDA4AF;font-weight:900;margin:14px 0 6px">'+gun+'</div>';}
-    html+='<div onclick="fsaMacSecTik('+i+')" style="display:grid;grid-template-columns:48px minmax(0,1fr) 96px;gap:10px;align-items:center;min-height:72px;box-sizing:border-box;padding:10px 12px;border-radius:14px;background:rgba(255,255,255,.05);border:1px solid rgba(255,120,150,.25);margin-bottom:8px;cursor:pointer">'
-     +'<b style="color:#FCA5A5;white-space:nowrap;text-align:center">'+saat+'</b><span style="display:block;color:#fff;font-weight:700;font-size:15px;min-width:0"><span style="display:flex;align-items:center;gap:7px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis"><span>'+(m.evLogo?'<img src="'+m.evLogo+'" style="width:22px;height:22px;object-fit:contain;display:block" onerror="this.remove()">':'<span style="display:block;width:22px;text-align:center">⚽</span>')+'</span><span style="overflow:hidden;text-overflow:ellipsis">'+m.ev+'</span></span><span style="display:flex;align-items:center;gap:7px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-top:5px"><span>'+(m.depLogo?'<img src="'+m.depLogo+'" style="width:22px;height:22px;object-fit:contain;display:block" onerror="this.remove()">':'<span style="display:block;width:22px;text-align:center">⚽</span>')+'</span><span style="overflow:hidden;text-overflow:ellipsis">'+m.dep+'</span></span></span>'
+    html+='<div data-ev="'+m.ev+'" data-dep="'+m.dep+'" onclick="fsaMacSecTik('+i+')" style="display:grid;grid-template-columns:48px minmax(0,1fr) 96px;gap:10px;align-items:center;min-height:72px;box-sizing:border-box;padding:10px 12px;border-radius:14px;background:rgba(255,255,255,.05);border:1px solid rgba(255,120,150,.25);margin-bottom:8px;cursor:pointer">'
+     +'<b style="color:#FCA5A5;white-space:nowrap;text-align:center">'+saat+'</b><span style="display:block;color:#fff;font-weight:700;font-size:15px;min-width:0"><span style="display:flex;align-items:center;gap:7px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis"><span>'+(m.evLogo?'<img src="'+m.evLogo+'" style="width:22px;height:22px;object-fit:contain;display:block" onerror="this.remove()">':'<span data-arma-ev="1" style="display:block;width:22px;text-align:center">⚽</span>')+'</span><span style="overflow:hidden;text-overflow:ellipsis">'+m.ev+'</span></span><span style="display:flex;align-items:center;gap:7px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-top:5px"><span>'+(m.depLogo?'<img src="'+m.depLogo+'" style="width:22px;height:22px;object-fit:contain;display:block" onerror="this.remove()">':'<span data-arma-dep="1" style="display:block;width:22px;text-align:center">⚽</span>')+'</span><span style="overflow:hidden;text-overflow:ellipsis">'+m.dep+'</span></span></span>'
      +'<span style="color:#94A3B8;font-size:10px;text-align:right;line-height:1.25">'+(m.lig||'')+'</span></div>';});
    l.innerHTML=html;
-   
+   (function(){var eksik=l.querySelectorAll('[data-arma-ev],[data-arma-dep]');if(!eksik.length)return;var tarihler=[];maclar.forEach(function(m){var t=(m.tarih||'').slice(0,10).replace(/-/g,'');if(t&&tarihler.indexOf(t)<0&&tarihler.length<7)tarihler.push(t);});if(!tarihler.length)return;fetch('https://espn-araci.turkmenibrahim3474.workers.dev/armalar?tarih='+tarihler.join(',')).then(function(r){return r.json();}).then(function(harita){var nh={};Object.keys(harita||{}).forEach(function(k){nh[norm(k)]=harita[k];});l.querySelectorAll('[data-ev]').forEach(function(satir){[['ev','data-arma-ev'],['dep','data-arma-dep']].forEach(function(c){var yer=satir.querySelector('['+c[1]+']');var u=nh[norm(satir.getAttribute('data-'+c[0]))];if(yer&&u)yer.innerHTML='<img src="'+u+'" style="width:22px;height:22px;object-fit:contain;display:block" onerror="this.remove()">';});});}).catch(function(){});})();
   }).catch(function(){l.innerHTML='<div style="color:#94A3B8;text-align:center">Maçlar yüklenemedi.</div>';});}
  window.__fsaMaclarSet=function(l){maclar=l;};window.fsaMacSecTik=function(i){var m=maclar[i];if(!m)return;
   var detaySoz=(m.id&&m.kod)?fetch('https://site.api.espn.com/apis/site/v2/sports/soccer/'+m.kod+'/summary?event='+m.id).then(function(r){return r.json();}).then(function(oz){
@@ -850,7 +850,7 @@ function fsaProgramYukle(){
 }
 function fsaPuanYukle(){
   var l=document.getElementById('fsaPuanListe'); l.innerHTML='Yükleniyor...';
-  fetch('https://espn-araci.turkmenibrahim3474.workers.dev/puan').then(function(r){return r.json();}).then(function(veri){
+  fetch('https://espn-araci.turkmenibrahim3474.workers.dev/puan?v='+Date.now(),{cache:'no-store'}).then(function(r){return r.json();}).then(function(veri){
     fsaPuanYuklendi=true; fsaPuanVeri=veri||[];
     if(!fsaPuanVeri.length){l.innerHTML='Puan durumu bulunamadı.';return;}
     var html='<div style="color:#FECDD3;font-weight:800;font-size:13px;margin:2px 0 6px 0">📊 Puan Durumu</div><div style="display:flex;flex-wrap:wrap;gap:5px">';
@@ -2001,7 +2001,7 @@ async function fsaTumYukle(){
   var listeEl=document.getElementById('fsaTumListe');
   var sayiEl=document.getElementById('fsaTumSayi');
   try{var _ob=JSON.parse(localStorage.getItem('fsaMacOnbellek')||'null');
-   if(_ob&&_ob.hepsi&&_ob.hepsi.length>17000){
+   if(_ob&&_ob.hepsi&&_ob.hepsi.length>17000&&_ob.yuklenen>=70){
     window.FSA_TUM_MACLAR=_ob.hepsi;
     try{var _yb2=document.getElementById('fsaTopYukleBtn');if(_yb2)_yb2.style.display='none';}catch(e){}
     try{fsaTopCiz();}catch(e){}
@@ -2017,8 +2017,8 @@ async function fsaTumYukle(){
   for(var tur=0;tur<1;tur++){
   var kalan=files.filter(function(f){return !basarili[f];});
   if(!kalan.length)break;
-  for(var grup=0;grup<kalan.length;grup+=83){
-  await Promise.all(kalan.slice(grup,grup+83).map(async function(fname){
+  for(var grup=0;grup<kalan.length;grup+=12){
+  await Promise.all(kalan.slice(grup,grup+12).map(async function(fname){
     try{
       var res=null;
       try{res=await fetch(fname);}catch(e){res=null;}
@@ -2040,7 +2040,7 @@ async function fsaTumYukle(){
   }
   }
   window.FSA_TUM_MACLAR=hepsi;
-  try{if(hepsi.length>17000)localStorage.setItem('fsaMacOnbellek',JSON.stringify({gun:new Date().toDateString(),hepsi:hepsi,yuklenen:yuklenen}));}catch(e){}
+  try{if(hepsi.length>17000&&yuklenen>=70)localStorage.setItem('fsaMacOnbellek',JSON.stringify({gun:new Date().toDateString(),hepsi:hepsi,yuklenen:yuklenen}));}catch(e){}
   // V7: Maçlar yüklenince Yükle butonunu gizle
   try{ var _yb=document.getElementById('fsaTopYukleBtn'); if(_yb) _yb.style.display='none'; }catch(e){}
   try{ fsaTopCiz(); }catch(e){}
@@ -4766,6 +4766,7 @@ window.addEventListener('error',function(e){window.__fdTeshis.hata=String(e.mess
  setTimeout(al,6000); setInterval(gonder,15000);
 })();
 </script>
+<style>/* PUAN LISTESI UST USTE BINMESIN */#fsaPuanListe,#fsaCanliListe,#fsaProgramListe,#fsaDunkuListe{overscroll-behavior:contain!important;-webkit-overflow-scrolling:touch;transform:translateZ(0);isolation:isolate}#fsaPuanListe button{box-shadow:none!important}</style>
 <script>/* LIG LOGOLARI SADECE BULUTTAN */
 (function(){
  var ESLES={T1:'tur.1',E0:'eng.1',SP1:'esp.1',D1:'ger.1',I1:'ita.1',F1:'fra.1',N1:'ned.1',P1:'por.1',B1:'bel.1',G1:'gre.1',SC0:'sco.1',E1:'eng.2',E2:'eng.3',E3:'eng.4',SP2:'esp.2',D2:'ger.2',I2:'ita.2',F2:'fra.2',SC1:'sco.2',SC2:'sco.3',SC3:'sco.4'};
@@ -4789,7 +4790,7 @@ window.addEventListener('error',function(e){window.__fdTeshis.hata=String(e.mess
  }
  function planla(){clearTimeout(zaman);zaman=setTimeout(boya,50);}
  function dene(kalan){
-  fetch('https://espn-araci.turkmenibrahim3474.workers.dev/ligler?v=25',{cache:'no-store'}).then(function(r){return r.json();}).then(function(liste){
+  fetch('https://espn-araci.turkmenibrahim3474.workers.dev/ligler?v=25'+(kalan<5?'&yenile=1':''),{cache:'no-store'}).then(function(r){return r.json();}).then(function(liste){
    harita={kodLogo:{},adKod:{}};
    (liste||[]).forEach(function(x){if(x.logo&&x.logo.indexOf('default-team-logo')<0){harita.kodLogo[x.kod]=x.logo;harita.adKod[x.ad]=x.kod;}});
    Object.keys(harita.kodLogo).forEach(function(k){var im=new Image();im.src=harita.kodLogo[k];onYukle.push(im);});
