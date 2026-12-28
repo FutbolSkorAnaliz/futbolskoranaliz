@@ -4774,7 +4774,7 @@ window.addEventListener('error',function(e){window.__fdTeshis.hata=String(e.mess
  function boya(){
   if(!harita)return;
   document.querySelectorAll('button').forEach(function(b){
-   if(b.dataset.bulutLogo)return;
+   if(b.dataset.bulutLogo&&b.querySelector('img'))return;
    var kod=b.dataset.lig?ESLES[b.dataset.lig]:null;
    var ad=b.textContent.replace(/^[^A-Za-zÀ-ÿĞğİıÖöŞşÜü0-9★]+/,'').trim();
    if(!kod)kod=TAKMA[ad]||harita.adKod[ad];
@@ -4787,14 +4787,14 @@ window.addEventListener('error',function(e){window.__fdTeshis.hata=String(e.mess
   });
  }
  function dene(kalan){
-  fetch('https://espn-araci.turkmenibrahim3474.workers.dev/ligler?v=24').then(function(r){return r.json();}).then(function(liste){
+  fetch('https://espn-araci.turkmenibrahim3474.workers.dev/ligler?v=25',{cache:'no-store'}).then(function(r){return r.json();}).then(function(liste){
    harita={kodLogo:{},adKod:{}};
    (liste||[]).forEach(function(x){if(x.logo&&x.logo.indexOf('default-team-logo')<0){harita.kodLogo[x.kod]=x.logo;harita.adKod[x.ad]=x.kod;}});
    boya();
-   if(!Object.keys(harita.kodLogo).length&&kalan>0)setTimeout(function(){dene(kalan-1);},3000);
+   if(Object.keys(harita.kodLogo).length<40&&kalan>0)setTimeout(function(){dene(kalan-1);},3000);
   }).catch(function(){if(kalan>0)setTimeout(function(){dene(kalan-1);},3000);});
  }
- dene(3);setInterval(boya,1000);
+ dene(5);setInterval(boya,1000);
 })();
 </script>
 
