@@ -4768,7 +4768,7 @@ function defterCiz(){var kayitlar=kuponKayitlar();var sayfa=document.getElementB
    return '<div style="display:flex;justify-content:space-between;align-items:center;padding:10px 2px;border-bottom:1px dashed rgba(255,255,255,.12)"><div><b>'+r.tarih+' Kuponu</b><small style="display:block;color:#94A3B8;margin-top:2px">'+r.kupon.maclar.length+' maç'+(r.kupon.toplamOran?' • Oran '+(+r.kupon.toplamOran).toFixed(2):'')+'</small></div>'+damga+'</div>';}).join(''):'<div style="color:#94A3B8">Henüz kayıt yok, ilk kupon oluşunca buraya yazılacak.</div>')
  +(efsane?'<div style="margin-top:14px;border:1px solid rgba(245,197,66,.7);border-radius:14px;padding:12px;background:rgba(245,197,66,.08)"><b style="color:#F5C542">🏆 En Efsane Kuponun</b><br><small style="color:#CBD5E1">'+efsane.tarih+' • '+efsane.kupon.maclar.length+' maç • '+(+efsane.kupon.toplamOran).toFixed(2)+' oranla tuttu</small></div>':'')
  +'</div>';}
-var ekAnahtar={ruh:'Ruh Hali',dedektif:'Dedektif',firtina:'Fırtına',sur:'Sur Duvarı',asansor:'Asansör',seri:'Seri Bozucu'};
+var ekAnahtar={};
 function tazeVeri(id){
  if(id==='kupon'){kuponCiz();return;}
  if(id==='defter'){defterCiz();return;}
@@ -4806,25 +4806,6 @@ function govdeYaz(id,html){var sayfa=document.getElementById('fsaSayfa_'+id);if(
 function medKutu(anahtar){return Array.from(document.querySelectorAll('#fsaMedIcerik .fsaMedKutu')).find(function(k){return k.textContent.indexOf(anahtar)>-1;});}
 function oddsGetir(cb){fetch('baloncuk-odds.json?v='+Date.now(),{cache:'no-store'}).then(function(r){return r.json();}).then(cb).catch(function(){cb([]);});}
 function duzelt(id){
- if(id==='ay'){var k=medKutu('Günün sayısı');if(k)govdeYaz('ay','<div class="fsaIcerikKutu">'+k.innerHTML+'</div>');}
- if(id==='burc'){var k2=medKutu('burcu')||medKutu('Doğum');var k3=medKutu('Günün sayısı');
-  govdeYaz('burc','<div class="fsaIcerikKutu">'+(k2?k2.innerHTML:'Doğum tarihini girince burcun burada çıkar.')+(k3?'<br>'+k3.innerHTML:'')+'</div>');}
- if(id==='tarot'){var k4=medKutu('Tarot');if(k4)govdeYaz('tarot','<div class="fsaIcerikKutu">'+k4.innerHTML+'</div>');}
- if(id==='cirak'){var k5=medKutu('aura');if(k5)govdeYaz('cirak','<div class="fsaIcerikKutu">🔮<br>'+k5.innerHTML+'</div>');}
- if(id==='firtina'){oddsGetir(function(odds){var simdi=Date.now();
-  var liste=odds.filter(function(m){return m.ust&&new Date(m.tarih).getTime()>simdi;}).sort(function(a,b){return a.ust-b.ust;}).slice(0,3);
-  govdeYaz('firtina','<div class="fsaEkKutu" style="display:block"><b>🌪️ Fırtına Uyarısı</b><br>'+(liste.length?liste.map(function(m){return m.ev+' - '+m.dep+' • 2.5 ÜST '+(+m.ust).toFixed(2)+(m.lig?' • '+m.lig:'');}).join('<br>'):'Yaklaşan maç verisi yok')+'</div>');});}
- if(id==='asansor'){oddsGetir(function(odds){var simdi=Date.now();
-  var liste=odds.filter(function(m){return m.ms1&&m.ms2&&new Date(m.tarih).getTime()>simdi;})
-   .sort(function(a,b){return Math.abs(a.ms1-a.ms2)-Math.abs(b.ms1-b.ms2);}).slice(0,3);
-  govdeYaz('asansor','<div class="fsaEkKutu" style="display:block"><b>🎢 Asansör</b> (tüm ligler, en dengeli maçlar)<br>'+(liste.length?liste.map(function(m){return m.ev+' - '+m.dep+' • '+ (+m.ms1).toFixed(2)+' / '+(+m.ms2).toFixed(2)+(m.lig?' • '+m.lig:'');}).join('<br>'):'Yaklaşan maç verisi yok')+'</div>');});}
- if(id==='seri'){var arsiv=[];try{arsiv=JSON.parse(localStorage.getItem('fsaSonucArsiv')||'[]');}catch(e){}
-  var takimlar={};arsiv.forEach(function(m){if(m.evGol==null)return;
-   (takimlar[m.ev]=takimlar[m.ev]||[]).push(m.evGol>m.depGol?'G':(m.evGol<m.depGol?'M':'B'));
-   (takimlar[m.dep]=takimlar[m.dep]||[]).push(m.depGol>m.evGol?'G':(m.depGol<m.evGol?'M':'B'));});
-  var seriler=Object.keys(takimlar).map(function(t){var a=takimlar[t],s=0;for(var i=a.length-1;i>=0;i--){if(a[i]==='G')s++;else break;}return[t,s];})
-   .filter(function(x){return x[1]>=2;}).sort(function(a,b){return b[1]-a[1];}).slice(0,5);
-  govdeYaz('seri','<div class="fsaEkKutu" style="display:block"><b>🧲 Seri Bozucu</b><br>'+(seriler.length?seriler.map(function(x){return x[0]+' • '+x[1]+' maçlık galibiyet serisi';}).join('<br>'):'Sonuç arşivinde 2+ galibiyet serisi yok, arşiv doldukça çıkar')+'</div>');}
  if(id==='defter'){var sayac=0;var z=setInterval(function(){sayac++;
    var sayfa=document.getElementById('fsaSayfa_defter');
    if(sayfa&&sayfa.style.display!=='none'){sayfa.style.display='block';
@@ -4856,13 +4837,13 @@ var deneme=0;var zaman=setInterval(function(){deneme++;
 <script>
 (function(){
 window.__fsaEkCache=window.__fsaEkCache||{};
-var ekAnahtar={ruh:'Ruh Hali',dedektif:'Dedektif',sur:'Sur Duvarı'};
+var ekAnahtar={};
 function cachele(){Object.keys(ekAnahtar).forEach(function(id){
   var kutu=Array.from(document.querySelectorAll('.fsaEkKutu')).find(function(k){return k.textContent.indexOf(ekAnahtar[id])>-1&&k.textContent.length>ekAnahtar[id].length+3;});
  if(kutu)window.__fsaEkCache[id]=kutu.innerHTML;});}
 function eskiSil(sayfa,govde){Array.from(sayfa.children).forEach(function(n){
  if(!n.classList.contains('fsaGeri')&&!n.classList.contains('fsaSayfaBaslik')&&n!==govde)n.remove();});}
-function temizle(id){if(['sezon','paralel','kapsul'].indexOf(id)>-1)return;var sayfa=document.getElementById('fsaSayfa_'+id);if(!sayfa)return;
+function temizle(id){if(['sezon','kapsul'].indexOf(id)>-1)return;var sayfa=document.getElementById('fsaSayfa_'+id);if(!sayfa)return;
  var govdeler=Array.from(sayfa.querySelectorAll('.fsaTazeGovde,.fsaKuponGovde,.fsaDefterGovde'));
  var govde=govdeler[govdeler.length-1]||null;
  govdeler.slice(0,-1).forEach(function(g){g.remove();});
