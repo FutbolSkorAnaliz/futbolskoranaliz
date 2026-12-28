@@ -1344,7 +1344,7 @@ function ligFiltreCiz(){
     b.onclick=function(){
       seciliLig=l;
       if(l!=='TÜMÜ'&&MACLAR[secili]&&MACLAR[secili].lig!==l){
-        var idx=MACLAR.findIndex(function(x){return x.lig===l});
+        var idx=MACLAR.findIndex(function(x){return fsaNorm(x.lig)===fsaNorm(l)});
         if(idx>-1)secili=idx;
       }
       halkaCiz();
@@ -1387,12 +1387,13 @@ function halkaCiz(){
 
   var liste=document.getElementById('maclar');liste.innerHTML='';
   MACLAR.forEach(function(x,i){
-    if(seciliLig!=='TÜMÜ'&&x.lig!==seciliLig)return;
+    if(seciliLig!=='TÜMÜ'&&fsaNorm(x.lig)!==fsaNorm(seciliLig))return;
     var btn=document.createElement('button');btn.textContent=x.ev+' – '+x.dep;
     if(i===secili)btn.className='on';
     btn.onclick=function(){secili=i;halkaCiz()};
     liste.appendChild(btn);
   });
+  if(!liste.children.length)liste.innerHTML='<button disabled style="opacity:.65">'+seciliLig+' liginde yakın programda maç yok</button>';
 }
 
 var sahne=document.getElementById('sahne');
