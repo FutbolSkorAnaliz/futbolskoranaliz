@@ -4770,8 +4770,9 @@ window.addEventListener('error',function(e){window.__fdTeshis.hata=String(e.mess
 <script>/* LIG LOGOLARI SADECE BULUTTAN */
 (function(){
  var ESLES={T1:'tur.1',E0:'eng.1',SP1:'esp.1',D1:'ger.1',I1:'ita.1',F1:'fra.1',N1:'ned.1',P1:'por.1',B1:'bel.1',G1:'gre.1',SC0:'sco.1',E1:'eng.2',E2:'eng.3',E3:'eng.4',SP2:'esp.2',D2:'ger.2',I2:'ita.2',F2:'fra.2',SC1:'sco.2',SC2:'sco.3',SC3:'sco.4'};
- var TAKMA={'Premiership':'sco.1','Super League':'gre.1','Primeira Liga':'por.1','Pro League':'bel.1','Şampiyonlar Ligi':'uefa.champions','Avrupa Ligi':'uefa.europa','Konferans Ligi':'uefa.europa.conf','Portekiz Primeira Liga':'por.1','Yunanistan Süper Lig':'gre.1','Belçika Pro League':'bel.1','Rusya Premier Lig':'rus.1'};
+ var TAKMA={'Premiership':'sco.1','Super League':'gre.1','Primeira Liga':'por.1','Pro League':'bel.1','Şampiyonlar Ligi':'uefa.champions','Avrupa Ligi':'uefa.europa','Konferans Ligi':'uefa.europa.conf','Portekiz Primeira Liga':'por.1','Yunanistan Süper Lig':'gre.1','Belçika Pro League':'bel.1','Rusya Premier Lig':'rus.1','National League':'eng.5','İskoçya Championship':'sco.2','Danimarka Süper Lig':'den.1','Finlandiya Veikkausliiga':'fin.1','Norveç Eliteserien':'nor.1','Polonya Ekstraklasa':'pol.1','Romanya Liga 1':'rou.1'};
  var harita=null,onYukle=[],boyaniyor=false,zaman=null;
+ var YEDEK_HAM={'eng.5':'https://upload.wikimedia.org/wikipedia/en/thumb/0/04/The_National_League_logo.svg/250px-The_National_League_logo.svg.png','sco.2':'https://upload.wikimedia.org/wikipedia/en/thumb/1/17/Scottish_Championship.svg/250px-Scottish_Championship.svg.png','den.1':'https://upload.wikimedia.org/wikipedia/commons/thumb/6/68/3F_Superliga_Logo_2024.png/250px-3F_Superliga_Logo_2024.png','fin.1':'https://upload.wikimedia.org/wikipedia/en/thumb/4/46/Veikkausliiga_logo_2025.png/250px-Veikkausliiga_logo_2025.png','nor.1':'https://en.wikipedia.org/wiki/Special:FilePath/Eliteserien_logo.svg?width=250','pol.1':'https://upload.wikimedia.org/wikipedia/en/thumb/5/51/PKO_ESA_t%C4%85o_tonalne_rgb.svg/330px-PKO_ESA_t%C4%85o_tonalne_rgb.svg.png','rou.1':'https://upload.wikimedia.org/wikipedia/en/thumb/d/d8/Liga_I_%28Romania%29_logo.svg/250px-Liga_I_%28Romania%29_logo.svg.png'};var YEDEK={};Object.keys(YEDEK_HAM).forEach(function(k){YEDEK[k]='https://espn-araci.turkmenibrahim3474.workers.dev/?u='+encodeURIComponent(YEDEK_HAM[k]);var im=new Image();im.src=YEDEK[k];onYukle.push(im);});
  function boya(){
   if(!harita||boyaniyor)return;boyaniyor=true;
   document.querySelectorAll('button').forEach(function(b){
@@ -4779,12 +4780,12 @@ window.addEventListener('error',function(e){window.__fdTeshis.hata=String(e.mess
    var kod=b.dataset.lig?ESLES[b.dataset.lig]:null;
    var ad=b.textContent.replace(/^[^A-Za-zÀ-ÿĞğİıÖöŞşÜü0-9★]+/,'').trim();
    if(!kod)kod=TAKMA[ad]||harita.adKod[ad];
-   var u=kod?harita.kodLogo[kod]:null;
+   var u=kod?(harita.kodLogo[kod]||YEDEK[kod]):null;
    if(!u)return;
    var img=b.querySelector('img');
    if(img&&img.src===u){b.dataset.bulutLogo='1';return;}
    b.dataset.bulutLogo='1';b.dataset.logoTamam='1';b.style.textAlign='left';
-   b.innerHTML='<span class="fsaLigLogoKutu" style="display:inline-flex;align-items:center;justify-content:center;width:38px;height:24px;vertical-align:-7px;margin-right:6px;background:#fff;border-radius:6px"><img src="'+u+'" alt="" loading="eager" decoding="sync" style="max-height:22px;max-width:34px;object-fit:contain" onerror="this.closest(\'button\').dataset.bulutLogo=\'hata\';this.parentNode.remove()"></span>'+ad;
+   b.innerHTML='<span class="fsaLigLogoKutu" style="display:inline-flex;align-items:center;justify-content:center;width:38px;height:24px;vertical-align:-7px;margin-right:6px;background:#fff;border-radius:6px"><img src="'+u+'" data-yedek="'+(YEDEK[kod]||'')+'" data-yedek2="'+(YEDEK_HAM[kod]||'')+'" alt="" loading="eager" decoding="sync" style="max-height:22px;max-width:34px;object-fit:contain" onerror="if(this.dataset.yedek&&this.src!==this.dataset.yedek){this.src=this.dataset.yedek}else if(this.dataset.yedek2&&this.src!==this.dataset.yedek2){this.src=this.dataset.yedek2}else{this.closest(\'button\').dataset.bulutLogo=\'hata\';this.parentNode.remove()}"></span>'+ad;
   });
   boyaniyor=false;
  }
