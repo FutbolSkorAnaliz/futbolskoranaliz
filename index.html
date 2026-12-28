@@ -604,11 +604,7 @@ document.addEventListener('click',function(e){
 <script>
 
 </script>
-<script>
-(function(){function tasi(){var mod=document.getElementById('fsaModWrap'),motor=document.getElementById('fsaMotor');
- if(mod&&motor&&motor.parentNode&&mod.previousSibling!==motor)motor.parentNode.insertBefore(mod,motor.nextSibling);}
- tasi();setTimeout(tasi,100);setTimeout(tasi,500);})();
-</script>
+
 
 <style>#fsaBugun{order:5;margin:10px 0 0}#fsaMonteBtn{order:6}#fsaEvetBtn{order:7}#fsaMotor{order:8}#fsaModWrap{order:9}#liste{order:10}</style>
 <script>
@@ -2409,13 +2405,7 @@ html,body{overflow-anchor:none!important}
   }catch(e){}
 })();
 </script>
-<script>
-/* V58: Model/Piyasa butonlari motorun hemen altina */
-window.addEventListener('load',function(){
-  var mod=document.getElementById('fsaModWrap'), motor=document.getElementById('fsaMotor');
-  if(mod && motor && motor.parentNode){ motor.parentNode.insertBefore(mod, motor.nextSibling); }
-});
-</script>
+
 <style>
 /* V59 ADIM1 */
 #fsaMotor{border:1px solid #9F1239!important;box-shadow:0 0 18px rgba(225,29,72,.30)!important}
@@ -2464,16 +2454,7 @@ window.addEventListener('load',function(){
 #fsaModKutu button .fsaModBuyuk{font-size:22px!important}
 #fsaModKutu button .fsaModEtiket{font-size:14px!important;letter-spacing:1px!important}
 </style>
-<script>
-function fsaModMotorAltina(){
-  var mod=document.getElementById('fsaModWrap'), motor=document.getElementById('fsaMotor');
-  if(mod && motor && motor.parentNode && motor.nextSibling!==mod){
-    motor.parentNode.insertBefore(mod, motor.nextSibling);
-  }
-}
-document.addEventListener('DOMContentLoaded',fsaModMotorAltina);
-window.addEventListener('load',function(){ fsaModMotorAltina(); setTimeout(fsaModMotorAltina,400); });
-</script>
+
 <style>
 /* V59c: mod butonlari ince */
 #fsaModKutu button{height:36px!important}
