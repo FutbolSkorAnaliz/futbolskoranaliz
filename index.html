@@ -843,6 +843,28 @@ function fsaProgramYukle(){
     l.innerHTML=html;
   }).catch(function(){l.innerHTML='Program yüklenemedi. Botun bir kez çalışması lazım.';});
 }
+function fsaPuanESPN(l){
+  var LIGLER=[['tur.1','Süper Lig'],['eng.1','Premier League'],['esp.1','La Liga'],['ita.1','Serie A'],['ger.1','Bundesliga'],['fra.1','Ligue 1'],['uefa.champions','UEFA Şampiyonlar Ligi'],['uefa.europa','UEFA Avrupa Ligi'],['uefa.europa.conf','UEFA Konferans Ligi'],['eng.2','Championship'],['eng.3','League One'],['eng.4','League Two'],['eng.5','National League'],['sco.1','İskoçya Premiership'],['sco.2','İskoçya Championship'],['sco.3','İskoçya League One'],['sco.4','İskoçya League Two'],['esp.2','La Liga 2'],['ita.2','Serie B'],['ger.2','2. Bundesliga'],['bel.1','Belçika Pro League'],['ned.1','Eredivisie'],['fra.2','Ligue 2'],['por.1','Portekiz Primeira Liga'],['gre.1','Yunanistan Süper Lig'],['arg.1','Arjantin Primera'],['aut.1','Avusturya Bundesliga'],['bra.1','Brezilya Serie A'],['chn.1','Çin Süper Lig'],['den.1','Danimarka Süper Lig'],['fin.1','Finlandiya Veikkausliiga'],['irl.1','İrlanda Premier'],['jpn.1','Japonya J1'],['mex.1','Meksika Liga MX'],['nor.1','Norveç Eliteserien'],['pol.1','Polonya Ekstraklasa'],['rou.1','Romanya Liga 1'],['rus.1','Rusya Premier Lig'],['swe.1','İsveç Allsvenskan'],['sui.1','İsviçre Süper Lig'],['usa.1','ABD MLS'],['tur.cup','Türkiye Kupası'],['eng.fa','FA Cup'],['eng.league_cup','İngiltere Lig Kupası'],['esp.copa_del_rey','İspanya Kral Kupası'],['ita.coppa_italia','İtalya Kupası'],['ger.dfb_pokal','Almanya Kupası'],['fra.coupe_de_france','Fransa Kupası'],['qat.1','Katar Yıldızlar Ligi']];
+  Promise.all(LIGLER.map(function(L){
+    return fetch('https://site.api.espn.com/apis/v2/sports/soccer/'+L[0]+'/standings').then(function(r){return r.json();}).then(function(v){
+      var gruplar=(v.children&&v.children.length)?v.children:[v],takimlar=[];
+      gruplar.forEach(function(g){
+        (((g.standings||{}).entries)||[]).forEach(function(e,i){
+          function st(ad){var s=(e.stats||[]).find(function(x){return x.name===ad;});return s?parseFloat(s.displayValue)||0:0;}
+          takimlar.push({sira:i+1,takim:e.team.displayName,o:st('gamesPlayed'),g:st('wins'),b:st('ties'),m:st('losses'),a:st('pointsFor'),y:st('pointsAgainst'),av:st('pointDifferential'),p:st('points'),grup:(gruplar.length>1?(g.name||g.abbreviation||''):null)});
+        });
+      });
+      return takimlar.length?{lig:L[1],takimlar:takimlar}:null;
+    }).catch(function(){return null;});
+  })).then(function(liste){
+    fsaPuanVeri=liste.filter(Boolean);fsaPuanYuklendi=true;
+    if(!fsaPuanVeri.length){fsaPuanESPN(l);return;}
+    var html='<div style="color:#FECDD3;font-weight:800;font-size:13px;margin:2px 0 6px 0">📊 Puan Durumu</div><div style="display:flex;flex-wrap:wrap;gap:5px">';
+    fsaPuanVeri.forEach(function(x,i){html+='<button onclick="fsaPuanGoster('+i+')" style="width:calc(50% - 3px)!important;flex:0 0 calc(50% - 3px);padding:7px 4px;border-radius:999px;border:1px solid #7F1D2D;background:#1F0A12;color:#FECDD3;font-weight:700;font-size:11px;cursor:pointer;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">'+fsaLigBayrak(x.lig)+'</button>';});
+    l.innerHTML=html+'</div><div id="fsaPuanTablo" style="margin-top:8px"></div>';
+    fsaPuanGoster(0);
+  });
+}
 function fsaPuanYukle(){
   var l=document.getElementById('fsaPuanListe'); l.innerHTML='Yükleniyor...';
   fetch('standings.json?v='+Date.now(),{cache:'no-store'}).then(function(r){return r.json();}).then(function(veri){
@@ -852,7 +874,7 @@ function fsaPuanYukle(){
     fsaPuanVeri.forEach(function(x,i){html+='<button onclick="fsaPuanGoster('+i+')" style="width:calc(50% - 3px)!important;flex:0 0 calc(50% - 3px);padding:7px 4px;border-radius:999px;border:1px solid #7F1D2D;background:#1F0A12;color:#FECDD3;font-weight:700;font-size:11px;cursor:pointer;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">'+fsaLigBayrak(x.lig)+'</button>';});
     l.innerHTML=html+'</div><div id="fsaPuanTablo" style="margin-top:8px"></div>';
     fsaPuanGoster(0);
-  }).catch(function(){l.innerHTML='Puan durumu yüklenemedi. Botun bir kez çalışması lazım.';});
+  }).catch(function(){fsaPuanESPN(l);});
 }
 function fsaPuanGoster(i){
   var x=fsaPuanVeri[i], t=document.getElementById('fsaPuanTablo'); if(!x||!t)return;
