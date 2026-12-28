@@ -3275,10 +3275,6 @@ html,body{overflow-x:hidden!important}
   }
   var unvan=(document.getElementById('fsaMedUnvan')||{}).textContent||'Çırak Medyum';
   var sayfalar={
-    cirak:['cirak','Çırak Medyum','<div class="fsaIcerikKutu">🔮<br><b>'+unvan+'</b><br>'+sec(['burcu','aura'])+'</div>'],
-    burc:['burc','Burç','<div class="fsaIcerikKutu">'+sec(['burcu','günün sayısı'])+'</div>'],
-    ay:['ay','Ay','<div class="fsaIcerikKutu">'+sec(['şişkin','ay günü'])+'</div>'],
-    tarot:['tarot','Tarot','<div class="fsaIcerikKutu">'+sec(['tarot','arabası','ası','kule','kupa','kılıç','tılsım','değnek'])+'</div>'],
     kupon:['kupon','Günün Kuponu','<div class="fsaIcerikKutu">'+sec(['kuponu','ms 1','ms 2','üst','alt','toplam oran','tutma ihtimali','pinnacle','eğlence'])+'</div>']
   };
   // ekstra kutulari tek tek
@@ -3292,7 +3288,6 @@ html,body{overflow-x:hidden!important}
   function kutu(id){var s=sayfalar[id]||[id,id,'<div class="fsaIcerikKutu">Veri hazırlanıyor...</div>'];sayfalar[id]=s;return '<div class="fsaIkonKutu" onclick="fsaSayfaAc(\''+id+'\')"><img src="'+IKON[s[0]]+'">'+s[1]+'</div>';}
   function satir(n,ids){return '<div class="fsaIzgaraSatir" style="grid-template-columns:repeat('+n+',1fr)">'+ids.map(kutu).join('')+'</div>';}
   var izgara=document.createElement('div'); izgara.id='fsaIzgara';
-  ['cirak','burc','ay','tarot','ruh','dedektif','firtina','sur','asansor','seri','paralel'].forEach(function(id){delete sayfalar[id];});
   izgara.innerHTML=
   satir(2,['kupon','defter'])+
   '<div class="fsaBolumBaslik"><img src="'+IKON.sim+'">SİMÜLASYON</div>'+
@@ -5006,22 +5001,8 @@ function tazeVeri(id){
 }
 function duzenle(){
  var izgara=document.getElementById('fsaIzgara');if(!izgara||izgara.dataset.fsaYeni)return;
- var kutular={};Array.from(izgara.querySelectorAll('.fsaIkonKutu')).forEach(function(k){var m=(k.getAttribute('onclick')||'').match(/fsaSayfaAc\('([^']+)'\)/);if(m)kutular[m[1]]=k;});
- if(!kutular.kupon)return;
+ if(!izgara.querySelector('.fsaIkonKutu'))return;
  izgara.dataset.fsaYeni='1';
- // Yapay Zeka bolumunu kaldir
- Array.from(izgara.children).forEach(function(n){if(n.textContent.indexOf('YAPAY ZEKA')>-1){var sonraki=n.nextElementSibling;n.remove();if(sonraki&&sonraki.classList.contains('fsaIzgaraSatir'))sonraki.remove();}});
- ['soru','kurucu','risk','koc'].forEach(function(id){var p=document.getElementById('fsaSayfa_'+id);if(p)p.remove();});
- function satir(n,ids){var d=document.createElement('div');d.className='fsaIzgaraSatir';d.style.gridTemplateColumns='repeat('+n+',1fr)';ids.forEach(function(id){if(kutular[id])d.appendChild(kutular[id]);});return d;}
- var basliklar=Array.from(izgara.querySelectorAll('.fsaBolumBaslik'));
- var kahinBaslik=basliklar[0],panelBaslik=basliklar.find(function(b){return b.textContent.indexOf('Panel')>-1;});
- 
- // asansor+seri satirini simetrik 2 yap
- var seriSatir=kutular.seri?kutular.seri.parentElement:null;
- if(seriSatir)seriSatir.style.gridTemplateColumns='repeat(2,1fr)';
- // bos satirlari temizle
- Array.from(izgara.querySelectorAll('.fsaIzgaraSatir')).forEach(function(r){if(!r.children.length)r.remove();});
- // sayfa acmayi tazele
  var eskiAc=window.fsaSayfaAc;
  window.fsaSayfaAc=function(id){eskiAc(id);if(id)tazeVeri(id);};
 }
