@@ -1077,7 +1077,7 @@ var ORNEK_MACLAR=[
 var MACLAR=ORNEK_MACLAR.slice();
 var secili=0,seciliLig='TÜMÜ',aci=0,dakikaTimer=null,sayacTimer=null,kartAcTimer=null;
 var VERI={elo:{},kaynaklar:[],macKaynak:'Örnek Veri',eloKaynak:'Dahili Elo',detay:[]};
-function fsaNorm(x){return (x||'').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-z0-9]/g,'')}
+function fsaNorm(x){return __kanon(x)}
 function detayBul(m){if(!m||!VERI.detay.length)return null;var e=fsaNorm(m.ev),d=fsaNorm(m.dep);for(var i=0;i<VERI.detay.length;i++){var x=VERI.detay[i],xe=fsaNorm(x.ev),xd=fsaNorm(x.dep);if((xe===e||xe.indexOf(e)>-1||e.indexOf(xe)>-1)&&(xd===d||xd.indexOf(d)>-1||d.indexOf(xd)>-1))return x}return null}
 function kadroIsimleri(detay,taraf){if(!detay||!detay.kadro)return null;var liste=(detay.kadro[taraf]||[]).filter(function(o){return o.ad});if(!liste.length)return null;var ilk=liste.filter(function(o){return o.ilk11});var kullan=ilk.length>=7?ilk:liste;return kullan.map(function(o){var parca=o.ad.trim().split(/\s+/);return parca[parca.length-1]})}
 
@@ -2499,7 +2499,8 @@ function cizVeri(){
     '</div>';
 }
 
-function normAd(ad){return String(ad||'').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/ı/g,'i').replace(/[^a-z0-9]/g,'')}
+function __kanon(x){var s=String(x||'').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/ı/g,'i').replace(/&/g,' and ');var parca=s.split(/[^a-z0-9]+/).filter(function(w){return w&&['fc','sk','afc','cd','cf','sc','ac','as','ss','us','rc','sd','ud','ca','club','football'].indexOf(w)===-1});var k=parca.join('');var harita={manunited:'manchesterunited',mancity:'manchestercity',psg:'parissaintgermain',parissg:'parissaintgermain',bayernmunih:'bayernmunich',sportingcp:'sporting',sportinglisbon:'sporting',sportinglizbon:'sporting',wolves:'wolverhamptonwanderers',internazionale:'inter',intermilan:'inter',tottenhamhotspur:'tottenham',brightonandhovealbion:'brighton',premierlig:'premierleague',portekizligi:'portekizprimeiraliga',belcikaligi:'belcikaproleague',iskocyaligi:'iskocyapremiership',yunanistanligi:'yunanistansuperlig',mls:'abdmls',brezilyaligi:'brezilyaseriea',arjantinligi:'arjantinprimera'};return harita[k]||k}
+function normAd(ad){return __kanon(ad)}
 function eloBul(ad){
   var anahtar=normAd(ad);if(!anahtar)return null;
   if(VERI.elo[anahtar])return VERI.elo[anahtar];
