@@ -5318,4 +5318,5 @@ setInterval(function(){
  });
 },1500);
 </script>
-</body></html>
+<script>/* Baloncuk temizligi: sadece Defter, Gunun Kuponu, Sezon Simulasyonu, Zaman Kapsulu */
+(function(){var izin=['kupon','defter','sezon','kapsul'];function temizle(){var izgara=document.getElementById('fsaIzgara');if(!izgara)return;var kutular={};izgara.querySelectorAll('.fsaIkonKutu').forEach(function(k){var o=k.getAttribute('onclick')||'';var id=izin.find(function(x){return o.indexOf("'"+x+"'")>-1||o.indexOf('"'+x+'"')>-1;});if(id&&!kutular[id])kutular[id]=k;});if(Object.keys(kutular).length<4)return;if(izgara.dataset.fsaTemiz==='1'&&izgara.querySelectorAll('.fsaIkonKutu').length===4)return;izgara.innerHTML='';[['kupon','defter'],['sezon','kapsul']].forEach(function(ids){var r=document.createElement('div');r.className='fsaIzgaraSatir';r.style.gridTemplateColumns='repeat(2,1fr)';ids.forEach(function(id){r.appendChild(kutular[id]);});izgara.appendChild(r);});izgara.dataset.fsaTemiz='1';}temizle();var n=0;var t=setInterval(function(){temizle();if(++n>40)clearInterval(t);},250);})();</script></body></html>
