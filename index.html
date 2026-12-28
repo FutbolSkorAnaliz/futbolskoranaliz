@@ -477,8 +477,8 @@ document.addEventListener('click',function(e){
    (function(){var ciftler=[...new Set(maclar.filter(function(m){return m.kod&&m.tarih;}).map(function(m){return m.kod+'|'+new Date(m.tarih).toISOString().slice(0,10).replace(/-/g,'');}))];
     var isler=ciftler.map(function(c){var p=c.split('|');return fetch('https://site.api.espn.com/apis/site/v2/sports/soccer/'+p[0]+'/scoreboard?dates='+p[1]).then(function(r){return r.json();}).catch(function(){return {};});});
     Promise.all(isler).then(function(sonuclar){var logolar={};
-     sonuclar.forEach(function(sb){(sb.events||[]).forEach(function(e){var c=(e.competitions||[])[0];if(c)(c.competitors||[]).forEach(function(cc){if(cc.team&&cc.team.logo)logolar[(cc.team.displayName||'').toLowerCase()]=cc.team.logo;});});});
-     l.querySelectorAll('[data-arma]').forEach(function(el){var u=logolar[(el.dataset.arma||'').toLowerCase()];el.innerHTML=u?'<img src="'+u+'" style="width:22px;height:22px;object-fit:contain;display:block" onerror="this.remove()">':'<span style="display:block;width:22px;text-align:center">⚽</span>';});
+     sonuclar.forEach(function(sb){(sb.events||[]).forEach(function(e){var c=(e.competitions||[])[0];if(c)(c.competitors||[]).forEach(function(cc){if(cc.team&&cc.team.logo){[cc.team.displayName,cc.team.shortDisplayName,cc.team.name,cc.team.abbreviation].forEach(function(ad){if(ad)logolar[norm(ad)]=cc.team.logo;});}});});});
+     l.querySelectorAll('[data-arma]').forEach(function(el){var u=logolar[norm(el.dataset.arma||'')];if(!u){var anahtar=norm(el.dataset.arma||'');for(var k in logolar){if(k&&(anahtar.indexOf(k)>-1||k.indexOf(anahtar)>-1)){u=logolar[k];break;}}}el.innerHTML=u?'<img src="'+u+'" style="width:22px;height:22px;object-fit:contain;display:block" onerror="this.remove()">':'<span style="display:block;width:22px;text-align:center">⚽</span>';});
     });})();
   }).catch(function(){l.innerHTML='<div style="color:#94A3B8;text-align:center">Maçlar yüklenemedi.</div>';});}
  window.__fsaMaclarSet=function(l){maclar=l;};window.fsaMacSecTik=function(i){var m=maclar[i];if(!m)return;
