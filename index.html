@@ -756,11 +756,7 @@ else if(hedef==='arsiv'){var pp2=document.getElementById('fsaAsistanPanel');if(p
 </style>
 
 
-<script>
-function fsaTemaUygula(mod){ document.body.classList.toggle('gunduz', mod==='gunduz'); document.documentElement.classList.toggle('gunduz', mod==='gunduz'); var g=document.getElementById('fsaTemaGun'); var n=document.getElementById('fsaTemaGece'); if(g&&n){ if(mod==='gunduz'){ g.classList.add('aktif'); g.classList.remove('pasif'); n.classList.add('pasif'); n.classList.remove('aktif'); } else { n.classList.add('aktif'); n.classList.remove('pasif'); g.classList.add('pasif'); g.classList.remove('aktif'); } } try{ localStorage.setItem('fsaTema', mod); }catch(e){} }
-function fsaTemaDegistir(){ var yeni = document.body.classList.contains('gunduz') ? 'gece' : 'gunduz'; fsaTemaUygula(yeni); }
-(function(){ try{ var m=localStorage.getItem('fsaTema')||'gece'; fsaTemaUygula(m); }catch(e){ fsaTemaUygula('gece'); } })();
-</script>
+
 <div id="fsaModWrap"><div id="fsaModKutu"><button id="fsaModModel" onclick="fsaModSec('model')" aria-label="Model Analizi"><span class="fsaModBuyuk">☀️</span><span class="fsaModEtiket">MODEL</span></button><button id="fsaModPiyasa" onclick="fsaModSec('piyasa')" aria-label="Piyasa Analizi"><span class="fsaModBuyuk">🌙</span><span class="fsaModEtiket">PİYASA</span></button></div><div id="fsaModAciklama">☀️ Model: xG + Form + H2H &nbsp;|&nbsp; 🌙 Piyasa: Oranların dediği</div></div>
 <div id="fsaTopBul">
   <div style="display:flex;align-items:center;gap:8px;margin:2px 2px 8px"><span style="background:linear-gradient(90deg,#92400E,#B45309);color:#FDE68A;font-weight:900;font-size:11px;letter-spacing:1px;border:1px solid rgba(245,197,66,.55);border-radius:999px;padding:4px 10px;box-shadow:0 0 12px rgba(245,197,66,.25)">🕰️ GEÇMİŞ MAÇ ARŞİVİ</span><span style="color:#94A3B8;font-size:11px">Oynanmış maçları bul...</span></div>
@@ -2835,22 +2831,7 @@ window.addEventListener('load',function(){ fsaModMotorAltina(); setTimeout(fsaMo
 .fsaHapGrup{display:inline-flex;gap:4px;vertical-align:middle;white-space:nowrap}
 .fsaHapGrup .fsaFormHap{margin:0!important}
 </style>
-<script>
-(function(){
-  function uygula(){
-    document.querySelectorAll('.fsaSatir').forEach(function(s){
-      var b=s.querySelector('b'); if(!b) return;
-      if((b.textContent||'').indexOf('FORM')<0) return;
-      var sp=s.querySelector('span'); if(!sp || sp.dataset.fsaGrup) return;
-      if(!sp.querySelector('.fsaFormHap')) return;
-      sp.dataset.fsaGrup='1';
-      sp.innerHTML=sp.innerHTML.replace(/(<span class="fsaFormHap [gmb]">[GMB]<\/span>(?:\s*<span class="fsaFormHap [gmb]">[GMB]<\/span>)+)/g,'<span class="fsaHapGrup">$1</span>');
-    });
-  }
-  (window.__fsaUygulalar=window.__fsaUygulalar||[]).push(uygula);
-  uygula();
-})();
-</script>
+
 <style>
 /* V68b: isim bolunmesin */
 #liste .card h2.fsaBaslik{font-size:18px}
@@ -2883,23 +2864,7 @@ window.addEventListener('load',function(){ fsaModMotorAltina(); setTimeout(fsaMo
 .fsaBilgiToggle{box-shadow:none!important;filter:saturate(.85)}
 .fsaOzetGrup{white-space:nowrap}
 </style>
-<script>
-(function(){
-  function uygula(){
-    document.querySelectorAll('.fsaSatir').forEach(function(s){
-      var b=s.querySelector('b'); if(!b) return;
-      var e=b.textContent||'';
-      if(e.indexOf('FORM')<0 && e.indexOf('KAFA')<0) return;
-      var sp=s.querySelector(':scope > span:not(.fsaIkon)');
-      if(!sp || sp.dataset.fsaOzetGrup) return;
-      sp.dataset.fsaOzetGrup='1';
-      sp.innerHTML=sp.innerHTML.replace(/(\d+\s*<span class="fsaFormHap g">G<\/span>\s*-\s*\d+\s*<span class="fsaFormHap b">B<\/span>\s*-\s*\d+\s*<span class="fsaFormHap m">M<\/span>)/g,'<span class="fsaOzetGrup">$1</span>');
-    });
-  }
-  (window.__fsaUygulalar=window.__fsaUygulalar||[]).push(uygula);
-  uygula();
-})();
-</script>
+
 <script>
 /* V69b: form ozeti bolunmesin */
 (function(){
