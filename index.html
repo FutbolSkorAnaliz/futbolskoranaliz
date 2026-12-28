@@ -589,10 +589,11 @@ document.addEventListener('click',function(e){
   if(!tahminEl||!tarihEl)return;
   var tahmin=tahminEl.value.trim(),tarih=tarihEl.value;
   var macEl=kok.querySelector('[id="fsaKapMac"]'); var mac=macEl?macEl.value.trim():'';
+  if(mac.indexOf('|')>-1){var _p=mac.split('|'); mac=_p[0]; if(_p[1]){var _d=new Date(_p[1]); if(!isNaN(_d)){_d.setHours(_d.getHours()+2); tarih=_d.toISOString();}}}
   if(!tahmin||!tarih){if(cevapEl)cevapEl.textContent='Tahmin ve tarih girmen gerekiyor.';return;}
   try{var _liste=[]; try{_liste=JSON.parse(localStorage.getItem('fsaKapsuller')||'[]');}catch(e2){} if(!Array.isArray(_liste))_liste=[]; var _eski=null; try{_eski=JSON.parse(localStorage.getItem('fsaKapsul')||'null');}catch(e3){} if(_eski&&_eski.tahmin&&!_liste.some(function(x){return x.tahmin===_eski.tahmin&&x.tarih===_eski.tarih;}))_liste.push(_eski); _liste.push({tahmin:tahmin,tarih:tarih,mac:mac}); localStorage.setItem('fsaKapsuller',JSON.stringify(_liste)); localStorage.removeItem('fsaKapsul');}catch(err){}
   window.__fsaKapYeni=Date.now();
-  tahminEl.value=''; if(macEl)macEl.value='';
+  tahminEl.value='';
   if(cevapEl)cevapEl.textContent='⏳ Kapsül kilitlendi: '+tahmin;
  },true);
 })();
@@ -3481,7 +3482,7 @@ var fsaSimDeneme=0; var fsaSimTimer=setInterval(function(){ fsaSimDeneme++; if(!
       en.map(function(s){return s+': '+skorlar[s]+' evren';}).join('<br>');
   };
   sayfaIcerik('kapsul','<div class="fsaIcerikKutu">'+
-    '<input class="fsaAIInput" id="fsaKapMac" placeholder="Maç (örn: Hull City vs Leeds United)">'+
+    '<select class="fsaAIInput" id="fsaKapMac"><option value="">Maç seçiliyor...</option></select>'+
     '<input class="fsaAIInput" id="fsaKapTahmin" placeholder="Tahminin (örn: 2-1 ev kazanır)">'+
     '<input class="fsaAIInput" type="datetime-local" id="fsaKapTarih">'+
     '<button class="fsaAIBtn" id="fsaKapBtn">⏳ Kapsülü Kilitle</button>'+
@@ -3510,6 +3511,18 @@ var fsaSimDeneme=0; var fsaSimTimer=setInterval(function(){ fsaSimDeneme++; if(!
     kapsulGoster();
   };
   kapsulGoster();
+  try{fetch('odds.json?v='+Date.now(),{cache:'no-store'}).then(function(r){return r.json();}).then(function(veri){
+    var sel=document.getElementById('fsaKapMac'); if(!sel)return;
+    var simdi=Date.now();
+    var liste=(veri||[]).filter(function(m){return m.ev&&m.dep&&(!m.tarih||new Date(m.tarih).getTime()>simdi-3*3600000);}).sort(function(a,b){return new Date(a.tarih)-new Date(b.tarih);});
+    if(!liste.length){sel.innerHTML='<option value="">Maç listesi boş</option>';return;}
+    sel.innerHTML='<option value="">Maç seç</option>'+liste.map(function(m){
+      var d=m.tarih?new Date(m.tarih):null;
+      var saat=d?d.toLocaleString('tr-TR',{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'}):'';
+      var ad=m.ev+' vs '+m.dep;
+      return '<option value="'+ad.replace(/"/g,'')+'|'+(m.tarih||'')+'">'+saat+' '+ad+'</option>';
+    }).join('');
+  }).catch(function(){var sel=document.getElementById('fsaKapMac'); if(sel)sel.innerHTML='<option value="">Maç listesi gelmedi</option>';});}catch(e){}
 },500);
 </script>
 <script>
