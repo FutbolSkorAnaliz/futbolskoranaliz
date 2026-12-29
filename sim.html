@@ -387,7 +387,7 @@ function kalGun(g){
  }).catch(function(){return tahta(g);});
 }
 function kalibrasyon(){
- try{var _kc=JSON.parse(localStorage.getItem('fsaKalCache')||'null');if(_kc&&_kc.gun===tarihStr(new Date())&&_kc.veri&&_kc.veri.agirlik)return Promise.resolve(_kc.veri)}catch(e){}
+ try{var _kc=JSON.parse(localStorage.getItem('fsaKalCache')||'null');if(_kc&&_kc.gun===tarihStr(new Date())&&_kc.veri&&_kc.veri.agirlik&&_kc.veri.katsayi)return Promise.resolve(_kc.veri)}catch(e){}
  var gunler=[];for(var g=1;g<=10;g++)gunler.push(-g);
  var gunSozleri=[];var zincir=Promise.resolve();
  gunler.forEach(function(g){zincir=zincir.then(function(){return (g===-1?tahta(g):kalGun(g)).then(function(x){gunSozleri.push(x);}).catch(function(){gunSozleri.push([]);});});});
@@ -2797,12 +2797,12 @@ function eloKaydiniSil(){
   halkaCiz();
   document.getElementById('veriMesaj').textContent='Kayıtlı Elo CSV silindi.';
 }
-function durumYaz(metin){
+function durumYaz(metin,sure){
   var d=document.getElementById('veriDurum');
   if(!d){d=document.createElement('div');d.id='veriDurum';d.className='veriDurum';document.body.appendChild(d)}
   d.textContent=metin;
   clearTimeout(durumYaz._t);
-  durumYaz._t=setTimeout(function(){var x=document.getElementById('veriDurum');if(x)x.remove()},4500);
+  durumYaz._t=setTimeout(function(){var x=document.getElementById('veriDurum');if(x)x.remove()},sure||4500);
 }
 function yerelYukle(){
   var bilgi=[];
@@ -2882,7 +2882,7 @@ function fsaOtomatikYukle(){
       }
       if(liste.length){MACLAR=liste;secili=0;seciliLig='TÜMÜ';VERI.macKaynak=(today.length?'today.json':'')+(today.length&&odds.length?' + ':'')+(odds.length?'odds.json':'');bilgi.push(liste.length+' maç ('+VERI.macKaynak+')')}
     }
-    if(bilgi.length){eloEslestir();halkaCiz();durumYaz('Otomatik yüklendi: '+bilgi.join(' · '))} fsaFetch('kalibrasyon.json',1).then(function(kal){if(kal&&kal.katsayi){window.FSA_KATSAYI=kal.katsayi;halkaCiz()}if(kal&&kal.agirlik&&kal.n>=50){try{localStorage.setItem(LS_ENS_KEY,JSON.stringify(kal.agirlik))}catch(e){} halkaCiz();durumYaz('Kalibrasyon bitti: '+kal.n+' maç, ağırlık '+kal.agirlik.join('/')+(kal.katsayi?', katsayı '+kal.katsayi.join('/')+' (Brier '+(kal.katBrier?Math.min.apply(null,kal.katBrier):'')+')':''))}else{durumYaz('Kalibrasyon için yeterli maç yok ('+((kal&&kal.n)||0)+')')}}).catch(function(){});
+    if(bilgi.length){eloEslestir();halkaCiz();durumYaz('Otomatik yüklendi: '+bilgi.join(' · '))} fsaFetch('kalibrasyon.json',1).then(function(kal){if(kal&&kal.katsayi){window.FSA_KATSAYI=kal.katsayi;halkaCiz()}if(kal&&kal.agirlik&&kal.n>=50){try{localStorage.setItem(LS_ENS_KEY,JSON.stringify(kal.agirlik))}catch(e){} halkaCiz();durumYaz('Kalibrasyon bitti: '+kal.n+' maç, ağırlık '+kal.agirlik.join('/')+(kal.katsayi?', katsayı '+kal.katsayi.join('/')+' (Brier '+(kal.katBrier?Math.min.apply(null,kal.katBrier):'')+')':''),30000)}else{durumYaz('Kalibrasyon için yeterli maç yok ('+((kal&&kal.n)||0)+')')}}).catch(function(){});
   }).catch(function(){});
 }
 
