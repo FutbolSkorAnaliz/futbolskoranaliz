@@ -404,7 +404,7 @@ function kalibrasyon(){
    ligVeri[p.kod||p.lig]={ort:topO?topA/topO:1.35,harita:harita};ligVeri[p.lig]=ligVeri[p.kod||p.lig];
   });
   function pois(l,k){var f=1;for(var i=2;i<=k;i++)f*=i;return Math.exp(-l)*Math.pow(l,k)/f}
-  var brier=[0,0,0,0,0],sayac=[0,0,0,0,0],n=0,gorulen={};
+  var brier=[0,0,0,0,0],sayac=[0,0,0,0,0],n=0,gorulen={};var katSetler=[[.18,.15,.015],[.09,.075,.0075],[.05,.04,0],[0,0,0],[.05,.04,.003],[.12,.10,.005]];var katBrier=katSetler.map(function(){return 0});
   [].concat.apply([],parcalar).forEach(function(x){
    var ev=x.ev;if(gorulen[ev.id])return;gorulen[ev.id]=1;
    var durum=ev.status&&ev.status.type&&ev.status.type.state;
@@ -451,6 +451,15 @@ function kalibrasyon(){
    var xgVec=[xgEvP/xSum,xgDrawP/xSum,xgDepP/xSum];
    var vecs=[pVec,eloVec,formVec,xgVec,piyasa];
    var gercek=t.evGol>t.depGol?0:(t.evGol===t.depGol?1:2);
+   var _ef=(eloEv-eloDep)/400;
+   katSetler.forEach(function(ks,ki){
+    var aEv=Math.max(.05,lEv*(1+_ef*ks[0])+(formEv-10)*ks[2]);
+    var aDep=Math.max(.05,lDep*(1-_ef*ks[1])+(formDep-10)*ks[2]);
+    var kv=[0,0,0];
+    for(var qi=0;qi<=8;qi++)for(var qj=0;qj<=8;qj++){var qp=pois(aEv,qi)*pois(aDep,qj);kv[qi>qj?0:(qi===qj?1:2)]+=qp}
+    var kt=kv[0]+kv[1]+kv[2]||1;
+    for(var kk=0;kk<3;kk++){var kd=kv[kk]/kt-(kk===gercek?1:0);katBrier[ki]+=kd*kd}
+   });
    vecs.forEach(function(v,vi){
     if(!v)return;
     sayac[vi]++;
@@ -466,7 +475,7 @@ function kalibrasyon(){
   ham=ham.map(function(h){return h==null?ortHam:h});
   var toplam=ham.reduce(function(a,b){return a+b},0);
   var agirlik=ham.map(function(h){return Math.max(5,Math.min(50,Math.round(h/toplam*100)))});
-  var _sonuc={n:n,brier:ortBrier.map(function(b){return b==null?null:+b.toFixed(3)}),sayac:sayac,agirlik:agirlik};try{localStorage.setItem('fsaKalCache',JSON.stringify({gun:tarihStr(new Date()),veri:_sonuc}))}catch(e){}return _sonuc;
+  var katOrt=katBrier.map(function(b){return +(b/n).toFixed(4)});var katEnIyi=0;katOrt.forEach(function(b,i){if(b<katOrt[katEnIyi])katEnIyi=i});var _sonuc={n:n,brier:ortBrier.map(function(b){return b==null?null:+b.toFixed(3)}),sayac:sayac,agirlik:agirlik,katsayi:katSetler[katEnIyi],katBrier:katOrt};try{localStorage.setItem('fsaKalCache',JSON.stringify({gun:tarihStr(new Date()),veri:_sonuc}))}catch(e){}return _sonuc;
  }).catch(function(){return {n:0,agirlik:null}});
 }
 var kok='';
@@ -1157,14 +1166,15 @@ function poissonOrnek(lambda){var L=Math.exp(-lambda),p=1,k=0;do{k++;p*=Math.ran
 
 function hesap(m){
   var eloFark=(m.eloEv-m.eloDep)/400;
-  var lEv=Math.max(.25,m.xgEv*(1+eloFark*.18)+(m.formEv-10)*.015);
-  var lDep=Math.max(.2,m.xgDep*(1-eloFark*.15)+(m.formDep-10)*.015);
+  var _kat=window.FSA_KATSAYI||[.05,.04,0];
+  var lEv=Math.max(.25,m.xgEv*(1+eloFark*_kat[0])+(m.formEv-10)*_kat[2]);
+  var lDep=Math.max(.2,m.xgDep*(1-eloFark*_kat[1])+(m.formDep-10)*_kat[2]);
   try{var _det=detayBul(m);if(_det&&_det.kadro){
     var _say=function(liste){var d=0,f=0,am=0,n=0;(liste||[]).forEach(function(o){if(!o.ilk11)return;n++;var mv=String(o.mevki||'').toUpperCase();if(/^(GK|G)$/.test(mv))return;if(/(CB|LB|RB|LWB|RWB|DF)/.test(mv)||mv==='D')d++;else if(/(ST|CF|LW|RW|FW|SS)/.test(mv)||mv==='F')f++;else if(/(CAM|LM|RM)/.test(mv)||mv==='AM')am++});return{d:d,f:f,am:am,n:n}};
     var _ke=_say(_det.kadro.ev),_kd=_say(_det.kadro.dep);
     if(_ke.n>=10&&_kd.n>=10&&(_ke.d+_ke.f)>0&&(_kd.d+_kd.f)>0){
-     lEv*=Math.max(.92,Math.min(1.08,1+(_ke.f-2)*.03+_ke.am*.01-(_ke.d-4)*.02+(4-_kd.d)*.015));
-     lDep*=Math.max(.92,Math.min(1.08,1+(_kd.f-2)*.03+_kd.am*.01-(_kd.d-4)*.02+(4-_ke.d)*.015));
+     lEv*=Math.max(.96,Math.min(1.04,1+(_ke.f-2)*.03+_ke.am*.01-(_ke.d-4)*.02+(4-_kd.d)*.015));
+     lDep*=Math.max(.96,Math.min(1.04,1+(_kd.f-2)*.03+_kd.am*.01-(_kd.d-4)*.02+(4-_ke.d)*.015));
     }
     if(_det.havaFaktor&&_det.havaFaktor!==1){lEv*=_det.havaFaktor;lDep*=_det.havaFaktor}
    }}catch(e){}
@@ -2872,7 +2882,7 @@ function fsaOtomatikYukle(){
       }
       if(liste.length){MACLAR=liste;secili=0;seciliLig='TÜMÜ';VERI.macKaynak=(today.length?'today.json':'')+(today.length&&odds.length?' + ':'')+(odds.length?'odds.json':'');bilgi.push(liste.length+' maç ('+VERI.macKaynak+')')}
     }
-    if(bilgi.length){eloEslestir();halkaCiz();durumYaz('Otomatik yüklendi: '+bilgi.join(' · '))} fsaFetch('kalibrasyon.json',1).then(function(kal){if(kal&&kal.agirlik&&kal.n>=50){try{localStorage.setItem(LS_ENS_KEY,JSON.stringify(kal.agirlik))}catch(e){} halkaCiz();durumYaz('Kalibrasyon bitti: '+kal.n+' maç, ağırlık '+kal.agirlik.join('/'))}else{durumYaz('Kalibrasyon için yeterli maç yok ('+((kal&&kal.n)||0)+')')}}).catch(function(){});
+    if(bilgi.length){eloEslestir();halkaCiz();durumYaz('Otomatik yüklendi: '+bilgi.join(' · '))} fsaFetch('kalibrasyon.json',1).then(function(kal){if(kal&&kal.katsayi){window.FSA_KATSAYI=kal.katsayi;halkaCiz()}if(kal&&kal.agirlik&&kal.n>=50){try{localStorage.setItem(LS_ENS_KEY,JSON.stringify(kal.agirlik))}catch(e){} halkaCiz();durumYaz('Kalibrasyon bitti: '+kal.n+' maç, ağırlık '+kal.agirlik.join('/')+(kal.katsayi?', katsayı '+kal.katsayi.join('/')+' (Brier '+(kal.katBrier?Math.min.apply(null,kal.katBrier):'')+')':''))}else{durumYaz('Kalibrasyon için yeterli maç yok ('+((kal&&kal.n)||0)+')')}}).catch(function(){});
   }).catch(function(){});
 }
 
