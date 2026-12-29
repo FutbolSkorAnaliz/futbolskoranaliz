@@ -8,7 +8,8 @@ var YEDEK='https://futbolskoranaliz-yedek.vercel.app/api/yedek';
 var ham=window.fetch.bind(window);
 function yedekAdres(u){
  try{var a=new URL(u);if(a.origin!==ANA)return null;
-  if(a.pathname==='/kupon'||a.pathname==='/kuponlar'||a.pathname==='/armalar')return null;
+  if(a.pathname==='/kupon'||a.pathname==='/kuponlar')return null;
+  if(a.pathname==='/armalar')return YEDEK+'?armalar=1&tarih='+(a.searchParams.get('tarih')||'')+'&kodlar='+encodeURIComponent(a.searchParams.get('kodlar')||'');
   if(a.pathname==='/puan')return YEDEK+'?puan='+(a.searchParams.get('parca')||'');
   if(a.pathname==='/ligler')return YEDEK+'?ligler='+(a.searchParams.get('parca')||'');
   if(a.pathname==='/elo.csv')return YEDEK+'?elo=1';
@@ -49,7 +50,7 @@ var __hamFetch=window.fetch.bind(window);function eskiFetch(u,o){if(typeof u==='
 function tarihStr(d){return d.getFullYear()+String(d.getMonth()+1).padStart(2,'0')+String(d.getDate()).padStart(2,'0')}
 var ESPN_KUYRUK=[],ESPN_AKTIF=0;
 function espnCalistir(){
- while(ESPN_AKTIF<6&&ESPN_KUYRUK.length){
+ while(ESPN_AKTIF<12&&ESPN_KUYRUK.length){
   var is=ESPN_KUYRUK.shift();ESPN_AKTIF++;
   (function(is){
    var dene=function(kalan){
@@ -66,13 +67,17 @@ function espnCalistir(){
 function espn(url){
  return new Promise(function(coz,red){ESPN_KUYRUK.push({url:url,coz:coz,red:red});espnCalistir()});
 }
+var TAHTA_ONBELLEK={};
 function tahta(gunOffset){
  var d=new Date();d.setDate(d.getDate()+(gunOffset||0));var kod=tarihStr(d);
- return Promise.race([Promise.all([0,1,2,3,4,5].map(function(p){return fetch('https://espn-araci.turkmenibrahim3474.workers.dev/?tahta='+kod+'&parca='+p).then(function(r){if(!r.ok)throw 0;return r.json();}).catch(function(){return[];});})).then(function(parcalar){return [].concat.apply([],parcalar);}).then(function(x){if(!x||!x.length)throw 0;var varKod={};x.forEach(function(y){if(y.kod)varKod[y.kod]=1});var eksik=(gunOffset>=-1&&gunOffset<=2)?LIGLER.filter(function(L){return !varKod[L[0]]}):[];if(!eksik.length)return x;return Promise.all(eksik.map(function(L){return espn('https://site.api.espn.com/apis/site/v2/sports/soccer/'+L[0]+'/scoreboard?dates='+kod).then(function(v){return (v.events||[]).map(function(ev){return {kod:L[0],lig:L[1],ev:ev}})}).catch(function(){return []})})).then(function(ek){return x.concat([].concat.apply([],ek))});}),new Promise(function(c,r){setTimeout(r,12000);})]).catch(function(){return Promise.all(LIGLER.map(function(L){
+ if(TAHTA_ONBELLEK[kod]&&Date.now()-TAHTA_ONBELLEK[kod].zaman<45000)return TAHTA_ONBELLEK[kod].soz;
+ var soz=Promise.race([Promise.all([0,1,2,3,4,5].map(function(p){return fetch('https://espn-araci.turkmenibrahim3474.workers.dev/?tahta='+kod+'&parca='+p).then(function(r){if(!r.ok)throw 0;return r.json();}).catch(function(){return[];});})).then(function(parcalar){return [].concat.apply([],parcalar);}).then(function(x){if(!x||!x.length)throw 0;var varKod={};x.forEach(function(y){if(y.kod)varKod[y.kod]=1});var eksik=(gunOffset>=-1&&gunOffset<=0)?LIGLER.filter(function(L){return !varKod[L[0]]}):[];if(!eksik.length)return x;return Promise.all(eksik.map(function(L){return espn('https://site.api.espn.com/apis/site/v2/sports/soccer/'+L[0]+'/scoreboard?dates='+kod).then(function(v){return (v.events||[]).map(function(ev){return {kod:L[0],lig:L[1],ev:ev}})}).catch(function(){return []})})).then(function(ek){return x.concat([].concat.apply([],ek))});}),new Promise(function(c,r){setTimeout(r,12000);})]).catch(function(){return Promise.all(LIGLER.map(function(L){
   return espn('https://site.api.espn.com/apis/site/v2/sports/soccer/'+L[0]+'/scoreboard?dates='+kod)
    .then(function(v){return (v.events||[]).map(function(ev){return {kod:L[0],lig:L[1],ev:ev}})})
    .catch(function(){return []});
  })).then(function(x){return [].concat.apply([],x)});});
+ TAHTA_ONBELLEK[kod]={zaman:Date.now(),soz:soz};
+ return soz;
 }
 function taraflar(ev){var c=ev.competitions[0],evT=null,depT=null,evG=0,depG=0;
  (c.competitors||[]).forEach(function(t){if(t.homeAway==='home'){evT=t.team.displayName;evG=parseInt(t.score||0)}else{depT=t.team.displayName;depG=parseInt(t.score||0)}});

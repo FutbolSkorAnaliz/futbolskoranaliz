@@ -7,7 +7,8 @@ var YEDEK='https://futbolskoranaliz-yedek.vercel.app/api/yedek';
 var ham=window.fetch.bind(window);
 function yedekAdres(u){
  try{var a=new URL(u);if(a.origin!==ANA)return null;
-  if(a.pathname==='/kupon'||a.pathname==='/kuponlar'||a.pathname==='/armalar')return null;
+  if(a.pathname==='/kupon'||a.pathname==='/kuponlar')return null;
+  if(a.pathname==='/armalar')return YEDEK+'?armalar=1&tarih='+(a.searchParams.get('tarih')||'')+'&kodlar='+encodeURIComponent(a.searchParams.get('kodlar')||'');
   if(a.pathname==='/puan')return YEDEK+'?puan='+(a.searchParams.get('parca')||'');
   if(a.pathname==='/ligler')return YEDEK+'?ligler='+(a.searchParams.get('parca')||'');
   if(a.pathname==='/elo.csv')return YEDEK+'?elo=1';
