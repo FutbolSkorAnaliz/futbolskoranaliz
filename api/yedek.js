@@ -29,7 +29,8 @@ module.exports=async function(req,res){
     try{var v=await jsonGetir('https://site.api.espn.com/apis/site/v2/sports/soccer/'+L[0]+'/scoreboard?dates='+tarih+'&limit=1000');
      return (v.events||[]).map(function(ev){return {kod:L[0],lig:L[1],ev:ev};});}catch(e){return [];}
    }));
-   res.setHeader('Cache-Control','public, s-maxage=30, stale-while-revalidate=60');
+   var bugun=new Date(Date.now()+3*3600000).toISOString().slice(0,10).replace(/-/g,'');
+   res.setHeader('Cache-Control',tarih<bugun?'public, s-maxage=86400, stale-while-revalidate=3600':'public, s-maxage=30, stale-while-revalidate=60');
    res.status(200).json([].concat.apply([],parcalar));return;
   }
   if(q.puan!==undefined||q.ligler!==undefined){
