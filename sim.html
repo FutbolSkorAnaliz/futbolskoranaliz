@@ -373,10 +373,25 @@ function eloGet(){
  }).catch(function(){return ''});});
 }
 
+
+function kalGun(g){
+ var d=new Date();d.setDate(d.getDate()+g);var kod=tarihStr(d);
+ try{var _tc=JSON.parse(localStorage.getItem('fsaTahta'+kod)||'null');if(_tc&&_tc.length)return Promise.resolve(_tc);}catch(e){}
+ return Promise.all([0,1,2,3,4,5].map(function(parca){
+  return fetch('https://futbolskoranaliz-yedek.vercel.app/api/yedek?tahta='+kod+'&parca='+parca).then(function(r){if(!r.ok)throw 0;return r.json();}).catch(function(){return[];});
+ })).then(function(parcalar){
+  var x=[].concat.apply([],parcalar);
+  if(!x.length)return tahta(g);
+  try{var kisa=x.map(function(y){var ev=y.ev||{},c=(ev.competitions||[])[0]||{};return {kod:y.kod,lig:y.lig,ev:{id:ev.id,date:ev.date,status:ev.status,competitions:[{odds:c.odds||[],competitors:(c.competitors||[]).map(function(z){return {homeAway:z.homeAway,score:z.score,team:{displayName:z.team&&z.team.displayName}};})} ]}};});localStorage.setItem('fsaTahta'+kod,JSON.stringify(kisa));}catch(e){}
+  return x;
+ }).catch(function(){return tahta(g);});
+}
 function kalibrasyon(){
  try{var _kc=JSON.parse(localStorage.getItem('fsaKalCache')||'null');if(_kc&&_kc.gun===tarihStr(new Date())&&_kc.veri&&_kc.veri.agirlik)return Promise.resolve(_kc.veri)}catch(e){}
  var gunler=[];for(var g=1;g<=10;g++)gunler.push(-g);
- return Promise.all(gunler.map(function(g){return tahta(g)}).concat([puan().catch(function(){return []})])).then(function(parcalar){
+ var gunSozleri=[];var zincir=Promise.resolve();
+ gunler.forEach(function(g){zincir=zincir.then(function(){return (g===-1?tahta(g):kalGun(g)).then(function(x){gunSozleri.push(x);}).catch(function(){gunSozleri.push([]);});});});
+ return zincir.then(function(){return puan().catch(function(){return []});}).then(function(puanlar0){var parcalar=gunSozleri.concat([puanlar0]);
   var puanlar=parcalar.pop()||[];
   var norm=function(x){return String(x||'').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/ı/g,'i').replace(/[^a-z0-9]/g,'')};
   var ligVeri={},eloMap={};
