@@ -71,7 +71,7 @@ var TAHTA_ONBELLEK={};
 function tahta(gunOffset){
  var d=new Date();d.setDate(d.getDate()+(gunOffset||0));var kod=tarihStr(d);
  if(TAHTA_ONBELLEK[kod]&&Date.now()-TAHTA_ONBELLEK[kod].zaman<45000)return TAHTA_ONBELLEK[kod].soz;
- var soz=Promise.race([Promise.all([0,1,2,3,4,5].map(function(p){return fetch('https://espn-araci.turkmenibrahim3474.workers.dev/?tahta='+kod+'&parca='+p).then(function(r){if(!r.ok)throw 0;return r.json();}).catch(function(){return[];});})).then(function(parcalar){return [].concat.apply([],parcalar);}).then(function(x){if(!x||!x.length)throw 0;var varKod={};x.forEach(function(y){if(y.kod)varKod[y.kod]=1});var eksik=(gunOffset>=-1&&gunOffset<=0)?LIGLER.filter(function(L){return !varKod[L[0]]}):[];if(!eksik.length)return x;return Promise.all(eksik.map(function(L){return espn('https://site.api.espn.com/apis/site/v2/sports/soccer/'+L[0]+'/scoreboard?dates='+kod).then(function(v){return (v.events||[]).map(function(ev){return {kod:L[0],lig:L[1],ev:ev}})}).catch(function(){return []})})).then(function(ek){return x.concat([].concat.apply([],ek))});}),new Promise(function(c,r){setTimeout(r,12000);})]).catch(function(){return Promise.all(LIGLER.map(function(L){
+ var soz=Promise.race([Promise.all([0,1,2,3,4,5].map(function(p){return fetch('https://espn-araci.turkmenibrahim3474.workers.dev/?tahta='+kod+'&parca='+p).then(function(r){if(!r.ok)throw 0;return r.json();}).catch(function(){return null;});})).then(function(parcalar){var x=[].concat.apply([],parcalar.filter(Boolean));x.__eksikParca=parcalar.some(function(y){return !y;});return x;}).then(function(x){if(!x||!x.length)throw 0;var varKod={};x.forEach(function(y){if(y.kod)varKod[y.kod]=1});var eksik=(x.__eksikParca&&gunOffset>=-1&&gunOffset<=0)?LIGLER.filter(function(L){return !varKod[L[0]]}):[];if(!eksik.length)return x;return Promise.all(eksik.map(function(L){return espn('https://site.api.espn.com/apis/site/v2/sports/soccer/'+L[0]+'/scoreboard?dates='+kod).then(function(v){return (v.events||[]).map(function(ev){return {kod:L[0],lig:L[1],ev:ev}})}).catch(function(){return []})})).then(function(ek){return x.concat([].concat.apply([],ek))});}),new Promise(function(c,r){setTimeout(r,12000);})]).catch(function(){return Promise.all(LIGLER.map(function(L){
   return espn('https://site.api.espn.com/apis/site/v2/sports/soccer/'+L[0]+'/scoreboard?dates='+kod)
    .then(function(v){return (v.events||[]).map(function(ev){return {kod:L[0],lig:L[1],ev:ev}})})
    .catch(function(){return []});
@@ -112,7 +112,8 @@ var PUAN_ONBELLEK=null,PUAN_ZAMAN=0;
 function puan(){
  if(PUAN_ONBELLEK&&Date.now()-PUAN_ZAMAN<300000)return PUAN_ONBELLEK;
  PUAN_ZAMAN=Date.now();
- PUAN_ONBELLEK=Promise.all(LIGLER.map(function(L){
+ PUAN_ONBELLEK=Promise.all([0,1,2,3,4,5].map(function(p){return fetch('https://espn-araci.turkmenibrahim3474.workers.dev/puan?parca='+p).then(function(r){if(!r.ok)throw 0;return r.json();}).catch(function(){return[];});})).then(function(parcalar){var x=[].concat.apply([],parcalar);if(x.length)return x;throw 0;}).catch(function(){
+  return Promise.all(LIGLER.map(function(L){
   return espn('https://site.api.espn.com/apis/v2/sports/soccer/'+L[0]+'/standings').then(function(v){
    var takimlar=[],cocuklar=v.children||[v];
    cocuklar.forEach(function(c){var grup=cocuklar.length>1?(c.name||''):'';
@@ -122,6 +123,7 @@ function puan(){
    return takimlar.length?{lig:L[1],kod:L[0],takimlar:takimlar}:null;
   }).catch(function(){return null});
  })).then(function(x){return x.filter(Boolean)});
+ });
  return PUAN_ONBELLEK;
 }
 
