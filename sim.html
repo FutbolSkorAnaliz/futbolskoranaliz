@@ -2208,17 +2208,17 @@ function cizDakika(){
      if(b1)b1.style.width=p+'%';if(b2)b2.style.width=(100-p)+'%';return true}return false};
     if(!_yaz()){var _iv=setInterval(function(){if(_yaz()||_dn>60)clearInterval(_iv)},1000)}}
   if(window.__dkTimer)clearInterval(window.__dkTimer);
-  if(m.dakika>0&&m.kod){window.__dkTimer=setInterval(function(){
+  if(m.kod){var __dkCek=function(){
     fetch('https://site.api.espn.com/apis/site/v2/sports/soccer/'+m.kod+'/scoreboard').then(function(r){return r.json()}).then(function(sb){
       var ev=(sb.events||[]).find(function(e){return String(e.id)===String(m.evId)});if(!ev)return;
       var c=ev.competitions[0];(c.competitors||[]).forEach(function(t){if(t.homeAway==='home')m.canliEv=parseInt(t.score||0);else m.canliDep=parseInt(t.score||0);});
       var dk=(function(c){var pp=String(c||'').split('+');return (parseInt(pp[0])||0)+(parseInt(pp[1])||0)})((ev.status||{}).displayClock);if(dk)m.dakika=dk;
-      var e1=document.getElementById('dk'),e2=document.getElementById('skor'),e3=document.getElementById('devre');
+      if(m.dakika>0){var e1=document.getElementById('dk'),e2=document.getElementById('skor'),e3=document.getElementById('devre');
       if(e1)e1.textContent=m.dakika+"'";if(e2)e2.textContent=m.canliEv+' – '+m.canliDep;
-      if(e3)e3.textContent=m.dakika>45?'2. YARI':'1. YARI';
+      if(e3)e3.textContent=m.dakika>45?'2. YARI':'1. YARI';}
     }).catch(function(){});
-  },30000);}
-  if(m.dakika>0){var __istCek=function(){
+  };window.__dkCek=__dkCek;__dkCek();window.__dkTimer=setInterval(__dkCek,30000);}
+  {var __istCek=function(){if(!(m.dakika>0))return;
     var _get=function(u){return fetch('https://espn-araci.turkmenibrahim3474.workers.dev/?u='+encodeURIComponent(u)).then(function(r){return r.json()}).catch(function(){return fetch(u).then(function(r){return r.json()})})};
     var kod=m.kod||__ligKod(m.lig)||(/iskoçya|iskocya/i.test(m.lig)?'sco.1':(/championship/i.test(m.lig)?'eng.2':(/premier/i.test(m.lig)?'eng.1':(/la liga|ispanya/i.test(m.lig)?'esp.1':(/bundesliga|almanya/i.test(m.lig)?'ger.1':(/serie|italya/i.test(m.lig)?'ita.1':(/ligue|fransa/i.test(m.lig)?'fra.1':(/yunan/i.test(m.lig)?'gre.1':(/süper/i.test(m.lig)?'tur.1':(/hollanda|eredivisie/i.test(m.lig)?'ned.1':(/portekiz/i.test(m.lig)?'por.1':(/belçika/i.test(m.lig)?'bel.1':(/şampiyonlar/i.test(m.lig)?'uefa.champions':(/avrupa ligi/i.test(m.lig)?'uefa.europa':''))))))))))))));
     var ozet=function(id){return _get('https://site.api.espn.com/apis/site/v2/sports/soccer/'+kod+'/summary?event='+id)};
@@ -2242,7 +2242,7 @@ function cizDakika(){
     try{var _bx={altipas:.45,penalti:.76,merkez:.18,sol:.11,sag:.11,dis:.04},_gercek=[];(oz.commentary||[]).forEach(function(c){var mt=c.text||'';if(!/attempt|header|shot/i.test(mt))return;var m2=mt.match(/\.\s+([^.(]+?)\s*\(([^)]+)\)/);if(!m2)return;var d=mt.toLowerCase(),b='merkez',dur='disari';if(d.split('.')[0].indexOf('goal')>-1)dur='gol';else if(d.indexOf('saved')>-1)dur='kurtaris';else if(d.indexOf('blocked')>-1)dur='blok';else if(d.indexOf('post')>-1||d.indexOf('bar')>-1)dur='direk';if(d.indexOf('six yard')>-1)b='altipas';else if(d.indexOf('left side of the box')>-1)b='sol';else if(d.indexOf('right side of the box')>-1)b='sag';else if(d.indexOf('outside the box')>-1)b='dis';else if(d.indexOf('penalty')>-1)b='penalti';_gercek.push({dakika:(c.time||{}).displayValue||'',oyuncu:m2[1].trim(),takim:m2[2].trim(),durum:dur,bolge:b,kafa:d.indexOf('header')>-1})});if(_gercek.length){var _xg2=[0,0];_gercek.forEach(function(s){var tr=fsaNorm(s.takim)===fsaNorm(m.dep)?1:0;_xg2[tr]+=(_bx[s.bolge]||.12)*(s.kafa?.55:1)});ist.xg=_xg2;var _d0=detayBul(m);if(_d0){_d0.sutlar=_gercek}else{VERI.detay.push({ev:m.ev,dep:m.dep,sutlar:_gercek,kadro:{ev:[],dep:[]}})}}else{var _dd=detayBul(m);if(_dd&&_dd.sutlar&&_dd.sutlar.length){var _xg3=[0,0];_dd.sutlar.forEach(function(s){var tr=fsaNorm(s.takim)===fsaNorm(m.dep)?1:0;_xg3[tr]+=(_bx[s.bolge]||.12)*(s.kafa?.55:1)});ist.xg=_xg3}else{var _tah=function(tr){var gol=tr===0?(m.canliEv||0):(m.canliDep||0);return Math.max(gol*0.38,ist.isabet[tr]*0.30+Math.max(0,ist.sut[tr]-ist.isabet[tr])*0.055+ist.kor[tr]*0.015)};ist.xg=[_tah(0),_tah(1)]}}m._canliIst={sut:ist.sut.slice(),isabet:ist.isabet.slice(),kor:ist.kor.slice(),sari:ist.sari.slice(),pos:ist.pos,xg:ist.xg.slice()};}catch(e){}barGuncelle('xgEvC','xgDepC','xgEvB','xgDepB',ist.xg[0],ist.xg[1],function(v){return v.toFixed(2)});
     barGuncelle('korEv','korDep','korEvB','korDepB',ist.kor[0],ist.kor[1]);
     barGuncelle('sariEv','sariDep','sariEvB','sariDepB',ist.sari[0],ist.sari[1]);
-  }).catch(function(){});};__istCek();if(window.__istTimer)clearInterval(window.__istTimer);window.__istTimer=setInterval(__istCek,20000);}
+  }).catch(function(){});};window.__istCek=__istCek;__istCek();if(window.__istTimer)clearInterval(window.__istTimer);window.__istTimer=setInterval(__istCek,20000);}
 
   function barGuncelle(idE,idD,idEB,idDB,v1,v2,fmt){
     var e1=document.getElementById(idE),e2=document.getElementById(idD);
@@ -2921,5 +2921,6 @@ setInterval(function(){
  });
 },1500);
 </script>
+<script>document.addEventListener('visibilitychange',function(){if(!document.hidden){try{window.__dkCek&&window.__dkCek()}catch(e){}try{window.__istCek&&window.__istCek()}catch(e){}}});</script>
 </body>
 </html>
