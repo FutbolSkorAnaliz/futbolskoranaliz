@@ -51,6 +51,18 @@ module.exports=async function(req,res){
    res.setHeader('Cache-Control','public, s-maxage=3600, stale-while-revalidate=600');
    res.status(200).json(q.ligler!==undefined?[].concat.apply([],sonuclar):sonuclar.filter(Boolean));return;
   }
+  if(q.armalar!==undefined){
+   var aTarih=String(q.tarih||'').replace(/[^0-9]/g,'').slice(0,8);
+   var kodlar=String(q.kodlar||'').split(',').map(function(k){return k.replace(/[^a-z0-9.]/gi,'');}).filter(Boolean).slice(0,12);
+   var harita={};
+   await Promise.all(kodlar.map(async function(kod){
+    try{var v=await jsonGetir('https://site.api.espn.com/apis/site/v2/sports/soccer/'+kod+'/scoreboard?dates='+aTarih+'&limit=1000');
+     (v.events||[]).forEach(function(ev){(((ev.competitions||[])[0]||{}).competitors||[]).forEach(function(c){var tm=c.team||{};var lg=tm.logo||logoSec(tm);if(tm.displayName&&lg)harita[tm.displayName]=lg;});});
+    }catch(e){}
+   }));
+   res.setHeader('Cache-Control','public, s-maxage=3600, stale-while-revalidate=600');
+   res.status(200).json(harita);return;
+  }
   if(q.elo!==undefined){
    var gun=new Date().toISOString().slice(0,10);
    var er=await getir('http://api.clubelo.com/'+gun);
